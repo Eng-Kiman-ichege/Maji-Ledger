@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api/client";
 import type { WaterTransactionDto } from "@/types/domain";
+import StsLiveVendingPanel from "@/components/water/StsLiveVendingPanel";
 import {
   Key,
   Copy,
@@ -206,6 +207,9 @@ export default function WaterTokensPage() {
           </div>
         </div>
       </div>
+
+      {/* ── DIRECT STS VENDING & MAINTENANCE HUB ── */}
+      <StsLiveVendingPanel onTokenIssued={loadTokens} />
 
       {/* ── FILTER & SEARCH BAR ── */}
       <div

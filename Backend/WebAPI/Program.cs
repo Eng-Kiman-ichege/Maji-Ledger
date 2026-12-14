@@ -185,7 +185,10 @@ using (var scope = app.Services.CreateScope())
     {
         var sender = scope.ServiceProvider.GetRequiredService<ISender>();
         await sender.Send(new MajiLedger.Application.Features.Auth.SeedDefaultAdminCommand());
-        await sender.Send(new MajiLedger.Application.Features.Auth.SeedDemoDataCommand());
+        if (builder.Configuration.GetValue<bool>("SeedDemoData", defaultValue: true))
+        {
+            await sender.Send(new MajiLedger.Application.Features.Auth.SeedDemoDataCommand());
+        }
     }
     catch (Exception ex)
     {

@@ -27,6 +27,7 @@ import {
   Wrench,
   X,
   RefreshCw,
+  Zap,
 } from "lucide-react";
 
 const STATUS_CONFIG: Record<
@@ -86,7 +87,18 @@ export default function WaterMetersPage() {
     integrationType: "ApiIntegrated" as MeterIntegrationType,
     apartmentId: "",
     notes: "",
+    syncToSts: true,
+    stsCustomerName: "",
+    stsUseTypeId: "RES01",
   });
+
+  const [stsModal, setStsModal] = useState<{
+    meterNumber: string;
+    loading: boolean;
+    error: string;
+    contract: any;
+    syncSuccess: string;
+  } | null>(null);
 
   const [transferApartmentId, setTransferApartmentId] = useState("");
   const [newStatus, setNewStatus] = useState<MeterStatus>("Active");
@@ -139,6 +151,20 @@ export default function WaterMetersPage() {
         apartmentId: registerForm.apartmentId || null,
         notes: registerForm.notes.trim() || null,
       });
+
+      if (registerForm.syncToSts) {
+        try {
+          await api.post("/api/v1/tokens/sts/register-meter", {
+            meterNumber: registerForm.meterNumber.trim(),
+            customerName: registerForm.stsCustomerName.trim() || registerForm.meterNumber.trim(),
+            address: registerForm.notes.trim() || "",
+            useTypeId: registerForm.stsUseTypeId.trim() || "RES01",
+          });
+        } catch (stsErr: any) {
+          console.warn("Local meter registered, STS sync warning:", stsErr?.message);
+        }
+      }
+
       setShowRegisterModal(false);
       setRegisterForm({
         meterNumber: "",
@@ -149,12 +175,58 @@ export default function WaterMetersPage() {
         integrationType: "ApiIntegrated",
         apartmentId: "",
         notes: "",
+        syncToSts: true,
+        stsCustomerName: "",
+        stsUseTypeId: "RES01",
       });
       await loadMeters();
     } catch (err: any) {
       setActionError(err?.message || "Failed to register meter");
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const openStsContractModal = async (meterNumber: string) => {
+    setStsModal({ meterNumber, loading: true, error: "", contract: null, syncSuccess: "" });
+    try {
+      const res = await api.get<any>(`/api/v1/tokens/sts/contract/${encodeURIComponent(meterNumber)}`);
+      setStsModal({ meterNumber, loading: false, error: "", contract: res?.Data || res?.data || res, syncSuccess: "" });
+    } catch (err: any) {
+      setStsModal({
+        meterNumber,
+        loading: false,
+        error: err?.message || "Could not fetch STS contract info",
+        contract: null,
+        syncSuccess: "",
+      });
+    }
+  };
+
+  const handleSyncToSts = async (meterNumber: string) => {
+    if (!stsModal) return;
+    setStsModal({ ...stsModal, loading: true, error: "", syncSuccess: "" });
+    try {
+      await api.post("/api/v1/tokens/sts/register-meter", {
+        meterNumber,
+        customerName: meterNumber,
+        address: "",
+        useTypeId: "RES01",
+      });
+      const res = await api.get<any>(`/api/v1/tokens/sts/contract/${encodeURIComponent(meterNumber)}`);
+      setStsModal({
+        meterNumber,
+        loading: false,
+        error: "",
+        contract: res?.Data || res?.data || res,
+        syncSuccess: "Meter registered on STS platform!",
+      });
+    } catch (err: any) {
+      setStsModal({
+        ...stsModal,
+        loading: false,
+        error: err?.message || "Failed to register meter on STS platform",
+      });
     }
   };
 
@@ -653,6 +725,20 @@ export default function WaterMetersPage() {
                             <ArrowRightLeft size={15} />
                           </button>
                           <button
+                            onClick={() => openStsContractModal(m.meterNumber)}
+                            title="STS Hardware Contract & Sync"
+                            style={{
+                              padding: "6px 8px",
+                              background: "#ecfdf5",
+                              border: "1px solid #a7f3d0",
+                              borderRadius: 6,
+                              cursor: "pointer",
+                              color: "#059669",
+                            }}
+                          >
+                            <Zap size={15} />
+                          </button>
+                          <button
                             onClick={() => {
                               setActionError("");
                               setNewStatus(m.status);
@@ -885,6 +971,35 @@ export default function WaterMetersPage() {
                     fontSize: 14,
                   }}
                 />
+              </div>
+
+              <div style={{ background: "#f0f9ff", border: "1px solid #bae6fd", borderRadius: 10, padding: 12, marginBottom: 14 }}>
+                <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13, fontWeight: 700, color: "#0369a1", cursor: "pointer" }}>
+                  <input
+                    type="checkbox"
+                    checked={registerForm.syncToSts}
+                    onChange={(e) => setRegisterForm({ ...registerForm, syncToSts: e.target.checked })}
+                  />
+                  Also register meter on live STS Hardware API (9094)
+                </label>
+                {registerForm.syncToSts && (
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginTop: 10 }}>
+                    <input
+                      type="text"
+                      placeholder="Customer Name (e.g. Unit A1)"
+                      value={registerForm.stsCustomerName}
+                      onChange={(e) => setRegisterForm({ ...registerForm, stsCustomerName: e.target.value })}
+                      style={{ width: "100%", padding: "7px 10px", borderRadius: 6, border: "1px solid #cbd5e1", fontSize: 13, background: "#fff" }}
+                    />
+                    <input
+                      type="text"
+                      placeholder="UseType ID (e.g. RES01)"
+                      value={registerForm.stsUseTypeId}
+                      onChange={(e) => setRegisterForm({ ...registerForm, stsUseTypeId: e.target.value })}
+                      style={{ width: "100%", padding: "7px 10px", borderRadius: 6, border: "1px solid #cbd5e1", fontSize: 13, background: "#fff" }}
+                    />
+                  </div>
+                )}
               </div>
 
               <div style={{ display: "flex", justifyContent: "flex-end", gap: 10, marginTop: 20 }}>
@@ -1297,6 +1412,61 @@ export default function WaterMetersPage() {
                   </tbody>
                 </table>
               </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Modal: STS Contract Info & Sync */}
+      {stsModal && (
+        <div style={{ position: "fixed", inset: 0, background: "rgba(15,23,42,0.6)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000, padding: 16 }}>
+          <div className="responsive-modal" style={{ background: "#fff", borderRadius: 16, maxWidth: 480, width: "100%", padding: 24 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
+              <h2 style={{ fontSize: 17, fontWeight: 800, margin: 0, color: "#0f172a" }}>
+                STS Hardware Contract — {stsModal.meterNumber}
+              </h2>
+              <button onClick={() => setStsModal(null)} style={{ background: "none", border: "none", cursor: "pointer", color: "#64748b" }}>
+                <X size={18} />
+              </button>
+            </div>
+            {stsModal.loading ? (
+              <div style={{ padding: 24, textAlign: "center", color: "#64748b", fontSize: 13 }}>Querying STS API...</div>
+            ) : (
+              <>
+                {stsModal.syncSuccess && (
+                  <div style={{ padding: "10px 12px", background: "#ecfdf5", border: "1px solid #a7f3d0", borderRadius: 8, color: "#059669", fontSize: 13, marginBottom: 12 }}>
+                    {stsModal.syncSuccess}
+                  </div>
+                )}
+                {stsModal.error && (
+                  <div style={{ padding: "10px 12px", background: "#fef2f2", border: "1px solid #fecaca", borderRadius: 8, color: "#b91c1c", fontSize: 13, marginBottom: 12 }}>
+                    {stsModal.error}
+                  </div>
+                )}
+                {stsModal.contract && (
+                  <div style={{ background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 10, padding: 14, fontSize: 13, marginBottom: 14 }}>
+                    <pre style={{ margin: 0, whiteSpace: "pre-wrap", wordBreak: "break-word", fontFamily: "monospace", fontSize: 12, color: "#0f172a" }}>
+                      {JSON.stringify(stsModal.contract, null, 2)}
+                    </pre>
+                  </div>
+                )}
+                <div style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
+                  <button
+                    type="button"
+                    onClick={() => handleSyncToSts(stsModal.meterNumber)}
+                    style={{ padding: "9px 14px", borderRadius: 8, border: "none", background: "#0284c7", color: "#fff", fontSize: 13, fontWeight: 700, cursor: "pointer" }}
+                  >
+                    Register / Sync to STS 9094
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setStsModal(null)}
+                    style={{ padding: "9px 14px", borderRadius: 8, border: "none", background: "#f1f5f9", color: "#475569", fontSize: 13, fontWeight: 600, cursor: "pointer" }}
+                  >
+                    Close
+                  </button>
+                </div>
+              </>
             )}
           </div>
         </div>

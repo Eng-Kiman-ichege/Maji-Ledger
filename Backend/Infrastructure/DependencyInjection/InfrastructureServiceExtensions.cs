@@ -40,7 +40,36 @@ public static class InfrastructureServiceExtensions
         services.AddSingleton<IJwtTokenService, Security.JwtTokenService>();
         services.AddSingleton<IDateTime, Services.DateTimeService>();
         services.AddScoped<ICurrentUserService, Services.CurrentUserService>();
-        services.AddScoped<IStsTokenService, Services.PlaceholderStsTokenService>();
+
+        var stsSection = configuration.GetSection(Services.StsVendingOptions.SectionName);
+        var stsEnabled = bool.TryParse(stsSection["Enabled"], out var enabledVal) && enabledVal;
+        var stsBaseUrl = stsSection["BaseUrl"] ?? string.Empty;
+
+        var stsOptions = new Services.StsVendingOptions
+        {
+            Enabled = stsEnabled,
+            BaseUrl = stsBaseUrl,
+            UserId = stsSection["UserId"] ?? stsSection["Username"] ?? string.Empty,
+            Password = stsSection["Password"] ?? string.Empty,
+            MeterType = int.TryParse(stsSection["MeterType"], out var mt) ? mt : 2,
+            VendingType = int.TryParse(stsSection["VendingType"], out var vt) ? vt : 1,
+            DefaultUseTypeId = stsSection["DefaultUseTypeId"] ?? "RES01",
+            TimeoutSeconds = int.TryParse(stsSection["TimeoutSeconds"], out var timeout) ? timeout : 30
+        };
+
+        services.AddSingleton(Microsoft.Extensions.Options.Options.Create(stsOptions));
+        if (stsEnabled && !string.IsNullOrWhiteSpace(stsBaseUrl))
+        {
+            services.AddSingleton(_ => new HttpClient());
+            services.AddScoped<Services.HttpStsTokenService>();
+            services.AddScoped<IStsTokenService>(sp => sp.GetRequiredService<Services.HttpStsTokenService>());
+            services.AddScoped<IStsManagementService>(sp => sp.GetRequiredService<Services.HttpStsTokenService>());
+        }
+        else
+        {
+            services.AddScoped<IStsTokenService, Services.PlaceholderStsTokenService>();
+        }
+
         services.AddScoped<ISmsGatewayService, Services.PlaceholderSmsGatewayService>();
         services.AddScoped<IPaymentGatewayService, Services.PlaceholderPaymentGatewayService>();
         services.AddSingleton<IQrCodeGeneratorService, Services.QrCodeGeneratorService>();

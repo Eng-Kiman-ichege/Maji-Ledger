@@ -179,8 +179,18 @@ public record GetIntegrationStatusQuery : IRequest<List<IntegrationStatusDto>>;
 public class GetIntegrationStatusHandler : IRequestHandler<GetIntegrationStatusQuery, List<IntegrationStatusDto>>
 {
     private readonly IApplicationDbContext _db;
+    private readonly IStsTokenService? _stsTokenService;
+    private readonly ISmsGatewayService? _smsGatewayService;
 
-    public GetIntegrationStatusHandler(IApplicationDbContext db) => _db = db;
+    public GetIntegrationStatusHandler(
+        IApplicationDbContext db,
+        IStsTokenService? stsTokenService = null,
+        ISmsGatewayService? smsGatewayService = null)
+    {
+        _db = db;
+        _stsTokenService = stsTokenService;
+        _smsGatewayService = smsGatewayService;
+    }
 
     public async Task<List<IntegrationStatusDto>> Handle(GetIntegrationStatusQuery _, CancellationToken ct)
     {
@@ -198,23 +208,31 @@ public class GetIntegrationStatusHandler : IRequestHandler<GetIntegrationStatusQ
                 DateTime.UtcNow));
         }
 
-        // Add SMS gateway status
+        // SMS gateway status
+        var smsLive = _smsGatewayService != null &&
+                      !_smsGatewayService.GetType().Name.Contains("Placeholder", StringComparison.OrdinalIgnoreCase);
         var smsCount = await _db.SmsDeliveryRecords.CountAsync(ct);
         list.Add(new IntegrationStatusDto(
             "Africa's Talking / SMS Gateway",
             "Messaging Service",
-            "Operational",
-            "Production",
-            $"Processed {smsCount} outbound dispatches",
+            smsLive ? "Operational" : "Placeholder",
+            smsLive ? "Live" : "Sandbox",
+            smsLive
+                ? $"Processed {smsCount} outbound dispatches"
+                : $"Simulated mode (no SMS credentials configured) · {smsCount} logged",
             DateTime.UtcNow));
 
-        // Add STS Token generator status
+        // STS Token Vending Engine status
+        var stsLive = _stsTokenService != null &&
+                      !_stsTokenService.GetType().Name.Contains("Placeholder", StringComparison.OrdinalIgnoreCase);
         list.Add(new IntegrationStatusDto(
             "STS Token Vending Engine",
             "Prepaid Hardware Gateway",
-            "Operational",
-            "Internal",
-            "KMF/STS compliant algorithm active",
+            stsLive ? "Operational" : "Placeholder",
+            stsLive ? "Live" : "Sandbox",
+            stsLive
+                ? "Live STS vending HTTP adapter active"
+                : "Simulated mode (configure StsVending:BaseUrl to enable live vending)",
             DateTime.UtcNow));
 
         return list;

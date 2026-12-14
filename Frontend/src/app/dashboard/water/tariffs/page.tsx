@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api/client";
 import type { WaterTariffDto, PropertyDto } from "@/types/domain";
+import StsUseTypesPanel from "@/components/water/StsUseTypesPanel";
 import {
   Tag,
   Plus,
@@ -417,6 +418,9 @@ export default function WaterTariffsPage() {
           })}
         </div>
       )}
+
+      {/* ── LIVE STS PLATFORM USE TYPES ── */}
+      <StsUseTypesPanel />
 
       {/* Modal: Create Flat Tariff */}
       {showFlatModal && (
