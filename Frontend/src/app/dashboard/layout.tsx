@@ -3,6 +3,8 @@ import { Suspense } from "react";
 import DashboardShell from "@/components/layout/DashboardShell";
 import AuthGuard from "@/components/auth/AuthGuard";
 
+export const instant = false;
+
 export default function DashboardLayout({ children }: { children: ReactNode }) {
   return (
     <AuthGuard>

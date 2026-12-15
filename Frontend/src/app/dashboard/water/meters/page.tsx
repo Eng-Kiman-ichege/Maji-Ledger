@@ -28,6 +28,7 @@ import {
   X,
   RefreshCw,
   Zap,
+  Copy,
 } from "lucide-react";
 
 const STATUS_CONFIG: Record<
@@ -107,9 +108,37 @@ export default function WaterMetersPage() {
   const [submitting, setSubmitting] = useState(false);
   const [actionError, setActionError] = useState("");
 
+  const [stsUseTypes, setStsUseTypes] = useState<Array<{ id: string; name: string; price: number }>>([]);
+  const [vendModal, setVendModal] = useState<{
+    meter: WaterMeterDto;
+    vendingType: 0 | 1;
+    waterUnits: string;
+    amountKes: string;
+    unitPrice: number;
+    loading: boolean;
+    error: string;
+    token: string;
+    mode: string;
+    copied: boolean;
+  } | null>(null);
+
   useEffect(() => {
     loadMeters();
     loadProperties();
+    api.get<any>("/api/v1/tokens/sts/use-types")
+      .then((res) => {
+        const rawList = res?.Data || res?.data || (Array.isArray(res) ? res : []);
+        const mapped = rawList.map((u: any) => ({
+          id: u.ID || u.id || "",
+          name: u.Name || u.name || u.ID || u.id || "",
+          price: Number(u.Price ?? u.price ?? 150),
+        })).filter((u: any) => u.id);
+        setStsUseTypes(mapped);
+        if (mapped.length > 0) {
+          setRegisterForm((prev) => ({ ...prev, stsUseTypeId: mapped[0].id }));
+        }
+      })
+      .catch(() => {});
   }, [statusFilter, propertyFilter]);
 
   const loadProperties = async () => {
@@ -227,6 +256,57 @@ export default function WaterMetersPage() {
         loading: false,
         error: err?.message || "Failed to register meter on STS platform",
       });
+    }
+  };
+
+  const openVendModal = async (meter: WaterMeterDto) => {
+    const defaultPrice = stsUseTypes[0]?.price || 150;
+    setVendModal({
+      meter,
+      vendingType: 1,
+      waterUnits: "1.000",
+      amountKes: defaultPrice.toFixed(2),
+      unitPrice: defaultPrice,
+      loading: false,
+      error: "",
+      token: "",
+      mode: "",
+      copied: false,
+    });
+  };
+
+  const handleVendSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!vendModal) return;
+    setVendModal({ ...vendModal, loading: true, error: "", token: "" });
+    try {
+      const value = vendModal.vendingType === 1
+        ? Number(vendModal.waterUnits)
+        : Number(vendModal.amountKes);
+      const res = await api.post<{ token: string; mode?: string; vendingAmount?: number; vendingQuantity?: number }>(
+        "/api/v1/tokens/sts/vend",
+        {
+          meterNumber: vendModal.meter.meterNumber,
+          amountOrQuantity: value,
+          vendingType: vendModal.vendingType,
+        }
+      );
+      setVendModal((prev) =>
+        prev
+          ? {
+              ...prev,
+              loading: false,
+              token: res.token,
+              mode: res.mode || "Unknown",
+              waterUnits: res.vendingQuantity != null ? Number(res.vendingQuantity).toFixed(3) : prev.waterUnits,
+              amountKes: res.vendingAmount != null ? Number(res.vendingAmount).toFixed(2) : prev.amountKes,
+            }
+          : null
+      );
+    } catch (err: any) {
+      setVendModal((prev) =>
+        prev ? { ...prev, loading: false, error: err?.message || "Failed to vend token" } : null
+      );
     }
   };
 
@@ -725,6 +805,25 @@ export default function WaterMetersPage() {
                             <ArrowRightLeft size={15} />
                           </button>
                           <button
+                            onClick={() => openVendModal(m)}
+                            title="Vend Water Token"
+                            style={{
+                              padding: "6px 10px",
+                              background: "linear-gradient(135deg, #0284c7, #0ea5e9)",
+                              border: "none",
+                              borderRadius: 6,
+                              cursor: "pointer",
+                              color: "#ffffff",
+                              fontSize: 12,
+                              fontWeight: 700,
+                              display: "inline-flex",
+                              alignItems: "center",
+                              gap: 4,
+                            }}
+                          >
+                            <Zap size={13} /> Vend
+                          </button>
+                          <button
                             onClick={() => openStsContractModal(m.meterNumber)}
                             title="STS Hardware Contract & Sync"
                             style={{
@@ -991,13 +1090,27 @@ export default function WaterMetersPage() {
                       onChange={(e) => setRegisterForm({ ...registerForm, stsCustomerName: e.target.value })}
                       style={{ width: "100%", padding: "7px 10px", borderRadius: 6, border: "1px solid #cbd5e1", fontSize: 13, background: "#fff" }}
                     />
-                    <input
-                      type="text"
-                      placeholder="UseType ID (e.g. RES01)"
-                      value={registerForm.stsUseTypeId}
-                      onChange={(e) => setRegisterForm({ ...registerForm, stsUseTypeId: e.target.value })}
-                      style={{ width: "100%", padding: "7px 10px", borderRadius: 6, border: "1px solid #cbd5e1", fontSize: 13, background: "#fff" }}
-                    />
+                    {stsUseTypes.length > 0 ? (
+                      <select
+                        value={registerForm.stsUseTypeId}
+                        onChange={(e) => setRegisterForm({ ...registerForm, stsUseTypeId: e.target.value })}
+                        style={{ width: "100%", padding: "7px 10px", borderRadius: 6, border: "1px solid #cbd5e1", fontSize: 13, background: "#fff" }}
+                      >
+                        {stsUseTypes.map((u) => (
+                          <option key={u.id} value={u.id}>
+                            {u.name} (KES {u.price}/m³)
+                          </option>
+                        ))}
+                      </select>
+                    ) : (
+                      <input
+                        type="text"
+                        placeholder="UseType ID (e.g. RES01)"
+                        value={registerForm.stsUseTypeId}
+                        onChange={(e) => setRegisterForm({ ...registerForm, stsUseTypeId: e.target.value })}
+                        style={{ width: "100%", padding: "7px 10px", borderRadius: 6, border: "1px solid #cbd5e1", fontSize: 13, background: "#fff" }}
+                      />
+                    )}
                   </div>
                 )}
               </div>
@@ -1413,6 +1526,138 @@ export default function WaterMetersPage() {
                 </table>
               </div>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* Modal: Direct Meter Vending */}
+      {vendModal && (
+        <div style={{ position: "fixed", inset: 0, background: "rgba(15,23,42,0.6)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000, padding: 16 }}>
+          <div className="responsive-modal" style={{ background: "#fff", borderRadius: 16, maxWidth: 520, width: "100%", padding: 24 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16, paddingBottom: 12, borderBottom: "1px solid #e2e8f0" }}>
+              <div>
+                <h2 style={{ fontSize: 18, fontWeight: 800, margin: 0, color: "#0f172a" }}>Vending — {vendModal.meter.meterNumber}</h2>
+                <p style={{ fontSize: 12, color: "#64748b", margin: "2px 0 0" }}>
+                  {vendModal.meter.propertyName ? `${vendModal.meter.propertyName} · Unit ${vendModal.meter.unitNumber}` : "Direct STS Prepaid Token Vending"}
+                </p>
+              </div>
+              <button onClick={() => setVendModal(null)} style={{ background: "none", border: "none", cursor: "pointer", color: "#64748b" }}>
+                <X size={18} />
+              </button>
+            </div>
+
+            <form onSubmit={handleVendSubmit} style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+                <div>
+                  <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "#475569", marginBottom: 4 }}>Meter Code</label>
+                  <input readOnly value={vendModal.meter.meterNumber} style={{ width: "100%", padding: "8px 10px", borderRadius: 8, border: "1px solid #e2e8f0", background: "#f8fafc", fontFamily: "monospace", fontSize: 13 }} />
+                </div>
+                <div>
+                  <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "#475569", marginBottom: 4 }}>Price (KES/m³)</label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    value={vendModal.unitPrice}
+                    onChange={(e) => {
+                      const p = Number(e.target.value) || 0;
+                      setVendModal({
+                        ...vendModal,
+                        unitPrice: p,
+                        amountKes: vendModal.vendingType === 1 ? (Number(vendModal.waterUnits || 0) * p).toFixed(2) : vendModal.amountKes,
+                      });
+                    }}
+                    style={{ width: "100%", padding: "8px 10px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 13 }}
+                  />
+                </div>
+              </div>
+
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+                <div>
+                  <label style={{ display: "block", fontSize: 12, fontWeight: 700, color: "#0284c7", marginBottom: 4 }}>Water (m³)</label>
+                  <input
+                    type="number"
+                    step="0.001"
+                    min="0.001"
+                    value={vendModal.waterUnits}
+                    onChange={(e) => {
+                      const w = e.target.value;
+                      setVendModal({
+                        ...vendModal,
+                        vendingType: 1,
+                        waterUnits: w,
+                        amountKes: ((Number(w) || 0) * vendModal.unitPrice).toFixed(2),
+                      });
+                    }}
+                    style={{ width: "100%", padding: "9px 12px", borderRadius: 8, border: "1.5px solid #38bdf8", background: "#f0f9ff", fontSize: 14, fontWeight: 700 }}
+                  />
+                </div>
+                <div>
+                  <label style={{ display: "block", fontSize: 12, fontWeight: 700, color: "#d97706", marginBottom: 4 }}>Amount (KES)</label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    min="1"
+                    value={vendModal.amountKes}
+                    onChange={(e) => {
+                      const a = e.target.value;
+                      setVendModal({
+                        ...vendModal,
+                        vendingType: 0,
+                        amountKes: a,
+                        waterUnits: vendModal.unitPrice > 0 ? ((Number(a) || 0) / vendModal.unitPrice).toFixed(3) : "0.000",
+                      });
+                    }}
+                    style={{ width: "100%", padding: "9px 12px", borderRadius: 8, border: "1.5px solid #fbbf24", background: "#fffbeb", fontSize: 14, fontWeight: 700 }}
+                  />
+                </div>
+              </div>
+
+              {vendModal.error && (
+                <div style={{ padding: "10px 12px", background: "#fef2f2", border: "1px solid #fecaca", borderRadius: 8, color: "#b91c1c", fontSize: 13 }}>
+                  {vendModal.error}
+                </div>
+              )}
+
+              {vendModal.token && (
+                <div style={{ padding: 14, background: "#ecfdf5", border: "1.5px solid #6ee7b7", borderRadius: 12 }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
+                    <span style={{ fontSize: 11, fontWeight: 800, color: vendModal.mode === "Live" ? "#059669" : "#d97706", textTransform: "uppercase" }}>
+                      Generated 20-Digit STS Token ({vendModal.mode || "Placeholder"})
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        navigator.clipboard.writeText(vendModal.token);
+                        setVendModal({ ...vendModal, copied: true });
+                      }}
+                      style={{ display: "inline-flex", alignItems: "center", gap: 4, padding: "4px 10px", borderRadius: 6, border: "1px solid #6ee7b7", background: "#fff", color: "#059669", fontSize: 11, fontWeight: 700, cursor: "pointer" }}
+                    >
+                      <Copy size={12} /> {vendModal.copied ? "Copied" : "Copy"}
+                    </button>
+                  </div>
+                  <div style={{ fontFamily: "monospace", fontSize: 20, fontWeight: 900, color: "#064e3b", letterSpacing: "1px" }}>
+                    {vendModal.token}
+                  </div>
+                </div>
+              )}
+
+              <div style={{ display: "flex", justifyContent: "flex-end", gap: 10, marginTop: 6 }}>
+                <button
+                  type="button"
+                  onClick={() => setVendModal(null)}
+                  style={{ padding: "9px 16px", borderRadius: 8, border: "none", background: "#f1f5f9", color: "#475569", fontSize: 13, fontWeight: 600, cursor: "pointer" }}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={vendModal.loading}
+                  style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "9px 18px", borderRadius: 8, border: "none", background: "linear-gradient(135deg, #0284c7, #0ea5e9)", color: "#fff", fontSize: 13, fontWeight: 700, cursor: vendModal.loading ? "wait" : "pointer" }}
+                >
+                  <Zap size={14} /> {vendModal.loading ? "Vending..." : "Vending"}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}
