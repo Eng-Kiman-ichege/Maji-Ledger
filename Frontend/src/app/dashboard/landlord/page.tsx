@@ -126,8 +126,17 @@ export default function LandlordDashboardPage() {
   const collectionRate = rStats && rStats.monthlyExpectedRent > 0
     ? (rStats.monthlyCollected / rStats.monthlyExpectedRent) * 100 : 0;
 
-  // Simulated sparkline data (shows trend)
-  const rentBars = [65, 70, 60, 85, 72, 90, rStats?.monthlyCollected ? Math.min(100, (rStats.monthlyCollected / (rStats.monthlyExpectedRent || 1)) * 100) : 0].map(v => Math.max(5, v));
+  const rentBars = [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    rStats?.monthlyCollected && rStats?.monthlyExpectedRent
+      ? Math.min(100, Math.round((rStats.monthlyCollected / rStats.monthlyExpectedRent) * 100))
+      : 0,
+  ];
 
   return (
     <div className="dashboard-page-container" style={{ display: "flex", flexDirection: "column", gap: 24, padding: "28px 32px" }}>

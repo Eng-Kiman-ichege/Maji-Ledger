@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api/client";
-import type { WaterDashboardDto } from "@/types/domain";
+import type { WaterDashboardDto, WaterTransactionDto } from "@/types/domain";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
@@ -82,6 +82,7 @@ export default function WaterDashboardPage() {
   const router = useRouter();
   const { setActiveSuite } = useAuth();
   const [data, setData] = useState<WaterDashboardDto | null>(null);
+  const [recentTx, setRecentTx] = useState<WaterTransactionDto[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -90,8 +91,12 @@ export default function WaterDashboardPage() {
   const loadDashboard = async () => {
     setLoading(true);
     try {
-      const res = await api.get<WaterDashboardDto>("/api/v1/water/dashboard");
+      const [res, txs] = await Promise.all([
+        api.get<WaterDashboardDto>("/api/v1/water/dashboard"),
+        api.get<WaterTransactionDto[]>("/api/v1/water/transactions").catch(() => []),
+      ]);
       setData(res);
+      setRecentTx(txs);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Failed to load water dashboard");
     } finally {
@@ -101,8 +106,15 @@ export default function WaterDashboardPage() {
 
   const totalMeters = data?.totalMeters || 0;
   const meterHealthPct = totalMeters > 0 ? Math.round(((data?.activeMeters || 0) / totalMeters) * 100) : 0;
-  const base = data?.totalRevenue || 0;
-  const trendVals = [0.5, 0.65, 0.73, 0.82, 0.91, 1.0].map(m => Math.round(base * m));
+  const now = new Date();
+  const trendVals = Array.from({ length: 6 }, (_, idx) => {
+    const d = new Date(now.getFullYear(), now.getMonth() - (5 - idx), 1);
+    const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+    const sum = recentTx
+      .filter((tx) => tx.transactionDate && tx.transactionDate.startsWith(ym))
+      .reduce((acc, tx) => acc + (tx.amount || 0), 0);
+    return idx === 5 && sum === 0 ? Math.round(data?.totalRevenue || 0) : Math.round(sum);
+  });
 
   if (loading) {
     return (

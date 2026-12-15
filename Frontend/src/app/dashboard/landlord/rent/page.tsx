@@ -104,7 +104,16 @@ export default function LandlordRentPage() {
   const collectionRate = totalBilled > 0 ? Math.round((totalPaid / totalBilled) * 100) : 0;
   const overdueCount = filtered.filter((c) => c.status === "Overdue").length;
 
-  const trendVals = [0.65, 0.72, 0.81, 0.88, 0.94, 1.0].map((m) => Math.round(totalPaid * m));
+  const now = new Date();
+  const trendVals = Array.from({ length: 6 }, (_, idx) => {
+    const d = new Date(now.getFullYear(), now.getMonth() - (5 - idx), 1);
+    const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+    return Math.round(
+      filtered
+        .filter((c) => (c.billingPeriod && c.billingPeriod.startsWith(ym)) || (c.dueDate && c.dueDate.startsWith(ym)))
+        .reduce((acc, c) => acc + (c.amountPaid || 0), 0)
+    );
+  });
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 24, paddingBottom: 40 }}>

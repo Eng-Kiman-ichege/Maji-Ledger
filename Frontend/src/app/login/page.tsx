@@ -146,7 +146,6 @@ function LoginForm() {
             </div>
             {[
               { role: "Admin", email: "admin@majiledger.com", pw: "Admin@123456" },
-              { role: "Owner", email: "owner@kilimani.com", pw: "Owner@123456" },
             ].map(d => (
               <div key={d.role} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "7px 0", borderBottom: "1px solid rgba(255,255,255,0.07)", fontSize: 12 }}>
                 <span style={{ fontWeight: 700, color: "rgba(255,255,255,0.7)", minWidth: 50 }}>{d.role}</span>
@@ -288,25 +287,12 @@ function LoginForm() {
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
                 {isProperty ? (
-                  <>
-                    <div style={{ fontSize: 12, color: "#64748b" }}><strong style={{ color: "#334155" }}>Admin/Manager:</strong> admin@majiledger.com · Admin@123456</div>
-                    <div style={{ fontSize: 12, color: "#64748b" }}><strong style={{ color: "#334155" }}>Owner:</strong> owner@kilimani.com · Owner@123456</div>
-                  </>
+                  <div style={{ fontSize: 12, color: "#64748b" }}><strong style={{ color: "#334155" }}>Admin/Manager:</strong> admin@majiledger.com · Admin@123456</div>
                 ) : (
-                  <>
-                    <div style={{ fontSize: 12, color: "#64748b" }}><strong style={{ color: "#334155" }}>Water Admin:</strong> admin@majiledger.com · Admin@123456</div>
-                    <div style={{ fontSize: 12, color: "#64748b" }}><strong style={{ color: "#334155" }}>Water Owner:</strong> owner@kilimani.com · Owner@123456</div>
-                  </>
+                  <div style={{ fontSize: 12, color: "#64748b" }}><strong style={{ color: "#334155" }}>Water Admin:</strong> admin@majiledger.com · Admin@123456</div>
                 )}
               </div>
             </div>
-          </div>
-
-          <div style={{ marginTop: 20, textAlign: "center", fontSize: 13, color: "#64748b" }}>
-            Looking for water top-up?{" "}
-            <Link href="/pay/demo-token" style={{ color: brandColor, fontWeight: 700, textDecoration: "none" }}>
-              Scan-to-Pay Portal →
-            </Link>
           </div>
         </div>
       </div>

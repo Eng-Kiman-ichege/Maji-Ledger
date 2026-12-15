@@ -57,7 +57,7 @@ export default function HomePage() {
             </div>
           </div>
           <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
-            <Link href="/pay/demo-token" prefetch={false} style={{ display: "flex", alignItems: "center", gap: 6, padding: "8px 14px", background: "#f1f5f9", color: "#475569", border: "1px solid #e2e8f0", borderRadius: 8, fontSize: 13, fontWeight: 600, textDecoration: "none" }}>
+            <Link href="/login?suite=water" prefetch={false} style={{ display: "flex", alignItems: "center", gap: 6, padding: "8px 14px", background: "#f1f5f9", color: "#475569", border: "1px solid #e2e8f0", borderRadius: 8, fontSize: 13, fontWeight: 600, textDecoration: "none" }}>
               <Smartphone size={14} /> Scan-to-Pay
             </Link>
             <Link href="/login?suite=property" prefetch={false} style={{ display: "flex", alignItems: "center", gap: 6, padding: "9px 18px", background: "linear-gradient(135deg, #4f46e5, #6366f1)", color: "#fff", borderRadius: 9, fontSize: 13, fontWeight: 700, textDecoration: "none", boxShadow: "0 4px 12px rgba(79,70,229,0.3)" }}>
@@ -247,7 +247,7 @@ export default function HomePage() {
             <div style={{ fontSize: 18, fontWeight: 800, marginBottom: 6 }}>Are you a tenant looking to buy water tokens or pay rent?</div>
             <div style={{ fontSize: 14, color: "#94a3b8" }}>Use your apartment QR code to vend tokens instantly — no login required.</div>
           </div>
-          <Link href="/pay/demo-token" prefetch={false} style={{ display: "flex", alignItems: "center", gap: 8, padding: "12px 24px", background: "linear-gradient(135deg, #0284c7, #0ea5e9)", color: "#fff", borderRadius: 10, fontSize: 14, fontWeight: 700, textDecoration: "none", boxShadow: "0 4px 14px rgba(2,132,199,0.4)", whiteSpace: "nowrap" }}>
+          <Link href="/login?suite=water" prefetch={false} style={{ display: "flex", alignItems: "center", gap: 8, padding: "12px 24px", background: "linear-gradient(135deg, #0284c7, #0ea5e9)", color: "#fff", borderRadius: 10, fontSize: 14, fontWeight: 700, textDecoration: "none", boxShadow: "0 4px 14px rgba(2,132,199,0.4)", whiteSpace: "nowrap" }}>
             <Smartphone size={16} /> Launch Scan-to-Pay
           </Link>
         </div>

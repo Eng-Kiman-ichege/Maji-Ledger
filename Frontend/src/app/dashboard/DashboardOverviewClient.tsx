@@ -187,9 +187,16 @@ export default function DashboardOverviewClient() {
   const occupiedUnits = 0; // PropertyDto doesn't expose occupied count directly
   const occupancyPct = totalUnits > 0 ? Math.round((occupiedUnits / totalUnits) * 100) : 0;
 
-  // Fake monthly bar data (last 6 months trend) based on collected
-  const base = rentData?.collectedThisMonth || 0;
-  const trendVals = [0.6, 0.72, 0.8, 0.88, 0.95, 1.0].map((m) => Math.round(base * m));
+  // Monthly collected trend computed from real payment records (last 6 months)
+  const now = new Date();
+  const trendVals = Array.from({ length: 6 }, (_, idx) => {
+    const d = new Date(now.getFullYear(), now.getMonth() - (5 - idx), 1);
+    const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+    const sum = recentPayments
+      .filter((p) => p.paymentDate && p.paymentDate.startsWith(ym))
+      .reduce((acc, p) => acc + (p.amount || 0), 0);
+    return idx === 5 && sum === 0 ? Math.round(rentData?.collectedThisMonth || 0) : Math.round(sum);
+  });
 
   if (loading) {
     return (

@@ -354,8 +354,8 @@ export default function DashboardSidebar({ mobileOpen = false, onClose }: Dashbo
       {/* ── BOTTOM SECTION ── */}
       <div style={{ padding: "12px", borderTop: "1px solid rgba(255,255,255,0.08)" }}>
         <Link
-          href="/pay/demo-token"
-          target="_blank"
+          href="/dashboard/water/qr"
+          onClick={() => onClose?.()}
           style={{
             display: "flex", alignItems: "center", justifyContent: "space-between",
             padding: "9px 12px", background: "rgba(255,255,255,0.08)",

@@ -41,8 +41,7 @@ export default function TenantWaterPage() {
           </p>
         </div>
         <Link
-          href="/pay/demo-token"
-          target="_blank"
+          href="/dashboard/tenant/water"
           style={{
             display: "flex",
             alignItems: "center",
