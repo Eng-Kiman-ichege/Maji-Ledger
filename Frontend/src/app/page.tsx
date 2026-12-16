@@ -26,8 +26,6 @@ export const metadata: Metadata = {
     "Integrated property and utility platform: manage properties, tenancies, rent billing, and maintenance in Property Management, or monitor STS prepaid meters, token vending, and consumption in Maji Ledger.",
 };
 
-export const instant = false;
-
 export default function HomePage() {
   return (
     <div style={{ minHeight: "100vh", background: "#f8fafc", fontFamily: "'Inter', 'Plus Jakarta Sans', sans-serif" }}>

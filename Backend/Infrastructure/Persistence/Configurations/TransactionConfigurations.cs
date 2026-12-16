@@ -142,6 +142,44 @@ public class WaterTokenConfiguration : IEntityTypeConfiguration<WaterToken>
     }
 }
 
+public class StsTokenLogConfiguration : IEntityTypeConfiguration<StsTokenLog>
+{
+    public void Configure(EntityTypeBuilder<StsTokenLog> b)
+    {
+        b.ToTable("StsTokenLogs");
+        b.HasKey(x => x.Id);
+        b.Property(x => x.Id).HasDefaultValueSql("NEWSEQUENTIALID()");
+
+        b.Property(x => x.MeterNumber).HasMaxLength(50).IsRequired();
+        b.Property(x => x.PropertyName).HasMaxLength(200);
+        b.Property(x => x.BuildingName).HasMaxLength(100);
+        b.Property(x => x.UnitNumber).HasMaxLength(50);
+        b.Property(x => x.TokenValue).HasMaxLength(100).IsRequired();
+        b.Property(x => x.TokenKind).HasMaxLength(30).IsRequired();
+        b.Property(x => x.VendingMode).HasMaxLength(30).IsRequired();
+        b.Property(x => x.Amount).HasColumnType("decimal(18,2)").IsRequired();
+        b.Property(x => x.UnitsCalculated).HasColumnType("decimal(18,4)").IsRequired();
+        b.Property(x => x.UnitRateApplied).HasColumnType("decimal(18,2)");
+        b.Property(x => x.TariffLabel).HasMaxLength(200);
+        b.Property(x => x.ServiceCharge).HasColumnType("decimal(18,2)");
+        b.Property(x => x.Reference).HasMaxLength(80).IsRequired();
+        b.Property(x => x.Status).HasMaxLength(30).IsRequired();
+        b.Property(x => x.IssuedBy).HasMaxLength(200);
+        b.Property(x => x.IssuedAt).IsRequired();
+        b.Property(x => x.CreatedAt).IsRequired();
+
+        b.HasIndex(x => x.MeterNumber).HasDatabaseName("IX_StsTokenLogs_MeterNumber");
+        b.HasIndex(x => x.IssuedAt).HasDatabaseName("IX_StsTokenLogs_IssuedAt");
+        b.HasIndex(x => x.WaterTransactionId).HasDatabaseName("IX_StsTokenLogs_WaterTransactionId");
+
+        b.HasOne(x => x.Meter)
+         .WithMany()
+         .HasForeignKey(x => x.MeterId)
+         .OnDelete(DeleteBehavior.SetNull)
+         .IsRequired(false);
+    }
+}
+
 public class TokenGenerationAttemptConfiguration : IEntityTypeConfiguration<TokenGenerationAttempt>
 {
     public void Configure(EntityTypeBuilder<TokenGenerationAttempt> b)

@@ -28,11 +28,15 @@ public record WaterTariffDto(
     bool IsActive,
     DateTime EffectiveFrom,
     DateTime? EffectiveTo,
-    List<TariffTierDto> Tiers);
+    List<TariffTierDto> Tiers,
+    Guid? ApartmentId = null,
+    string? PropertyName = null,
+    string? BuildingName = null,
+    string? UnitNumber = null);
 
 // ── Queries ───────────────────────────────────────────────────────────────────
 
-public record GetTariffsQuery(Guid? PropertyId = null) : IRequest<List<WaterTariffDto>>;
+public record GetTariffsQuery(Guid? PropertyId = null, Guid? ApartmentId = null) : IRequest<List<WaterTariffDto>>;
 
 public record GetTariffQuery(Guid Id) : IRequest<WaterTariffDto>;
 
@@ -45,7 +49,9 @@ public record CreateFlatTariffCommand(
     BillingCycle BillingCycle = BillingCycle.PerUnit,
     Guid? PropertyId = null,
     DateTime? EffectiveFrom = null,
-    string? CreatedBy = null) : IRequest<Guid>;
+    string? CreatedBy = null,
+    Guid? ApartmentId = null,
+    string? Description = null) : IRequest<Guid>;
 
 public record CreateTieredTariffTierInput(
     int TierOrder,
@@ -60,7 +66,26 @@ public record CreateTieredTariffCommand(
     BillingCycle BillingCycle = BillingCycle.PerUnit,
     Guid? PropertyId = null,
     DateTime? EffectiveFrom = null,
-    string? CreatedBy = null) : IRequest<Guid>;
+    string? CreatedBy = null,
+    Guid? ApartmentId = null,
+    string? Description = null) : IRequest<Guid>;
+
+public record UpdateTariffCommand(
+    Guid Id,
+    string Name,
+    decimal UnitRate,
+    decimal BaseCharge = 0,
+    bool IsTiered = false,
+    BillingCycle BillingCycle = BillingCycle.PerUnit,
+    Guid? PropertyId = null,
+    Guid? ApartmentId = null,
+    string? Description = null,
+    List<CreateTieredTariffTierInput>? Tiers = null,
+    string? UpdatedBy = null) : IRequest<Unit>;
+
+public record DeactivateTariffCommand(
+    Guid Id,
+    string? UpdatedBy = null) : IRequest<Unit>;
 
 // ── Handlers ──────────────────────────────────────────────────────────────────
 
@@ -71,10 +96,14 @@ public class GetTariffsHandler(IApplicationDbContext db)
     {
         var query = db.WaterTariffs
             .Include(t => t.Tiers)
+            .Include(t => t.Property)
+            .Include(t => t.Apartment).ThenInclude(a => a != null ? a.Building : null).ThenInclude(b => b != null ? b.Property : null)
             .Where(t => t.IsActive);
 
-        if (request.PropertyId.HasValue)
-            query = query.Where(t => t.PropertyId == request.PropertyId || t.PropertyId == null);
+        if (request.ApartmentId.HasValue)
+            query = query.Where(t => t.ApartmentId == request.ApartmentId || (t.ApartmentId == null && t.PropertyId == request.PropertyId) || (t.PropertyId == null && t.ApartmentId == null));
+        else if (request.PropertyId.HasValue)
+            query = query.Where(t => t.PropertyId == request.PropertyId || (t.PropertyId == null && t.ApartmentId == null));
 
         var tariffs = await query.OrderBy(t => t.Name).ToListAsync(ct);
 
@@ -89,6 +118,8 @@ public class GetTariffHandler(IApplicationDbContext db)
     {
         var tariff = await db.WaterTariffs
             .Include(t => t.Tiers)
+            .Include(t => t.Property)
+            .Include(t => t.Apartment).ThenInclude(a => a != null ? a.Building : null).ThenInclude(b => b != null ? b.Property : null)
             .FirstOrDefaultAsync(t => t.Id == request.Id, ct)
             ?? throw new NotFoundException(nameof(WaterTariff), request.Id);
 
@@ -104,14 +135,27 @@ public class CreateFlatTariffHandler(IApplicationDbContext db)
         if (cmd.UnitRate <= 0)
             throw new ValidationException("Unit rate must be greater than zero.");
 
+        var propertyId = cmd.PropertyId;
+        if (cmd.ApartmentId.HasValue)
+        {
+            var apt = await db.Apartments
+                .Include(a => a.Building)
+                .FirstOrDefaultAsync(a => a.Id == cmd.ApartmentId.Value, ct)
+                ?? throw new NotFoundException(nameof(Apartment), cmd.ApartmentId.Value);
+
+            propertyId ??= apt.Building.PropertyId;
+        }
+
         var tariff = WaterTariff.CreateFlat(
             cmd.Name,
             cmd.UnitRate,
             cmd.BaseCharge,
             cmd.BillingCycle,
-            cmd.PropertyId,
+            propertyId,
             cmd.EffectiveFrom,
-            cmd.CreatedBy);
+            cmd.CreatedBy,
+            cmd.ApartmentId,
+            cmd.Description);
 
         db.WaterTariffs.Add(tariff);
         await db.SaveChangesAsync(ct);
@@ -127,13 +171,26 @@ public class CreateTieredTariffHandler(IApplicationDbContext db)
         if (cmd.Tiers == null || cmd.Tiers.Count == 0)
             throw new ValidationException("At least one tier must be provided for a tiered tariff.");
 
+        var propertyId = cmd.PropertyId;
+        if (cmd.ApartmentId.HasValue)
+        {
+            var apt = await db.Apartments
+                .Include(a => a.Building)
+                .FirstOrDefaultAsync(a => a.Id == cmd.ApartmentId.Value, ct)
+                ?? throw new NotFoundException(nameof(Apartment), cmd.ApartmentId.Value);
+
+            propertyId ??= apt.Building.PropertyId;
+        }
+
         var tariff = WaterTariff.CreateTiered(
             cmd.Name,
             cmd.BaseCharge,
             cmd.BillingCycle,
-            cmd.PropertyId,
+            propertyId,
             cmd.EffectiveFrom,
-            cmd.CreatedBy);
+            cmd.CreatedBy,
+            cmd.ApartmentId,
+            cmd.Description);
 
         db.WaterTariffs.Add(tariff);
 
@@ -154,12 +211,97 @@ public class CreateTieredTariffHandler(IApplicationDbContext db)
     }
 }
 
+public class UpdateTariffHandler(IApplicationDbContext db)
+    : IRequestHandler<UpdateTariffCommand, Unit>
+{
+    public async Task<Unit> Handle(UpdateTariffCommand cmd, CancellationToken ct)
+    {
+        var tariff = await db.WaterTariffs
+            .Include(t => t.Tiers)
+            .FirstOrDefaultAsync(t => t.Id == cmd.Id, ct)
+            ?? throw new NotFoundException(nameof(WaterTariff), cmd.Id);
+
+        if (cmd.IsTiered)
+        {
+            if (cmd.Tiers == null || cmd.Tiers.Count == 0)
+                throw new ValidationException("At least one tier must be provided for a tiered tariff.");
+        }
+        else if (cmd.UnitRate <= 0)
+        {
+            throw new ValidationException("Unit rate must be greater than zero.");
+        }
+
+        var propertyId = cmd.PropertyId;
+        if (cmd.ApartmentId.HasValue)
+        {
+            var apt = await db.Apartments
+                .Include(a => a.Building)
+                .FirstOrDefaultAsync(a => a.Id == cmd.ApartmentId.Value, ct)
+                ?? throw new NotFoundException(nameof(Apartment), cmd.ApartmentId.Value);
+
+            propertyId ??= apt.Building.PropertyId;
+        }
+
+        tariff.UpdateDetails(
+            cmd.Name.Trim(),
+            cmd.Description?.Trim(),
+            cmd.UnitRate,
+            cmd.BaseCharge,
+            cmd.IsTiered,
+            cmd.BillingCycle,
+            propertyId,
+            cmd.ApartmentId,
+            cmd.UpdatedBy);
+
+        if (cmd.Tiers != null)
+        {
+            foreach (var existingTier in tariff.Tiers.ToList())
+                db.TariffTiers.Remove(existingTier);
+
+            if (cmd.IsTiered)
+            {
+                foreach (var tierInput in cmd.Tiers)
+                {
+                    db.TariffTiers.Add(TariffTier.Create(
+                        tariff.Id,
+                        tierInput.TierOrder,
+                        tierInput.FromUnits,
+                        tierInput.RatePerUnit,
+                        tierInput.ToUnits));
+                }
+            }
+        }
+
+        await db.SaveChangesAsync(ct);
+        return Unit.Value;
+    }
+}
+
+public class DeactivateTariffHandler(IApplicationDbContext db)
+    : IRequestHandler<DeactivateTariffCommand, Unit>
+{
+    public async Task<Unit> Handle(DeactivateTariffCommand cmd, CancellationToken ct)
+    {
+        var tariff = await db.WaterTariffs
+            .FirstOrDefaultAsync(t => t.Id == cmd.Id, ct)
+            ?? throw new NotFoundException(nameof(WaterTariff), cmd.Id);
+
+        tariff.Expire(cmd.UpdatedBy ?? "Admin");
+        await db.SaveChangesAsync(ct);
+        return Unit.Value;
+    }
+}
+
 // ── Private mapper ────────────────────────────────────────────────────────────
 
 file static class TariffDtoMapper
 {
-    internal static WaterTariffDto MapToDto(WaterTariff t) =>
-        new(
+    internal static WaterTariffDto MapToDto(WaterTariff t)
+    {
+        var apt = t.Apartment;
+        var bld = apt?.Building;
+        var propName = t.Property?.Name ?? bld?.Property?.Name;
+        return new(
             t.Id,
             t.PropertyId,
             t.Name,
@@ -178,5 +320,10 @@ file static class TariffDtoMapper
                     tier.FromUnits,
                     tier.ToUnits,
                     tier.RatePerUnit))
-                .ToList());
+                .ToList(),
+            t.ApartmentId,
+            propName,
+            bld?.Name,
+            apt?.UnitNumber);
+    }
 }

@@ -145,6 +145,7 @@ public class WaterTariffConfiguration : IEntityTypeConfiguration<WaterTariff>
         b.Property(x => x.CreatedAt).IsRequired();
 
         b.HasIndex(x => x.PropertyId).HasDatabaseName("IX_WaterTariffs_PropertyId");
+        b.HasIndex(x => x.ApartmentId).HasDatabaseName("IX_WaterTariffs_ApartmentId");
         b.HasIndex(x => x.IsActive)
          .HasFilter("[IsActive] = 1")
          .HasDatabaseName("IX_WaterTariffs_Active");
@@ -152,6 +153,12 @@ public class WaterTariffConfiguration : IEntityTypeConfiguration<WaterTariff>
         b.HasOne(x => x.Property)
          .WithMany(x => x.Tariffs)
          .HasForeignKey(x => x.PropertyId)
+         .OnDelete(DeleteBehavior.SetNull)
+         .IsRequired(false);
+
+        b.HasOne(x => x.Apartment)
+         .WithMany()
+         .HasForeignKey(x => x.ApartmentId)
          .OnDelete(DeleteBehavior.SetNull)
          .IsRequired(false);
     }

@@ -28,6 +28,31 @@ public record TokenPurchaseHistoryDto(
     WaterTokenStatus? TokenStatus,
     DateTime PaidAt);
 
+public record GeneratedTokenLogDto(
+    Guid Id,
+    string Reference,
+    string TokenValue,
+    string TokenKind,
+    string VendingMode,
+    Guid? MeterId,
+    string MeterNumber,
+    Guid? PropertyId,
+    string? PropertyName,
+    string? BuildingName,
+    Guid? ApartmentId,
+    string? UnitNumber,
+    string? CustomerName,
+    string? PhoneNumber,
+    decimal Amount,
+    decimal UnitsCalculated,
+    decimal? UnitRateApplied,
+    string? TariffLabel,
+    decimal? ServiceCharge,
+    string Status,
+    string? FailureReason,
+    string? IssuedBy,
+    DateTime IssuedAt);
+
 // ── Queries ───────────────────────────────────────────────────────────────────
 
 public record GetTokenQuery(Guid WaterTokenId) : IRequest<WaterTokenDto>;
@@ -37,7 +62,26 @@ public record GetTokenByPurchaseQuery(Guid WaterPurchaseId) : IRequest<WaterToke
 public record GetMeterTokenHistoryQuery(Guid MeterId, int PageSize = 20, int Page = 1)
     : IRequest<List<TokenPurchaseHistoryDto>>;
 
+public record GetGeneratedTokensQuery(
+    string? Status = null,
+    string? TokenKind = null,
+    string? Search = null,
+    Guid? MeterId = null) : IRequest<List<GeneratedTokenLogDto>>;
+
 // ── Commands ──────────────────────────────────────────────────────────────────
+
+public record RecordGeneratedStsTokenCommand(
+    string MeterNumber,
+    string TokenValue,
+    string TokenKind,
+    string VendingMode,
+    decimal AmountOrQuantity,
+    int VendingType = 1,
+    decimal? VendingAmount = null,
+    decimal? VendingQuantity = null,
+    string? TariffLabel = null,
+    decimal? ServiceCharge = null,
+    string? IssuedBy = null) : IRequest<Guid>;
 
 /// <summary>
 /// Records a successful STS token generation. Called by the token issuance background service.
@@ -219,6 +263,242 @@ public class UpdateSmsDeliveryHandler(IApplicationDbContext db)
 
         await db.SaveChangesAsync(ct);
         return Unit.Value;
+    }
+}
+
+public class RecordGeneratedStsTokenHandler(IApplicationDbContext db)
+    : IRequestHandler<RecordGeneratedStsTokenCommand, Guid>
+{
+    public async Task<Guid> Handle(RecordGeneratedStsTokenCommand cmd, CancellationToken ct)
+    {
+        var meterNo = cmd.MeterNumber.Trim();
+        var meter = await db.Meters
+            .Include(m => m.Tariff).ThenInclude(t => t != null ? t.Tiers : null)
+            .Include(m => m.CurrentApartment).ThenInclude(a => a != null ? a.Building : null).ThenInclude(b => b != null ? b.Property : null)
+            .FirstOrDefaultAsync(m => m.MeterNumber == meterNo, ct);
+
+        var apt = meter?.CurrentApartment;
+        var bld = apt?.Building;
+        var prop = bld?.Property;
+
+        decimal? effectiveRate = null;
+        string? resolvedTariffLabel = cmd.TariffLabel;
+
+        if (meter != null)
+        {
+            var activeTariffs = await db.WaterTariffs
+                .Include(t => t.Tiers)
+                .Where(t => t.IsActive && (t.EffectiveTo == null || t.EffectiveTo > DateTime.UtcNow))
+                .AsNoTracking()
+                .ToListAsync(ct);
+
+            var tariff = meter.Tariff
+                ?? (apt != null ? activeTariffs.FirstOrDefault(t => t.ApartmentId == apt.Id) : null)
+                ?? (prop != null ? activeTariffs.FirstOrDefault(t => t.PropertyId == prop.Id && t.ApartmentId == null) : null)
+                ?? activeTariffs.FirstOrDefault(t => t.PropertyId == null && t.ApartmentId == null);
+
+            if (tariff != null)
+            {
+                effectiveRate = !tariff.IsTiered
+                    ? tariff.UnitRate
+                    : tariff.Tiers.OrderBy(t => t.TierOrder).FirstOrDefault()?.RatePerUnit;
+                resolvedTariffLabel ??= tariff.Name;
+            }
+        }
+
+        decimal units = 0m;
+        decimal amount = 0m;
+
+        if (cmd.TokenKind is "ClearCredit" or "ClearTamper")
+        {
+            units = 0m;
+            amount = 0m;
+        }
+        else if (cmd.VendingType == 0)
+        {
+            amount = cmd.VendingAmount ?? cmd.AmountOrQuantity;
+            units = cmd.VendingQuantity ?? (effectiveRate is > 0 ? Math.Round(amount / effectiveRate.Value, 4) : 0m);
+        }
+        else
+        {
+            units = cmd.VendingQuantity ?? cmd.AmountOrQuantity;
+            amount = cmd.VendingAmount ?? (effectiveRate is > 0 ? Math.Round(units * effectiveRate.Value, 2) : 0m);
+        }
+
+        var now = DateTime.UtcNow;
+        var reference = $"STS-{now:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..6].ToUpperInvariant()}";
+
+        Guid? waterTxId = null;
+        if (cmd.TokenKind == "Recharge" && meter != null && apt != null && prop != null && amount > 0)
+        {
+            var unitPrice = effectiveRate ?? (units > 0 ? Math.Round(amount / units, 2) : 0m);
+            var tx = WaterTransaction.Create(
+                transactionReference: reference,
+                propertyId: prop.Id,
+                unitId: apt.Id,
+                waterMeterId: meter.Id,
+                amount: amount,
+                unitsPurchased: units,
+                unitPrice: unitPrice,
+                paymentMethod: WaterPaymentMethod.Other,
+                phoneNumber: "Direct STS",
+                transactionDate: now,
+                paymentStatus: WaterTransactionPaymentStatus.Confirmed,
+                tokenStatus: WaterTransactionTokenStatus.Generated,
+                notes: $"Direct STS Vend ({cmd.VendingMode})");
+            tx.SetTokenGenerated(cmd.TokenValue);
+            db.WaterTransactions.Add(tx);
+            waterTxId = tx.Id;
+        }
+
+        var log = StsTokenLog.Create(
+            meterNumber: meterNo,
+            tokenValue: cmd.TokenValue,
+            tokenKind: cmd.TokenKind,
+            vendingMode: cmd.VendingMode,
+            amount: amount,
+            unitsCalculated: units,
+            reference: reference,
+            meterId: meter?.Id,
+            propertyId: prop?.Id,
+            propertyName: prop?.Name,
+            buildingName: bld?.Name,
+            apartmentId: apt?.Id,
+            unitNumber: apt?.UnitNumber,
+            waterTransactionId: waterTxId,
+            unitRateApplied: effectiveRate,
+            tariffLabel: resolvedTariffLabel,
+            serviceCharge: cmd.ServiceCharge,
+            status: "Generated",
+            issuedBy: cmd.IssuedBy,
+            issuedAt: now);
+
+        db.StsTokenLogs.Add(log);
+        await db.SaveChangesAsync(ct);
+        return log.Id;
+    }
+}
+
+public class GetGeneratedTokensHandler(
+    IApplicationDbContext db,
+    ICurrentUserService currentUser)
+    : IRequestHandler<GetGeneratedTokensQuery, List<GeneratedTokenLogDto>>
+{
+    public async Task<List<GeneratedTokenLogDto>> Handle(GetGeneratedTokensQuery request, CancellationToken ct)
+    {
+        var logsQuery = db.StsTokenLogs.AsNoTracking();
+        var txQuery = db.WaterTransactions
+            .Include(t => t.Property)
+            .Include(t => t.Unit)
+            .Include(t => t.WaterMeter)
+            .Include(t => t.Tenant)
+            .Where(t => t.PaymentStatus == WaterTransactionPaymentStatus.Confirmed)
+            .AsNoTracking();
+
+        if (currentUser.Role == "Owner")
+        {
+            var allowed = currentUser.AuthorizedPropertyIds;
+            logsQuery = logsQuery.Where(l => l.PropertyId != null && allowed.Contains(l.PropertyId.Value));
+            txQuery = txQuery.Where(t => allowed.Contains(t.PropertyId));
+        }
+
+        if (request.MeterId.HasValue)
+        {
+            logsQuery = logsQuery.Where(l => l.MeterId == request.MeterId.Value);
+            txQuery = txQuery.Where(t => t.WaterMeterId == request.MeterId.Value);
+        }
+
+        var stsLogs = await logsQuery.ToListAsync(ct);
+        var linkedTxIds = stsLogs
+            .Where(l => l.WaterTransactionId.HasValue)
+            .Select(l => l.WaterTransactionId!.Value)
+            .ToHashSet();
+
+        var waterTxs = await txQuery.ToListAsync(ct);
+
+        var combined = new List<GeneratedTokenLogDto>(stsLogs.Count + waterTxs.Count);
+
+        foreach (var l in stsLogs)
+        {
+            combined.Add(new GeneratedTokenLogDto(
+                l.Id,
+                l.Reference,
+                l.TokenValue,
+                l.TokenKind,
+                l.VendingMode,
+                l.MeterId,
+                l.MeterNumber,
+                l.PropertyId,
+                l.PropertyName,
+                l.BuildingName,
+                l.ApartmentId,
+                l.UnitNumber,
+                l.IssuedBy ?? "Operator",
+                "Direct STS",
+                l.Amount,
+                l.UnitsCalculated,
+                l.UnitRateApplied,
+                l.TariffLabel,
+                l.ServiceCharge,
+                l.Status,
+                null,
+                l.IssuedBy,
+                l.IssuedAt));
+        }
+
+        foreach (var t in waterTxs)
+        {
+            if (linkedTxIds.Contains(t.Id))
+                continue;
+
+            combined.Add(new GeneratedTokenLogDto(
+                t.Id,
+                t.TransactionReference,
+                t.TokenValue ?? string.Empty,
+                "PaymentVend",
+                t.PaymentMethod.ToString(),
+                t.WaterMeterId,
+                t.WaterMeter.MeterNumber,
+                t.PropertyId,
+                t.Property.Name,
+                null,
+                t.UnitId,
+                t.Unit.UnitNumber,
+                t.Tenant?.FullName ?? "Tenant",
+                t.PhoneNumber,
+                t.Amount,
+                t.UnitsPurchased,
+                t.UnitPrice,
+                null,
+                null,
+                t.TokenStatus.ToString(),
+                t.FailureReason,
+                t.Tenant?.FullName,
+                t.TransactionDate));
+        }
+
+        IEnumerable<GeneratedTokenLogDto> filtered = combined.OrderByDescending(x => x.IssuedAt);
+
+        if (!string.IsNullOrWhiteSpace(request.Status))
+            filtered = filtered.Where(x => string.Equals(x.Status, request.Status.Trim(), StringComparison.OrdinalIgnoreCase));
+
+        if (!string.IsNullOrWhiteSpace(request.TokenKind))
+            filtered = filtered.Where(x => string.Equals(x.TokenKind, request.TokenKind.Trim(), StringComparison.OrdinalIgnoreCase));
+
+        if (!string.IsNullOrWhiteSpace(request.Search))
+        {
+            var q = request.Search.Trim();
+            filtered = filtered.Where(x =>
+                x.TokenValue.Contains(q, StringComparison.OrdinalIgnoreCase) ||
+                x.MeterNumber.Contains(q, StringComparison.OrdinalIgnoreCase) ||
+                x.Reference.Contains(q, StringComparison.OrdinalIgnoreCase) ||
+                (x.PropertyName?.Contains(q, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                (x.UnitNumber?.Contains(q, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                (x.CustomerName?.Contains(q, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                (x.PhoneNumber?.Contains(q, StringComparison.OrdinalIgnoreCase) ?? false));
+        }
+
+        return filtered.ToList();
     }
 }
 

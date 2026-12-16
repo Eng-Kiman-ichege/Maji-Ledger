@@ -7,8 +7,6 @@ export const metadata: Metadata = {
   description: "Securely pay for prepaid water units with verified meter and property destination.",
 };
 
-export const instant = false;
-
 interface PageProps {
   params: Promise<{ token: string }>;
 }

@@ -28,6 +28,14 @@ public class WaterMetersController(ISender sender) : ControllerBase
         return Ok(result);
     }
 
+    [HttpGet("apartments")]
+    [ProducesResponseType(typeof(List<WaterApartmentOptionDto>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetApartments([FromQuery] Guid? propertyId = null, CancellationToken ct = default)
+    {
+        var result = await sender.Send(new GetWaterMeterApartmentsQuery(propertyId), ct);
+        return Ok(result);
+    }
+
     [HttpGet("{id:guid}")]
     [ProducesResponseType(typeof(WaterMeterDetailDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -61,7 +69,16 @@ public class WaterMetersController(ISender sender) : ControllerBase
             request.Type,
             request.IntegrationType,
             request.InstallationDate,
-            request.Notes), ct);
+            request.Notes,
+            request.MeterNumber,
+            request.ApartmentId,
+            request.PropertyId,
+            request.PropertyName,
+            request.BuildingName,
+            request.UnitNumber,
+            request.UnassignApartment,
+            request.TariffId,
+            request.ClearTariff), ct);
         return NoContent();
     }
 
@@ -72,17 +89,59 @@ public class WaterMetersController(ISender sender) : ControllerBase
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Transfer(Guid id, [FromBody] TransferMeterRequest request, CancellationToken ct)
     {
-        await sender.Send(new TransferWaterMeterCommand(id, request.NewApartmentId, request.Reason), ct);
+        await sender.Send(new TransferWaterMeterCommand(
+            id,
+            request.NewApartmentId ?? request.TargetApartmentId,
+            request.Reason,
+            request.PropertyId,
+            request.PropertyName,
+            request.BuildingName,
+            request.UnitNumber), ct);
         return NoContent();
     }
 
     [HttpPut("{id:guid}/status")]
+    [HttpPatch("{id:guid}/status")]
     [Authorize(Roles = "Admin,PlatformAdmin,Manager")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> UpdateStatus(Guid id, [FromBody] ChangeWaterMeterStatusRequest request, CancellationToken ct)
     {
-        await sender.Send(new UpdateWaterMeterStatusCommand(id, request.Status, request.Notes), ct);
+        await sender.Send(new UpdateWaterMeterStatusCommand(id, request.Status, request.Reason ?? request.Notes), ct);
+        return NoContent();
+    }
+
+    [HttpPost("{id:guid}/qr/generate")]
+    [Authorize(Roles = "Admin,PlatformAdmin,Manager")]
+    [ProducesResponseType(typeof(MajiLedger.Application.Features.QrCodes.MeterStickerDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> GenerateQr(Guid id, [FromBody] GenerateWaterMeterQrRequest? request, CancellationToken ct)
+    {
+        var result = await sender.Send(new GenerateWaterMeterQrCommand(
+            id,
+            request?.BaseUrl ?? request?.Origin,
+            request?.PaymentProviderConfigId,
+            User.Identity?.Name), ct);
+        return Ok(result);
+    }
+
+    [HttpGet("{id:guid}/qr/sticker")]
+    [ProducesResponseType(typeof(MajiLedger.Application.Features.QrCodes.MeterStickerDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetQrSticker(Guid id, [FromQuery] string? baseUrl = null, [FromQuery] string? origin = null, CancellationToken ct = default)
+    {
+        var result = await sender.Send(new GetWaterMeterQrStickerQuery(id, baseUrl ?? origin), ct);
+        return Ok(result);
+    }
+
+    [HttpPost("{id:guid}/qr/revoke")]
+    [Authorize(Roles = "Admin,PlatformAdmin,Manager")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> RevokeQr(Guid id, [FromBody] RevokeWaterMeterQrRequest? request, CancellationToken ct)
+    {
+        await sender.Send(new RevokeWaterMeterQrCommand(id, request?.Reason, User.Identity?.Name), ct);
         return NoContent();
     }
 }
@@ -94,12 +153,34 @@ public record UpdateWaterMeterRequest(
     MeterType Type,
     MeterIntegrationType IntegrationType,
     DateTime? InstallationDate,
-    string? Notes);
+    string? Notes,
+    string? MeterNumber = null,
+    Guid? ApartmentId = null,
+    Guid? PropertyId = null,
+    string? PropertyName = null,
+    string? BuildingName = null,
+    string? UnitNumber = null,
+    bool UnassignApartment = false,
+    Guid? TariffId = null,
+    bool ClearTariff = false);
 
 public record TransferMeterRequest(
-    Guid NewApartmentId,
-    string? Reason = null);
+    Guid? NewApartmentId = null,
+    string? Reason = null,
+    Guid? TargetApartmentId = null,
+    Guid? PropertyId = null,
+    string? PropertyName = null,
+    string? BuildingName = null,
+    string? UnitNumber = null);
 
 public record ChangeWaterMeterStatusRequest(
     MeterStatus Status,
-    string? Notes = null);
+    string? Notes = null,
+    string? Reason = null);
+
+public record GenerateWaterMeterQrRequest(
+    string? BaseUrl = null,
+    string? Origin = null,
+    Guid? PaymentProviderConfigId = null);
+
+public record RevokeWaterMeterQrRequest(string? Reason = null);

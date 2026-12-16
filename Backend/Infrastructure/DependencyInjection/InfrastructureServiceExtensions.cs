@@ -60,7 +60,11 @@ public static class InfrastructureServiceExtensions
         services.AddSingleton(Microsoft.Extensions.Options.Options.Create(stsOptions));
         if (stsEnabled && !string.IsNullOrWhiteSpace(stsBaseUrl))
         {
-            services.AddSingleton(_ => new HttpClient());
+            services.AddSingleton(_ => new HttpClient
+            {
+                BaseAddress = new Uri(stsBaseUrl.TrimEnd('/') + "/"),
+                Timeout = TimeSpan.FromSeconds(Math.Max(5, stsOptions.TimeoutSeconds))
+            });
             services.AddScoped<Services.HttpStsTokenService>();
             services.AddScoped<IStsTokenService>(sp => sp.GetRequiredService<Services.HttpStsTokenService>());
             services.AddScoped<IStsManagementService>(sp => sp.GetRequiredService<Services.HttpStsTokenService>());

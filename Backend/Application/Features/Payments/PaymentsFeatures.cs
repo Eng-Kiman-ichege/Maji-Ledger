@@ -141,15 +141,19 @@ public class GetScanToPayLandingHandler(IApplicationDbContext db)
             throw new ConflictException("The payment configuration does not match the property assigned to this meter. Please contact the property manager.");
 
         var tariff = meter.Tariff
-            ?? property?.Tariffs.FirstOrDefault(t => t.IsActive && (t.EffectiveTo == null || t.EffectiveTo > DateTime.UtcNow))
-            ?? await db.WaterTariffs.FirstOrDefaultAsync(t => t.PropertyId == null && t.IsActive && (t.EffectiveTo == null || t.EffectiveTo > DateTime.UtcNow), ct);
+            ?? (apt != null
+                ? await db.WaterTariffs.FirstOrDefaultAsync(
+                    t => t.ApartmentId == apt.Id && t.IsActive && (t.EffectiveTo == null || t.EffectiveTo > DateTime.UtcNow), ct)
+                : null)
+            ?? property?.Tariffs.FirstOrDefault(t => t.ApartmentId == null && t.IsActive && (t.EffectiveTo == null || t.EffectiveTo > DateTime.UtcNow))
+            ?? await db.WaterTariffs.FirstOrDefaultAsync(t => t.PropertyId == null && t.ApartmentId == null && t.IsActive && (t.EffectiveTo == null || t.EffectiveTo > DateTime.UtcNow), ct);
 
         return new ScanToPayLandingDto(
             meter.Id,
             meter.MaskedIdentifier,
-            property?.Name ?? "Unknown Property",
+            property?.Name ?? "Direct Water Meter",
             building?.Name,
-            apt?.UnitNumber,
+            apt?.UnitNumber ?? meter.MeterNumber,
             qr.PaymentProviderConfig.DisplayName,
             qr.PaymentProviderConfig.BusinessShortCode,
             qr.PaymentProviderConfig.ProviderType,
@@ -254,9 +258,14 @@ public class InitiateQrPaymentHandler(
             throw new ConflictException("The payment configuration does not match the property assigned to this meter. Please contact the property manager.");
 
         // Check tariff base charge & calculate units to validate minimum payment
+        var apt = meter.CurrentApartment;
         var tariff = meter.Tariff
-            ?? property?.Tariffs.FirstOrDefault(t => t.IsActive && (t.EffectiveTo == null || t.EffectiveTo > DateTime.UtcNow))
-            ?? await db.WaterTariffs.FirstOrDefaultAsync(t => t.PropertyId == null && t.IsActive && (t.EffectiveTo == null || t.EffectiveTo > DateTime.UtcNow), ct);
+            ?? (apt != null
+                ? await db.WaterTariffs.FirstOrDefaultAsync(
+                    t => t.ApartmentId == apt.Id && t.IsActive && (t.EffectiveTo == null || t.EffectiveTo > DateTime.UtcNow), ct)
+                : null)
+            ?? property?.Tariffs.FirstOrDefault(t => t.ApartmentId == null && t.IsActive && (t.EffectiveTo == null || t.EffectiveTo > DateTime.UtcNow))
+            ?? await db.WaterTariffs.FirstOrDefaultAsync(t => t.PropertyId == null && t.ApartmentId == null && t.IsActive && (t.EffectiveTo == null || t.EffectiveTo > DateTime.UtcNow), ct);
 
         if (tariff != null)
         {

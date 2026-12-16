@@ -81,8 +81,11 @@ public class Meter : AuditableEntity
         MeterIntegrationType integrationType,
         DateTime? installationDate,
         string? notes,
-        string? updatedBy = null)
+        string? updatedBy = null,
+        string? meterNumber = null)
     {
+        if (!string.IsNullOrWhiteSpace(meterNumber))
+            MeterNumber = meterNumber.Trim();
         SerialNumber = serialNumber;
         Manufacturer = manufacturer;
         Model = model;

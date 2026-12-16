@@ -57,6 +57,7 @@ public class MajiLedgerDbContext : DbContext, IApplicationDbContext
     public DbSet<Payment>               Payments               => Set<Payment>();
     public DbSet<WaterPurchase>         WaterPurchases         => Set<WaterPurchase>();
     public DbSet<WaterToken>            WaterTokens            => Set<WaterToken>();
+    public DbSet<StsTokenLog>           StsTokenLogs           => Set<StsTokenLog>();
     public DbSet<TokenGenerationAttempt> TokenGenerationAttempts => Set<TokenGenerationAttempt>();
     public DbSet<SmsDeliveryRecord>     SmsDeliveryRecords     => Set<SmsDeliveryRecord>();
     public DbSet<TransactionAuditLog>   TransactionAuditLogs   => Set<TransactionAuditLog>();

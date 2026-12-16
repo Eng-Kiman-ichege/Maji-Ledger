@@ -14,6 +14,7 @@ namespace MajiLedger.WebAPI.Controllers;
 [RequiresModule(AppModules.WaterLedger)]
 public class WaterReconciliationController(ISender sender) : ControllerBase
 {
+    [HttpGet]
     [HttpGet("summary")]
     [ProducesResponseType(typeof(WaterReconciliationSummaryDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetSummary(

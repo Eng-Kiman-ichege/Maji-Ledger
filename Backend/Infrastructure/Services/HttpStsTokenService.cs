@@ -55,11 +55,11 @@ public class HttpStsTokenService : IStsTokenService, IStsManagementService
         _options = options.Value;
         _logger = logger;
 
-        if (!string.IsNullOrWhiteSpace(_options.BaseUrl))
+        if (_httpClient.BaseAddress is null && !string.IsNullOrWhiteSpace(_options.BaseUrl))
         {
             _httpClient.BaseAddress = new Uri(_options.BaseUrl.TrimEnd('/') + "/");
+            _httpClient.Timeout = TimeSpan.FromSeconds(Math.Max(5, _options.TimeoutSeconds));
         }
-        _httpClient.Timeout = TimeSpan.FromSeconds(Math.Max(5, _options.TimeoutSeconds));
     }
 
     /// <summary>

@@ -15,6 +15,19 @@ public class TokensController(
     IStsTokenService stsTokenService,
     IStsManagementService? stsManagementService = null) : ControllerBase
 {
+    [HttpGet("generated")]
+    [ProducesResponseType(typeof(List<GeneratedTokenLogDto>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetGeneratedTokens(
+        [FromQuery] string? status = null,
+        [FromQuery] string? tokenKind = null,
+        [FromQuery] string? search = null,
+        [FromQuery] Guid? meterId = null,
+        CancellationToken ct = default)
+    {
+        var result = await sender.Send(new GetGeneratedTokensQuery(status, tokenKind, search, meterId), ct);
+        return Ok(result);
+    }
+
     [HttpGet("{id:guid}")]
     [ProducesResponseType(typeof(WaterTokenDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -68,6 +81,17 @@ public class TokensController(
         var mode = stsTokenService.GetType().Name.Contains("Placeholder", StringComparison.OrdinalIgnoreCase)
             ? "Placeholder"
             : "Live";
+
+        await sender.Send(new RecordGeneratedStsTokenCommand(
+            MeterNumber: request.MeterNumber,
+            TokenValue: token,
+            TokenKind: "TestVend",
+            VendingMode: mode,
+            AmountOrQuantity: request.Units,
+            VendingType: 1,
+            VendingQuantity: request.Units,
+            IssuedBy: User.Identity?.Name), ct);
+
         return Ok(new TestVendResponse(request.MeterNumber, request.Units, token, mode));
     }
 
@@ -83,74 +107,133 @@ public class TokensController(
         });
     }
 
+    private async Task<IActionResult> ExecuteStsAsync(Func<Task<IActionResult>> action)
+    {
+        try
+        {
+            return await action();
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+        catch (HttpRequestException ex)
+        {
+            return StatusCode(StatusCodes.Status502BadGateway, new { message = $"STS API unreachable: {ex.Message}" });
+        }
+        catch (TaskCanceledException)
+        {
+            return StatusCode(StatusCodes.Status504GatewayTimeout, new { message = "STS API request timed out." });
+        }
+    }
+
     [HttpPost("sts/vend")]
     [Authorize(Roles = "Admin")]
     [ProducesResponseType(typeof(StsVendDetailResult), StatusCodes.Status200OK)]
-    public async Task<IActionResult> VendStsToken([FromBody] StsVendRequest request, CancellationToken ct)
-    {
-        if (stsManagementService is null)
+    public Task<IActionResult> VendStsToken([FromBody] StsVendRequest request, CancellationToken ct) =>
+        ExecuteStsAsync(async () =>
         {
-            var token = await stsTokenService.GenerateTokenAsync(request.MeterNumber, request.AmountOrQuantity, ct);
-            return Ok(new StsVendDetailResult(
-                token, request.MeterNumber, null, null, null, request.AmountOrQuantity, "Placeholder"));
-        }
+            if (stsManagementService is null)
+            {
+                var token = await stsTokenService.GenerateTokenAsync(request.MeterNumber, request.AmountOrQuantity, ct);
+                var placeholderResult = new StsVendDetailResult(
+                    token,
+                    request.MeterNumber,
+                    null,
+                    null,
+                    request.VendingType == 0 ? request.AmountOrQuantity : null,
+                    request.VendingType == 1 ? request.AmountOrQuantity : null,
+                    "Placeholder");
 
-        var result = await stsManagementService.VendDetailedAsync(
-            request.MeterNumber, request.AmountOrQuantity, request.VendingType, ct);
-        return Ok(result);
-    }
+                await sender.Send(new RecordGeneratedStsTokenCommand(
+                    MeterNumber: placeholderResult.MeterCode,
+                    TokenValue: placeholderResult.Token,
+                    TokenKind: "Recharge",
+                    VendingMode: placeholderResult.Mode,
+                    AmountOrQuantity: request.AmountOrQuantity,
+                    VendingType: request.VendingType,
+                    VendingAmount: placeholderResult.VendingAmount,
+                    VendingQuantity: placeholderResult.VendingQuantity,
+                    IssuedBy: User.Identity?.Name), ct);
+
+                return Ok(placeholderResult);
+            }
+
+            var result = await stsManagementService.VendDetailedAsync(
+                request.MeterNumber, request.AmountOrQuantity, request.VendingType, ct);
+
+            await sender.Send(new RecordGeneratedStsTokenCommand(
+                MeterNumber: result.MeterCode,
+                TokenValue: result.Token,
+                TokenKind: "Recharge",
+                VendingMode: result.Mode,
+                AmountOrQuantity: request.AmountOrQuantity,
+                VendingType: request.VendingType,
+                VendingAmount: result.VendingAmount,
+                VendingQuantity: result.VendingQuantity,
+                TariffLabel: result.Tariff,
+                ServiceCharge: result.ServiceCharge,
+                IssuedBy: User.Identity?.Name), ct);
+
+            return Ok(result);
+        });
 
     [HttpGet("sts/contract/{meterNumber}")]
     [Authorize(Roles = "Admin")]
-    public async Task<IActionResult> GetStsContractInfo(string meterNumber, CancellationToken ct)
-    {
-        if (stsManagementService is null)
-            return BadRequest(new { message = "Live STS Vending API is not enabled." });
-        var raw = await stsManagementService.GetContractInfoRawAsync(meterNumber, ct);
-        return Content(raw, "application/json");
-    }
+    public Task<IActionResult> GetStsContractInfo(string meterNumber, CancellationToken ct) =>
+        ExecuteStsAsync(async () =>
+        {
+            if (stsManagementService is null)
+                return BadRequest(new { message = "Live STS Vending API is not enabled." });
+            var raw = await stsManagementService.GetContractInfoRawAsync(meterNumber, ct);
+            return Content(raw, "application/json");
+        });
 
     [HttpGet("sts/use-types")]
     [Authorize(Roles = "Admin")]
-    public async Task<IActionResult> GetStsUseTypes(CancellationToken ct)
-    {
-        if (stsManagementService is null)
-            return BadRequest(new { message = "Live STS Vending API is not enabled." });
-        var raw = await stsManagementService.GetUseTypesRawAsync(ct);
-        return Content(raw, "application/json");
-    }
+    public Task<IActionResult> GetStsUseTypes(CancellationToken ct) =>
+        ExecuteStsAsync(async () =>
+        {
+            if (stsManagementService is null)
+                return BadRequest(new { message = "Live STS Vending API is not enabled." });
+            var raw = await stsManagementService.GetUseTypesRawAsync(ct);
+            return Content(raw, "application/json");
+        });
 
     [HttpPost("sts/use-types")]
     [Authorize(Roles = "Admin")]
-    public async Task<IActionResult> AddStsUseType([FromBody] StsAddUseTypeRequest request, CancellationToken ct)
-    {
-        if (stsManagementService is null)
-            return BadRequest(new { message = "Live STS Vending API is not enabled." });
-        var raw = await stsManagementService.AddUseTypeAsync(
-            request.UseTypeId, request.UseTypeName, request.Price, request.Vat, ct);
-        return Content(raw, "application/json");
-    }
+    public Task<IActionResult> AddStsUseType([FromBody] StsAddUseTypeRequest request, CancellationToken ct) =>
+        ExecuteStsAsync(async () =>
+        {
+            if (stsManagementService is null)
+                return BadRequest(new { message = "Live STS Vending API is not enabled." });
+            var raw = await stsManagementService.AddUseTypeAsync(
+                request.UseTypeId, request.UseTypeName, request.Price, request.Vat, ct);
+            return Content(raw, "application/json");
+        });
 
     [HttpPut("sts/use-types")]
     [Authorize(Roles = "Admin")]
-    public async Task<IActionResult> UpdateStsUseType([FromBody] StsUpdateUseTypeRequest request, CancellationToken ct)
-    {
-        if (stsManagementService is null)
-            return BadRequest(new { message = "Live STS Vending API is not enabled." });
-        var raw = await stsManagementService.UpdateUseTypeAsync(
-            request.UseTypeId, request.Price, request.Vat, ct);
-        return Content(raw, "application/json");
-    }
+    public Task<IActionResult> UpdateStsUseType([FromBody] StsUpdateUseTypeRequest request, CancellationToken ct) =>
+        ExecuteStsAsync(async () =>
+        {
+            if (stsManagementService is null)
+                return BadRequest(new { message = "Live STS Vending API is not enabled." });
+            var raw = await stsManagementService.UpdateUseTypeAsync(
+                request.UseTypeId, request.Price, request.Vat, ct);
+            return Content(raw, "application/json");
+        });
 
     [HttpDelete("sts/use-types/{useTypeId}")]
     [Authorize(Roles = "Admin")]
-    public async Task<IActionResult> DeleteStsUseType(string useTypeId, CancellationToken ct)
-    {
-        if (stsManagementService is null)
-            return BadRequest(new { message = "Live STS Vending API is not enabled." });
-        var raw = await stsManagementService.DeleteUseTypeAsync(useTypeId, ct);
-        return Content(raw, "application/json");
-    }
+    public Task<IActionResult> DeleteStsUseType(string useTypeId, CancellationToken ct) =>
+        ExecuteStsAsync(async () =>
+        {
+            if (stsManagementService is null)
+                return BadRequest(new { message = "Live STS Vending API is not enabled." });
+            var raw = await stsManagementService.DeleteUseTypeAsync(useTypeId, ct);
+            return Content(raw, "application/json");
+        });
 
     [HttpPost("sts/register-meter")]
     [Authorize(Roles = "Admin")]
@@ -165,23 +248,43 @@ public class TokensController(
 
     [HttpPost("sts/clear-credit")]
     [Authorize(Roles = "Admin")]
-    public async Task<IActionResult> GetClearCreditToken([FromBody] StsMeterActionRequest request, CancellationToken ct)
-    {
-        if (stsManagementService is null)
-            return BadRequest(new { message = "Live STS Vending API is not enabled." });
-        var token = await stsManagementService.GetClearCreditTokenAsync(request.MeterNumber, ct);
-        return Ok(new { meterNumber = request.MeterNumber, token });
-    }
+    public Task<IActionResult> GetClearCreditToken([FromBody] StsMeterActionRequest request, CancellationToken ct) =>
+        ExecuteStsAsync(async () =>
+        {
+            if (stsManagementService is null)
+                return BadRequest(new { message = "Live STS Vending API is not enabled." });
+            var token = await stsManagementService.GetClearCreditTokenAsync(request.MeterNumber, ct);
+
+            await sender.Send(new RecordGeneratedStsTokenCommand(
+                MeterNumber: request.MeterNumber,
+                TokenValue: token,
+                TokenKind: "ClearCredit",
+                VendingMode: "Live",
+                AmountOrQuantity: 0m,
+                IssuedBy: User.Identity?.Name), ct);
+
+            return Ok(new { meterNumber = request.MeterNumber, token });
+        });
 
     [HttpPost("sts/clear-tamper")]
     [Authorize(Roles = "Admin")]
-    public async Task<IActionResult> GetClearTamperToken([FromBody] StsMeterActionRequest request, CancellationToken ct)
-    {
-        if (stsManagementService is null)
-            return BadRequest(new { message = "Live STS Vending API is not enabled." });
-        var token = await stsManagementService.GetClearTamperTokenAsync(request.MeterNumber, ct);
-        return Ok(new { meterNumber = request.MeterNumber, token });
-    }
+    public Task<IActionResult> GetClearTamperToken([FromBody] StsMeterActionRequest request, CancellationToken ct) =>
+        ExecuteStsAsync(async () =>
+        {
+            if (stsManagementService is null)
+                return BadRequest(new { message = "Live STS Vending API is not enabled." });
+            var token = await stsManagementService.GetClearTamperTokenAsync(request.MeterNumber, ct);
+
+            await sender.Send(new RecordGeneratedStsTokenCommand(
+                MeterNumber: request.MeterNumber,
+                TokenValue: token,
+                TokenKind: "ClearTamper",
+                VendingMode: "Live",
+                AmountOrQuantity: 0m,
+                IssuedBy: User.Identity?.Name), ct);
+
+            return Ok(new { meterNumber = request.MeterNumber, token });
+        });
 }
 
 public record TestVendRequest(string MeterNumber, decimal Units);

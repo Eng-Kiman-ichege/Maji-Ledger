@@ -7,8 +7,6 @@ export const metadata: Metadata = {
   description: "Manage system administrators and property owner credentials with property-scoping access.",
 };
 
-export const instant = false;
-
 export default function UsersPage() {
   return (
     <Suspense fallback={<div style={{ padding: "32px 36px", color: "#64748b" }}>Loading user management...</div>}>

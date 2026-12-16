@@ -20,6 +20,7 @@ import {
 export default function WaterTokensPage() {
   const [tokens, setTokens] = useState<WaterTransactionDto[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -30,6 +31,7 @@ export default function WaterTokensPage() {
 
   const loadTokens = async () => {
     setLoading(true);
+    setLoadError(null);
     try {
       const params = new URLSearchParams();
       // Only fetch confirmed transactions where token generation is relevant
@@ -40,7 +42,10 @@ export default function WaterTokensPage() {
       );
       setTokens(res);
     } catch (err: any) {
-      console.error(err);
+      setLoadError(
+        err?.message ||
+          "Unable to load token dispatch logs. Please ensure the backend server is running."
+      );
     } finally {
       setLoading(false);
     }
@@ -210,6 +215,43 @@ export default function WaterTokensPage() {
 
       {/* ── DIRECT STS VENDING & MAINTENANCE HUB ── */}
       <StsLiveVendingPanel onTokenIssued={loadTokens} />
+
+      {loadError && (
+        <div
+          style={{
+            background: "#fef2f2",
+            border: "1px solid #fecaca",
+            borderRadius: 12,
+            padding: "12px 16px",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 12,
+            flexWrap: "wrap",
+            color: "#991b1b",
+            fontSize: 13,
+            fontWeight: 600,
+          }}
+        >
+          <span>{loadError}</span>
+          <button
+            type="button"
+            onClick={loadTokens}
+            style={{
+              background: "#dc2626",
+              color: "#ffffff",
+              border: "none",
+              borderRadius: 8,
+              padding: "6px 12px",
+              fontSize: 12,
+              fontWeight: 700,
+              cursor: "pointer",
+            }}
+          >
+            Retry
+          </button>
+        </div>
+      )}
 
       {/* ── FILTER & SEARCH BAR ── */}
       <div

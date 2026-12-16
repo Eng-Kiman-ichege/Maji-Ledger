@@ -52,6 +52,7 @@ public interface IApplicationDbContext
     DbSet<Payment> Payments { get; }
     DbSet<WaterPurchase> WaterPurchases { get; }
     DbSet<WaterToken> WaterTokens { get; }
+    DbSet<StsTokenLog> StsTokenLogs { get; }
     DbSet<TokenGenerationAttempt> TokenGenerationAttempts { get; }
     DbSet<SmsDeliveryRecord> SmsDeliveryRecords { get; }
     DbSet<TransactionAuditLog> TransactionAuditLogs { get; }

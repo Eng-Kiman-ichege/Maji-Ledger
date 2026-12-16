@@ -1580,6 +1580,112 @@ namespace MajiLedger.Infrastructure.Migrations
                     b.ToTable("SmsDeliveryRecords", (string)null);
                 });
 
+            modelBuilder.Entity("MajiLedger.Domain.Entities.StsTokenLog", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasDefaultValueSql("NEWSEQUENTIALID()");
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<Guid?>("ApartmentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("BuildingName")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("IssuedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("IssuedBy")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<Guid?>("MeterId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("MeterNumber")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<Guid?>("PropertyId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("PropertyName")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Reference")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<decimal?>("ServiceCharge")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("TariffLabel")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("TokenKind")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("TokenValue")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("UnitNumber")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<decimal?>("UnitRateApplied")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("UnitsCalculated")
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("VendingMode")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<Guid?>("WaterTransactionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IssuedAt")
+                        .HasDatabaseName("IX_StsTokenLogs_IssuedAt");
+
+                    b.HasIndex("MeterId");
+
+                    b.HasIndex("MeterNumber")
+                        .HasDatabaseName("IX_StsTokenLogs_MeterNumber");
+
+                    b.HasIndex("WaterTransactionId")
+                        .HasDatabaseName("IX_StsTokenLogs_WaterTransactionId");
+
+                    b.ToTable("StsTokenLogs", (string)null);
+                });
+
             modelBuilder.Entity("MajiLedger.Domain.Entities.SystemSetting", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2212,6 +2318,9 @@ namespace MajiLedger.Infrastructure.Migrations
                         .HasColumnType("uniqueidentifier")
                         .HasDefaultValueSql("NEWSEQUENTIALID()");
 
+                    b.Property<Guid?>("ApartmentId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<decimal>("BaseCharge")
                         .HasColumnType("decimal(10,2)");
 
@@ -2269,6 +2378,9 @@ namespace MajiLedger.Infrastructure.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ApartmentId")
+                        .HasDatabaseName("IX_WaterTariffs_ApartmentId");
 
                     b.HasIndex("IsActive")
                         .HasDatabaseName("IX_WaterTariffs_Active")
@@ -2850,6 +2962,16 @@ namespace MajiLedger.Infrastructure.Migrations
                     b.Navigation("WaterToken");
                 });
 
+            modelBuilder.Entity("MajiLedger.Domain.Entities.StsTokenLog", b =>
+                {
+                    b.HasOne("MajiLedger.Domain.Entities.Meter", "Meter")
+                        .WithMany()
+                        .HasForeignKey("MeterId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Meter");
+                });
+
             modelBuilder.Entity("MajiLedger.Domain.Entities.TariffTier", b =>
                 {
                     b.HasOne("MajiLedger.Domain.Entities.WaterTariff", "Tariff")
@@ -2992,10 +3114,17 @@ namespace MajiLedger.Infrastructure.Migrations
 
             modelBuilder.Entity("MajiLedger.Domain.Entities.WaterTariff", b =>
                 {
+                    b.HasOne("MajiLedger.Domain.Entities.Apartment", "Apartment")
+                        .WithMany()
+                        .HasForeignKey("ApartmentId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("MajiLedger.Domain.Entities.Property", "Property")
                         .WithMany("Tariffs")
                         .HasForeignKey("PropertyId")
                         .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Apartment");
 
                     b.Navigation("Property");
                 });
