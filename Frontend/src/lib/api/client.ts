@@ -3,14 +3,11 @@
  * Automatically attaches JWT Bearer token from localStorage.
  */
 function getApiBaseUrl(): string {
+  // In the browser, use same-origin relative URLs (/api/*) which Next.js rewrites
+  // proxy to the backend on port 5266. This avoids CORS errors when sharing via
+  // VS Code Dev Tunnels (*.devtunnels.ms) or accessing over LAN/ngrok.
   if (typeof window !== "undefined") {
-    const { hostname, protocol } = window.location;
-    if (hostname === "localhost" || hostname === "127.0.0.1") {
-      return "http://localhost:5266";
-    }
-    if (hostname.endsWith(".devtunnels.ms")) {
-      return `${protocol}//${hostname.replace("-3000.", "-5266.")}`;
-    }
+    return "";
   }
   return process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:5266";
 }
@@ -36,7 +33,7 @@ async function request<T>(
   init?: RequestInit
 ): Promise<T> {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 15000);
+  const timer = setTimeout(() => controller.abort(), 30000);
   let res: Response;
   try {
     res = await fetch(`${getApiBaseUrl()}${path}`, {
@@ -69,7 +66,32 @@ async function request<T>(
 
   if (!res.ok) {
     const body = await res.text().catch(() => "");
-    throw new ApiError(res.status, body || res.statusText);
+    let friendlyMessage = body || res.statusText;
+    if (body) {
+      try {
+        const parsed = JSON.parse(body) as {
+          detail?: string;
+          message?: string;
+          title?: string;
+          errors?: Record<string, string[] | string>;
+        };
+        if (parsed.detail) {
+          friendlyMessage = parsed.detail;
+        } else if (parsed.message) {
+          friendlyMessage = parsed.message;
+        } else if (parsed.errors && typeof parsed.errors === "object") {
+          const firstKey = Object.keys(parsed.errors)[0];
+          const firstVal = firstKey ? parsed.errors[firstKey] : undefined;
+          const msg = Array.isArray(firstVal) ? firstVal[0] : firstVal;
+          friendlyMessage = msg || parsed.title || body;
+        } else if (parsed.title) {
+          friendlyMessage = parsed.title;
+        }
+      } catch {
+        // Non-JSON response body; keep raw text
+      }
+    }
+    throw new ApiError(res.status, friendlyMessage);
   }
 
   // 204 No Content

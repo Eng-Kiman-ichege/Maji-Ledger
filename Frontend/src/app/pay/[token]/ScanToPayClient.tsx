@@ -71,7 +71,10 @@ export default function ScanToPayClient({ token }: Props) {
 
     const checkStatus = async () => {
       try {
-        const attempt = await api.get<PaymentAttemptDto>(`/api/v1/payments/attempts/${attemptId}`);
+        const useSync = pollCount > 0 && pollCount % 4 === 0;
+        const attempt = useSync
+          ? await api.post<PaymentAttemptDto>(`/api/v1/payments/attempts/${attemptId}/sync-stk`, {})
+          : await api.get<PaymentAttemptDto>(`/api/v1/payments/attempts/${attemptId}`);
         if (attempt.status === "Confirmed") {
           setPaymentResult(attempt);
           setStep("success");
@@ -565,6 +568,28 @@ export default function ScanToPayClient({ token }: Props) {
               />
               Awaiting confirmation from provider...
             </div>
+
+            <button
+              type="button"
+              onClick={async () => {
+                if (!attemptId) return;
+                try {
+                  const synced = await api.post<PaymentAttemptDto>(`/api/v1/payments/attempts/${attemptId}/sync-stk`, {});
+                  if (synced.status === "Confirmed") {
+                    setPaymentResult(synced);
+                    setStep("success");
+                  } else if (synced.status === "Failed" || synced.status === "Expired") {
+                    setPaymentResult(synced);
+                    setErrorMessage(synced.failureReason || "Payment was declined.");
+                    setStep("failed");
+                  }
+                } catch {}
+              }}
+              className="btn-outline"
+              style={{ marginTop: 14, width: "100%", justifyContent: "center", fontSize: 13 }}
+            >
+              I Have Entered PIN — Check Status Now
+            </button>
           </div>
         )}
 

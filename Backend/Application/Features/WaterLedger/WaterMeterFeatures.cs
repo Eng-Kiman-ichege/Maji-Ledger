@@ -653,14 +653,23 @@ public class GenerateWaterMeterQrCommandHandler(
             if (prop != null)
             {
                 config = await db.PaymentProviderConfigs
-                    .FirstOrDefaultAsync(p => p.IsActive && p.PropertyId == prop.Id, ct);
+                    .Where(p => p.IsActive && p.PropertyId == prop.Id)
+                    .OrderBy(p => p.BusinessShortCode == "000000")
+                    .ThenByDescending(p => p.CreatedAt)
+                    .FirstOrDefaultAsync(ct);
             }
 
             config ??= await db.PaymentProviderConfigs
-                .FirstOrDefaultAsync(p => p.IsActive && p.PropertyId == null, ct);
+                .Where(p => p.IsActive && p.PropertyId == null)
+                .OrderBy(p => p.BusinessShortCode == "000000")
+                .ThenByDescending(p => p.CreatedAt)
+                .FirstOrDefaultAsync(ct);
 
             config ??= await db.PaymentProviderConfigs
-                .FirstOrDefaultAsync(p => p.IsActive, ct);
+                .Where(p => p.IsActive)
+                .OrderBy(p => p.BusinessShortCode == "000000")
+                .ThenByDescending(p => p.CreatedAt)
+                .FirstOrDefaultAsync(ct);
 
             if (config == null)
             {

@@ -3,7 +3,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { api } from "@/lib/api/client";
 import { useAuth } from "@/contexts/AuthContext";
-import type { UserSummaryDto, PropertySummaryDto, OwnerDto } from "@/types/domain";
+import type { UserSummaryDto, PropertyDto, OwnerDto } from "@/types/domain";
 import {
   Users,
   UserPlus,
@@ -28,12 +28,18 @@ import {
 export default function UsersClient() {
   const { isAdmin, user: currentUser } = useAuth();
   const [users, setUsers] = useState<UserSummaryDto[]>([]);
-  const [properties, setProperties] = useState<PropertySummaryDto[]>([]);
+  const [properties, setProperties] = useState<PropertyDto[]>([]);
   const [owners, setOwners] = useState<OwnerDto[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
   const [roleFilter, setRoleFilter] = useState<"All" | "Admin" | "Owner">("All");
+
+  // Edit Assigned Properties Modal State
+  const [assignModalUser, setAssignModalUser] = useState<UserSummaryDto | null>(null);
+  const [assignPropertyIds, setAssignPropertyIds] = useState<string[]>([]);
+  const [assignSaving, setAssignSaving] = useState(false);
+  const [assignError, setAssignError] = useState("");
 
   // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -59,23 +65,27 @@ export default function UsersClient() {
 
   // Load Data
   const fetchData = useCallback(async () => {
+    if (!isAdmin) {
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     setError("");
     try {
       const [uList, pList, oList] = await Promise.all([
         api.get<UserSummaryDto[]>("/api/v1/users"),
-        api.get<PropertySummaryDto[]>("/api/v1/properties"),
+        api.get<PropertyDto[]>("/api/v1/properties"),
         api.get<OwnerDto[]>("/api/v1/owners"),
       ]);
-      setUsers(uList);
-      setProperties(pList);
-      setOwners(oList);
+      setUsers(uList || []);
+      setProperties(pList || []);
+      setOwners(oList || []);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Failed to load users data.");
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [isAdmin]);
 
   useEffect(() => {
     fetchData();
@@ -92,10 +102,33 @@ export default function UsersClient() {
 
   const handleToggleActive = async (userId: string) => {
     try {
-      await api.post(`/api/v1/users/${userId}/toggle-active`, {});
+      await api.patch(`/api/v1/users/${userId}/toggle-active`, {});
       fetchData();
     } catch (err: unknown) {
       alert(err instanceof Error ? err.message : "Failed to toggle user status.");
+    }
+  };
+
+  const openAssignProperties = (targetUser: UserSummaryDto) => {
+    setAssignModalUser(targetUser);
+    setAssignPropertyIds((targetUser.assignedProperties || []).map((p) => p.propertyId));
+    setAssignError("");
+  };
+
+  const handleSaveAssignedProperties = async () => {
+    if (!assignModalUser) return;
+    setAssignSaving(true);
+    setAssignError("");
+    try {
+      await api.put(`/api/v1/users/${assignModalUser.id}/properties`, {
+        propertyIds: assignPropertyIds,
+      });
+      setAssignModalUser(null);
+      await fetchData();
+    } catch (err: unknown) {
+      setAssignError(err instanceof Error ? err.message : "Failed to update assigned properties.");
+    } finally {
+      setAssignSaving(false);
     }
   };
 
@@ -183,17 +216,30 @@ export default function UsersClient() {
     if (roleFilter !== "All" && u.role !== roleFilter) return false;
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
-      const matchName = u.fullName.toLowerCase().includes(q);
-      const matchEmail = u.email.toLowerCase().includes(q);
-      const matchPhone = u.phoneNumber.toLowerCase().includes(q);
-      const matchProp = u.assignedProperties.some((p) => p.propertyName.toLowerCase().includes(q));
+      const matchName = (u.fullName || "").toLowerCase().includes(q);
+      const matchEmail = (u.email || "").toLowerCase().includes(q);
+      const matchPhone = (u.phoneNumber || "").toLowerCase().includes(q);
+      const matchProp = (u.assignedProperties || []).some((p) => (p.propertyName || "").toLowerCase().includes(q));
       return matchName || matchEmail || matchPhone || matchProp;
     }
     return true;
   });
 
+  if (currentUser && !isAdmin) {
+    return (
+      <div style={{ padding: "40px 24px", maxWidth: 680, margin: "0 auto" }}>
+        <div style={{ background: "#fef2f2", border: "1px solid #fecaca", borderRadius: 14, padding: 24, color: "#991b1b" }}>
+          <h2 style={{ margin: "0 0 8px", fontSize: 18, fontWeight: 800 }}>Administrator Access Required</h2>
+          <p style={{ margin: 0, fontSize: 14 }}>
+            Only platform Administrators can provision user accounts, reset passwords, and assign property access.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div style={{ padding: "32px 36px 80px", maxWidth: 1440, margin: "0 auto" }}>
+    <div className="dashboard-page-container" style={{ padding: "32px 36px 80px", maxWidth: 1440, margin: "0 auto" }}>
       {/* ── Top Header ── */}
       <div
         style={{
@@ -370,13 +416,19 @@ export default function UsersClient() {
               </tr>
             </thead>
             <tbody>
-              {filteredUsers.length === 0 ? (
+              {loading && users.length === 0 ? (
                 <tr>
-                  <td colSpan={6} style={{ padding: "48px 20px", textAlign: "center", color: "#64748b" }}>
+                  <td colSpan={7} style={{ padding: "48px 20px", textAlign: "center", color: "#64748b" }}>
+                    <div style={{ fontWeight: 600 }}>Loading users & permissions...</div>
+                  </td>
+                </tr>
+              ) : filteredUsers.length === 0 ? (
+                <tr>
+                  <td colSpan={7} style={{ padding: "48px 20px", textAlign: "center", color: "#64748b" }}>
                     <div style={{ fontSize: 32, marginBottom: 8 }}>👥</div>
                     <div style={{ fontWeight: 600, color: "#334155" }}>No users match the criteria.</div>
                     <div style={{ fontSize: 12, color: "#94a3b8", marginTop: 4 }}>
-                      Create a user to provide access to property owners.
+                      Create an Owner user here and assign properties so they can log in to the Owner Portal.
                     </div>
                   </td>
                 </tr>
@@ -501,7 +553,25 @@ export default function UsersClient() {
                       </td>
 
                       <td style={{ padding: "14px 18px", textAlign: "right" }}>
-                        <div style={{ display: "flex", justifyContent: "flex-end", gap: 6 }}>
+                        <div style={{ display: "flex", justifyContent: "flex-end", gap: 6, flexWrap: "wrap" }}>
+                          {!isUserAdmin && (
+                            <button
+                              onClick={() => openAssignProperties(u)}
+                              title="Assign or update scoped properties"
+                              style={{
+                                padding: "4px 8px",
+                                fontSize: 11,
+                                fontWeight: 600,
+                                borderRadius: 6,
+                                border: "1px solid #c7d2fe",
+                                background: "#eef2ff",
+                                color: "#4338ca",
+                                cursor: "pointer",
+                              }}
+                            >
+                              Properties
+                            </button>
+                          )}
                           <button
                             onClick={() => handleToggleActive(u.id)}
                             title={u.isActive ? "Deactivate user" : "Activate user"}
@@ -960,10 +1030,10 @@ export default function UsersClient() {
                         </div>
                       ) : (
                         properties.map((p) => {
-                          const isSelected = selectedPropertyIds.includes(p.propertyId);
+                          const isSelected = selectedPropertyIds.includes(p.id);
                           return (
                             <label
-                              key={p.propertyId}
+                              key={p.id}
                               style={{
                                 display: "flex",
                                 alignItems: "center",
@@ -979,12 +1049,12 @@ export default function UsersClient() {
                               <input
                                 type="checkbox"
                                 checked={isSelected}
-                                onChange={() => handleToggleProperty(p.propertyId)}
+                                onChange={() => handleToggleProperty(p.id)}
                               />
                               <div style={{ flex: 1 }}>
-                                <strong style={{ color: "#0f172a" }}>{p.propertyName}</strong>
+                                <strong style={{ color: "#0f172a" }}>{p.name}</strong>
                                 <span style={{ fontSize: 11, color: "#64748b", marginLeft: 6 }}>
-                                  ({p.town || "Nairobi"} • {p.county || "Kenya"})
+                                  ({p.town || "Kenya"} • {p.county || p.type})
                                 </span>
                               </div>
                             </label>
@@ -1016,6 +1086,86 @@ export default function UsersClient() {
                 </div>
               </form>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* ── Assign Properties Modal ── */}
+      {assignModalUser && (
+        <div
+          style={{
+            position: "fixed",
+            inset: 0,
+            background: "rgba(15, 23, 42, 0.45)",
+            backdropFilter: "blur(4px)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            zIndex: 999,
+            padding: 20,
+          }}
+        >
+          <div
+            style={{
+              background: "#ffffff",
+              borderRadius: 16,
+              width: "100%",
+              maxWidth: 500,
+              overflow: "hidden",
+              boxShadow: "0 20px 25px -5px rgba(0, 0, 0, 0.1)",
+              border: "1px solid #e2e8f0",
+            }}
+          >
+            <div style={{ padding: "18px 22px", borderBottom: "1px solid #e2e8f0", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <div>
+                <h3 style={{ margin: 0, fontSize: 17, fontWeight: 800, color: "#0f172a" }}>Assign Owner Properties</h3>
+                <p style={{ margin: "3px 0 0", fontSize: 12, color: "#64748b" }}>
+                  {assignModalUser.fullName} ({assignModalUser.email})
+                </p>
+              </div>
+              <button onClick={() => setAssignModalUser(null)} style={{ background: "none", border: "none", cursor: "pointer", color: "#94a3b8" }}>
+                <X size={20} />
+              </button>
+            </div>
+            <div style={{ padding: "18px 22px" }}>
+              {assignError && (
+                <div style={{ background: "#fff1f2", border: "1px solid #fecdd3", color: "#be123c", padding: "10px 12px", borderRadius: 8, fontSize: 13, marginBottom: 14 }}>
+                  {assignError}
+                </div>
+              )}
+              <div style={{ maxHeight: 240, overflowY: "auto", border: "1px solid #e2e8f0", borderRadius: 8, padding: 8, background: "#f8fafc", display: "flex", flexDirection: "column", gap: 6 }}>
+                {properties.length === 0 ? (
+                  <div style={{ padding: 12, fontSize: 12, color: "#64748b" }}>No active properties found. Create a property first.</div>
+                ) : (
+                  properties.map((p) => {
+                    const checked = assignPropertyIds.includes(p.id);
+                    return (
+                      <label key={p.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", borderRadius: 6, background: checked ? "#eef2ff" : "#fff", border: checked ? "1px solid #c7d2fe" : "1px solid #e2e8f0", cursor: "pointer", fontSize: 13 }}>
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() =>
+                            setAssignPropertyIds((prev) =>
+                              prev.includes(p.id) ? prev.filter((id) => id !== p.id) : [...prev, p.id]
+                            )
+                          }
+                        />
+                        <span style={{ fontWeight: 700, color: "#0f172a" }}>{p.name}</span>
+                        <span style={{ fontSize: 11, color: "#64748b" }}>({p.town || p.type})</span>
+                      </label>
+                    );
+                  })
+                )}
+              </div>
+              <div style={{ display: "flex", justifyContent: "flex-end", gap: 10, marginTop: 18 }}>
+                <button type="button" onClick={() => setAssignModalUser(null)} className="btn-outline" style={{ fontSize: 13, padding: "8px 14px" }}>
+                  Cancel
+                </button>
+                <button type="button" onClick={handleSaveAssignedProperties} disabled={assignSaving} className="btn-primary" style={{ fontSize: 13, padding: "8px 18px" }}>
+                  {assignSaving ? "Saving..." : "Save Property Access"}
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       )}

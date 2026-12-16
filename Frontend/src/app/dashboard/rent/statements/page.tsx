@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { api } from "@/lib/api/client";
 import type { TenantStatementDto, TenancySummaryDto } from "@/types/domain";
 import {
@@ -19,6 +20,7 @@ export default function TenantStatementsPage() {
   const [activeTenancies, setActiveTenancies] = useState<TenancySummaryDto[]>([]);
   const [selectedTenancyId, setSelectedTenancyId] = useState("");
   const [statement, setStatement] = useState<TenantStatementDto | null>(null);
+  const [loadingTenancies, setLoadingTenancies] = useState(true);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -32,17 +34,27 @@ export default function TenantStatementsPage() {
   useEffect(() => {
     if (selectedTenancyId) {
       loadStatement();
+    } else {
+      setStatement(null);
     }
   }, [selectedTenancyId, fromDate, toDate]);
 
   const loadTenancies = async () => {
+    setLoadingTenancies(true);
+    setError("");
     try {
-      const res = await api.get<TenancySummaryDto[]>("/api/v1/tenancies/active");
-      setActiveTenancies(res);
-      if (res.length > 0) {
-        setSelectedTenancyId(res[0].id);
+      const res = await api.get<TenancySummaryDto[]>("/api/v1/tenancies");
+      const list = res || [];
+      setActiveTenancies(list);
+      if (list.length > 0) {
+        const preferred = list.find((t) => t.status === "Active") || list[0];
+        setSelectedTenancyId(preferred.id);
       }
-    } catch {}
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Failed to load tenant leases.");
+    } finally {
+      setLoadingTenancies(false);
+    }
   };
 
   const loadStatement = async () => {
@@ -75,7 +87,7 @@ export default function TenantStatementsPage() {
   };
 
   return (
-    <div style={{ padding: "28px 32px", maxWidth: 1400, margin: "0 auto" }}>
+    <div className="dashboard-page-container" style={{ padding: "28px 32px", maxWidth: 1400, margin: "0 auto" }}>
       {/* Header */}
       <div
         style={{
@@ -138,6 +150,7 @@ export default function TenantStatementsPage() {
           <select
             value={selectedTenancyId}
             onChange={(e) => setSelectedTenancyId(e.target.value)}
+            disabled={loadingTenancies || activeTenancies.length === 0}
             style={{
               width: "100%",
               padding: "9px 12px",
@@ -149,11 +162,17 @@ export default function TenantStatementsPage() {
               fontWeight: 600,
             }}
           >
-            {activeTenancies.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.primaryTenant.fullName} — Unit {t.unitNumber} ({t.propertyName}) • Rent: {formatKes(t.monthlyRent)}
-              </option>
-            ))}
+            {loadingTenancies ? (
+              <option value="">Loading tenant leases...</option>
+            ) : activeTenancies.length === 0 ? (
+              <option value="">No tenant leases found yet</option>
+            ) : (
+              activeTenancies.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.primaryTenant?.fullName || "Tenant"} — Unit {t.unitNumber} ({t.propertyName}) • Rent: {formatKes(t.monthlyRent)} ({t.status})
+                </option>
+              ))
+            )}
           </select>
         </div>
 
@@ -217,6 +236,41 @@ export default function TenantStatementsPage() {
       {error && (
         <div style={{ padding: 16, background: "#fef2f2", color: "#991b1b", borderRadius: 10, marginBottom: 20 }}>
           {error}
+        </div>
+      )}
+
+      {!loadingTenancies && activeTenancies.length === 0 && !error && (
+        <div
+          style={{
+            background: "#ffffff",
+            borderRadius: 14,
+            border: "1px solid #e2e8f0",
+            padding: "32px 24px",
+            textAlign: "center",
+            marginBottom: 24,
+          }}
+        >
+          <BarChart3 size={36} color="#6366f1" style={{ margin: "0 auto 12px" }} />
+          <h3 style={{ margin: "0 0 6px", fontSize: 17, fontWeight: 800, color: "#0f172a" }}>
+            No Active or Past Leases Yet
+          </h3>
+          <p style={{ margin: "0 auto 18px", maxWidth: 480, fontSize: 13, color: "#64748b" }}>
+            Tenant ledger statements require at least one tenancy record. Add a tenant and assign an apartment lease first, then view itemized rent charges and payments here.
+          </p>
+          <div style={{ display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap" }}>
+            <Link
+              href="/dashboard/rent"
+              style={{ padding: "9px 16px", background: "#4f46e5", color: "#fff", borderRadius: 8, fontSize: 13, fontWeight: 700, textDecoration: "none" }}
+            >
+              Go to Rent Dashboard
+            </Link>
+            <Link
+              href="/dashboard/rent/charges"
+              style={{ padding: "9px 16px", background: "#f1f5f9", color: "#334155", borderRadius: 8, fontSize: 13, fontWeight: 600, textDecoration: "none" }}
+            >
+              Invoicing &amp; Charges
+            </Link>
+          </div>
         </div>
       )}
 

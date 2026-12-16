@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { api } from "@/lib/api/client";
+import { useAuth } from "@/contexts/AuthContext";
 import type {
   WaterMeterDto,
   WaterMeterDetailDto,
@@ -64,6 +65,7 @@ function DonutChart({ pct, color = "#0284c7", size = 76 }: { pct: number; color?
 }
 
 export default function WaterMetersPage() {
+  const { isOwner } = useAuth();
   const [meters, setMeters] = useState<WaterMeterDto[]>([]);
   const [properties, setProperties] = useState<PropertyDto[]>([]);
   const [apartments, setApartments] = useState<WaterApartmentOptionDto[]>([]);
@@ -152,21 +154,23 @@ export default function WaterMetersPage() {
   useEffect(() => {
     loadMeters();
     loadMetadata();
-    api.get<any>("/api/v1/tokens/sts/use-types")
-      .then((res) => {
-        const rawList = res?.Data || res?.data || (Array.isArray(res) ? res : []);
-        const mapped = rawList.map((u: any) => ({
-          id: u.ID || u.id || "",
-          name: u.Name || u.name || u.ID || u.id || "",
-          price: Number(u.Price ?? u.price ?? 150),
-        })).filter((u: any) => u.id);
-        setStsUseTypes(mapped);
-        if (mapped.length > 0) {
-          setRegisterForm((prev) => ({ ...prev, stsUseTypeId: mapped[0].id }));
-        }
-      })
-      .catch(() => {});
-  }, [statusFilter, propertyFilter]);
+    if (!isOwner) {
+      api.get<any>("/api/v1/tokens/sts/use-types")
+        .then((res) => {
+          const rawList = res?.Data || res?.data || (Array.isArray(res) ? res : []);
+          const mapped = rawList.map((u: any) => ({
+            id: u.ID || u.id || "",
+            name: u.Name || u.name || u.ID || u.id || "",
+            price: Number(u.Price ?? u.price ?? 150),
+          })).filter((u: any) => u.id);
+          setStsUseTypes(mapped);
+          if (mapped.length > 0) {
+            setRegisterForm((prev) => ({ ...prev, stsUseTypeId: mapped[0].id }));
+          }
+        })
+        .catch(() => {});
+    }
+  }, [statusFilter, propertyFilter, isOwner]);
 
   const loadMetadata = async () => {
     try {
@@ -537,32 +541,34 @@ export default function WaterMetersPage() {
             </p>
           </div>
 
-          <button
-            onClick={() => {
-              setActionError("");
-              setRegisterForm((prev) => ({
-                ...prev,
-                assignmentMode: apartments.length > 0 ? "existing" : "custom",
-              }));
-              setShowRegisterModal(true);
-            }}
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 8,
-              padding: "10px 18px",
-              background: "#ffffff",
-              color: "#0369a1",
-              borderRadius: 10,
-              fontSize: 13,
-              fontWeight: 800,
-              border: "none",
-              cursor: "pointer",
-              boxShadow: "0 4px 14px rgba(0,0,0,0.15)",
-            }}
-          >
-            <Plus size={16} /> Register Water Meter
-          </button>
+          {!isOwner && (
+            <button
+              onClick={() => {
+                setActionError("");
+                setRegisterForm((prev) => ({
+                  ...prev,
+                  assignmentMode: apartments.length > 0 ? "existing" : "custom",
+                }));
+                setShowRegisterModal(true);
+              }}
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 8,
+                padding: "10px 18px",
+                background: "#ffffff",
+                color: "#0369a1",
+                borderRadius: 10,
+                fontSize: 13,
+                fontWeight: 800,
+                border: "none",
+                cursor: "pointer",
+                boxShadow: "0 4px 14px rgba(0,0,0,0.15)",
+              }}
+            >
+              <Plus size={16} /> Register Water Meter
+            </button>
+          )}
         </div>
 
         {/* Quick stat pills */}
@@ -955,93 +961,97 @@ export default function WaterMetersPage() {
                           >
                             <Eye size={15} />
                           </button>
-                          <button
-                            onClick={() => openEditMeter(m)}
-                            title="Edit Meter & Apartment / House #"
-                            style={{
-                              padding: "6px 8px",
-                              background: "#eef2ff",
-                              border: "1px solid #c7d2fe",
-                              borderRadius: 6,
-                              cursor: "pointer",
-                              color: "#4338ca",
-                            }}
-                          >
-                            <Pencil size={15} />
-                          </button>
-                          <button
-                            onClick={() => {
-                              setActionError("");
-                              setTransferMode(apartments.length > 0 ? "existing" : "custom");
-                              setTransferApartmentId(m.currentApartmentId || "");
-                              setTransferPropertyName(m.propertyName || "");
-                              setTransferBuildingName(m.buildingName || "");
-                              setTransferUnitNumber(m.unitNumber || "");
-                              setShowTransferModal(m);
-                            }}
-                            title="Transfer / Assign"
-                            style={{
-                              padding: "6px 8px",
-                              background: "#f0f9ff",
-                              border: "1px solid #bae6fd",
-                              borderRadius: 6,
-                              cursor: "pointer",
-                              color: "#0284c7",
-                            }}
-                          >
-                            <ArrowRightLeft size={15} />
-                          </button>
-                          <button
-                            onClick={() => openVendModal(m)}
-                            title="Vend Water Token"
-                            style={{
-                              padding: "6px 10px",
-                              background: "linear-gradient(135deg, #0284c7, #0ea5e9)",
-                              border: "none",
-                              borderRadius: 6,
-                              cursor: "pointer",
-                              color: "#ffffff",
-                              fontSize: 12,
-                              fontWeight: 700,
-                              display: "inline-flex",
-                              alignItems: "center",
-                              gap: 4,
-                            }}
-                          >
-                            <Zap size={13} /> Vend
-                          </button>
-                          <button
-                            onClick={() => openStsContractModal(m.meterNumber)}
-                            title="STS Hardware Contract & Sync"
-                            style={{
-                              padding: "6px 8px",
-                              background: "#ecfdf5",
-                              border: "1px solid #a7f3d0",
-                              borderRadius: 6,
-                              cursor: "pointer",
-                              color: "#059669",
-                            }}
-                          >
-                            <Zap size={15} />
-                          </button>
-                          <button
-                            onClick={() => {
-                              setActionError("");
-                              setNewStatus(m.status);
-                              setShowStatusModal(m);
-                            }}
-                            title="Change Status"
-                            style={{
-                              padding: "6px 8px",
-                              background: "#fefce8",
-                              border: "1px solid #fde047",
-                              borderRadius: 6,
-                              cursor: "pointer",
-                              color: "#ca8a04",
-                            }}
-                          >
-                            <Wrench size={15} />
-                          </button>
+                          {!isOwner && (
+                            <>
+                              <button
+                                onClick={() => openEditMeter(m)}
+                                title="Edit Meter & Apartment / House #"
+                                style={{
+                                  padding: "6px 8px",
+                                  background: "#eef2ff",
+                                  border: "1px solid #c7d2fe",
+                                  borderRadius: 6,
+                                  cursor: "pointer",
+                                  color: "#4338ca",
+                                }}
+                              >
+                                <Pencil size={15} />
+                              </button>
+                              <button
+                                onClick={() => {
+                                  setActionError("");
+                                  setTransferMode(apartments.length > 0 ? "existing" : "custom");
+                                  setTransferApartmentId(m.currentApartmentId || "");
+                                  setTransferPropertyName(m.propertyName || "");
+                                  setTransferBuildingName(m.buildingName || "");
+                                  setTransferUnitNumber(m.unitNumber || "");
+                                  setShowTransferModal(m);
+                                }}
+                                title="Transfer / Assign"
+                                style={{
+                                  padding: "6px 8px",
+                                  background: "#f0f9ff",
+                                  border: "1px solid #bae6fd",
+                                  borderRadius: 6,
+                                  cursor: "pointer",
+                                  color: "#0284c7",
+                                }}
+                              >
+                                <ArrowRightLeft size={15} />
+                              </button>
+                              <button
+                                onClick={() => openVendModal(m)}
+                                title="Vend Water Token"
+                                style={{
+                                  padding: "6px 10px",
+                                  background: "linear-gradient(135deg, #0284c7, #0ea5e9)",
+                                  border: "none",
+                                  borderRadius: 6,
+                                  cursor: "pointer",
+                                  color: "#ffffff",
+                                  fontSize: 12,
+                                  fontWeight: 700,
+                                  display: "inline-flex",
+                                  alignItems: "center",
+                                  gap: 4,
+                                }}
+                              >
+                                <Zap size={13} /> Vend
+                              </button>
+                              <button
+                                onClick={() => openStsContractModal(m.meterNumber)}
+                                title="STS Hardware Contract & Sync"
+                                style={{
+                                  padding: "6px 8px",
+                                  background: "#ecfdf5",
+                                  border: "1px solid #a7f3d0",
+                                  borderRadius: 6,
+                                  cursor: "pointer",
+                                  color: "#059669",
+                                }}
+                              >
+                                <Zap size={15} />
+                              </button>
+                              <button
+                                onClick={() => {
+                                  setActionError("");
+                                  setNewStatus(m.status);
+                                  setShowStatusModal(m);
+                                }}
+                                title="Change Status"
+                                style={{
+                                  padding: "6px 8px",
+                                  background: "#fefce8",
+                                  border: "1px solid #fde047",
+                                  borderRadius: 6,
+                                  cursor: "pointer",
+                                  color: "#ca8a04",
+                                }}
+                              >
+                                <Wrench size={15} />
+                              </button>
+                            </>
+                          )}
                         </div>
                       </td>
                     </tr>

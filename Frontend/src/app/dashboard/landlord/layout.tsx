@@ -1,6 +1,6 @@
 "use client";
 
-import { ReactNode } from "react";
+import { ReactNode, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -23,6 +23,7 @@ const navItems = [
   { href: "/dashboard/landlord/apartments", label: "Apartments", icon: Building2 },
   { href: "/dashboard/landlord/tenants", label: "Tenants", icon: Users },
   { href: "/dashboard/landlord/rent", label: "Rent Collections", icon: CreditCard },
+  { href: "/dashboard/landlord/water", label: "Water Usage", icon: Droplets },
   { href: "/dashboard/landlord/maintenance", label: "Maintenance", icon: Wrench },
   { href: "/dashboard/landlord/reports", label: "Reports", icon: FileSpreadsheet },
   { href: "/dashboard/landlord/statements", label: "Statements", icon: Receipt },
@@ -32,6 +33,11 @@ const navItems = [
 
 export default function LandlordLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const [pendingTab, setPendingTab] = useState<string | null>(null);
+
+  useEffect(() => {
+    setPendingTab(null);
+  }, [pathname]);
 
   return (
     <div style={{ display: "flex", flexDirection: "column", minHeight: "100%", width: "100%" }}>
@@ -54,11 +60,20 @@ export default function LandlordLayout({ children }: { children: ReactNode }) {
               item.href === "/dashboard/landlord"
                 ? pathname === "/dashboard/landlord"
                 : pathname.startsWith(item.href);
+            const isTabLoading = pendingTab === item.href;
             const Icon = item.icon;
             return (
               <Link
                 key={item.href}
                 href={item.href}
+                onClick={() => {
+                  if (pathname !== item.href) {
+                    setPendingTab(item.href);
+                    if (typeof window !== "undefined") {
+                      window.dispatchEvent(new CustomEvent("maji:nav-start", { detail: { href: item.href, label: item.label } }));
+                    }
+                  }
+                }}
                 style={{
                   display: "flex",
                   alignItems: "center",
@@ -66,17 +81,17 @@ export default function LandlordLayout({ children }: { children: ReactNode }) {
                   padding: "8px 14px",
                   borderRadius: 8,
                   fontSize: 13,
-                  fontWeight: isActive ? 600 : 500,
-                  color: isActive ? "#0284c7" : "#64748b",
-                  background: isActive ? "#f0f9ff" : "transparent",
-                  border: isActive ? "1px solid #bae6fd" : "1px solid transparent",
+                  fontWeight: isActive || isTabLoading ? 600 : 500,
+                  color: isActive || isTabLoading ? "#0284c7" : "#64748b",
+                  background: isTabLoading ? "#e0f2fe" : isActive ? "#f0f9ff" : "transparent",
+                  border: isActive || isTabLoading ? "1px solid #bae6fd" : "1px solid transparent",
                   textDecoration: "none",
                   whiteSpace: "nowrap",
                   transition: "all 0.15s ease",
                 }}
               >
                 <Icon size={16} />
-                <span>{item.label}</span>
+                <span>{isTabLoading ? `${item.label}…` : item.label}</span>
               </Link>
             );
           })}

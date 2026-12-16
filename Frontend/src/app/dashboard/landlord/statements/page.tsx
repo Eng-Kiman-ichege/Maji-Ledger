@@ -14,6 +14,7 @@ export default function LandlordStatementsPage() {
   const [selectedPropertyId, setSelectedPropertyId] = useState<string>("");
   const [statement, setStatement] = useState<LandlordStatementDto | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   // Default: Current Year to date
   const now = new Date();
@@ -21,29 +22,34 @@ export default function LandlordStatementsPage() {
   const [fromDate, setFromDate] = useState(yearStart.toISOString().split("T")[0]);
   const [toDate, setToDate] = useState(now.toISOString().split("T")[0]);
 
-  const loadStatement = async () => {
-    setLoading(true);
-    try {
-      const props = await api.get<LandlordPortalPropertyDto[]>("/api/v1/landlord-portal/properties");
-      setProperties(props);
-
-      const params = new URLSearchParams({
-        from: new Date(fromDate).toISOString(),
-        to: new Date(toDate).toISOString(),
-      });
-      if (selectedPropertyId) params.append("propertyId", selectedPropertyId);
-
-      const res = await api.get<LandlordStatementDto>(`/api/v1/landlord-portal/statement?${params.toString()}`);
-      setStatement(res);
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setLoading(false);
-    }
-  };
+  useEffect(() => {
+    api.get<LandlordPortalPropertyDto[]>("/api/v1/landlord-portal/properties")
+      .then((props) => setProperties(props || []))
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
+    let active = true;
+    async function loadStatement() {
+      setLoading(true);
+      setError("");
+      try {
+        const params = new URLSearchParams({
+          from: new Date(fromDate).toISOString(),
+          to: new Date(toDate).toISOString(),
+        });
+        if (selectedPropertyId) params.append("propertyId", selectedPropertyId);
+
+        const res = await api.get<LandlordStatementDto>(`/api/v1/landlord-portal/statement?${params.toString()}`);
+        if (active) setStatement(res);
+      } catch (err) {
+        if (active) setError(err instanceof Error ? err.message : "Failed to load statement.");
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
     loadStatement();
+    return () => { active = false; };
   }, [selectedPropertyId, fromDate, toDate]);
 
   const handlePrint = () => {
@@ -117,6 +123,12 @@ export default function LandlordStatementsPage() {
           </button>
         </div>
       </div>
+
+      {error && (
+        <div style={{ padding: 14, background: "#fef2f2", border: "1px solid #fecaca", color: "#991b1b", borderRadius: 10, fontSize: 13 }}>
+          {error}
+        </div>
+      )}
 
       {/* Printable Statement Document Card */}
       <div
@@ -201,6 +213,7 @@ export default function LandlordStatementsPage() {
           <h3 style={{ fontSize: 14, fontWeight: 800, textTransform: "uppercase", color: "#334155", margin: "0 0 12px" }}>
             Monthly Rent Ledger Activity
           </h3>
+          <div style={{ overflowX: "auto" }}>
           <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left", fontSize: 12 }}>
             <thead>
               <tr style={{ background: "#f1f5f9", borderBottom: "1px solid #cbd5e1" }}>
@@ -225,6 +238,7 @@ export default function LandlordStatementsPage() {
               ))}
             </tbody>
           </table>
+          </div>
         </div>
       </div>
     </div>

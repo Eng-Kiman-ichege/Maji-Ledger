@@ -17,19 +17,18 @@ export default function LandlordBuildingsPage() {
     async function load() {
       try {
         const props = await api.get<LandlordPortalPropertyDto[]>("/api/v1/landlord-portal/properties");
-        setProperties(props);
+        setProperties(props || []);
 
-        // Fetch buildings for all properties
-        const allBuildings: (BuildingSummaryDto & { propertyName?: string })[] = [];
-        for (const p of props) {
-          try {
-            const blds = await api.get<BuildingSummaryDto[]>(`/api/v1/property-management/properties/${p.id}/buildings`);
-            blds.forEach((b) => allBuildings.push({ ...b, propertyName: p.name }));
-          } catch {
-            // ignore empty
-          }
-        }
-        setBuildings(allBuildings);
+        // Fetch buildings for all properties in parallel
+        const buildingResults = await Promise.all(
+          (props || []).map((p) =>
+            api
+              .get<BuildingSummaryDto[]>(`/api/v1/property-management/properties/${p.id}/buildings`)
+              .then((blds) => (blds || []).map((b) => ({ ...b, propertyName: p.name })))
+              .catch(() => [] as (BuildingSummaryDto & { propertyName?: string })[])
+          )
+        );
+        setBuildings(buildingResults.flat());
       } catch (err) {
         console.error(err);
       } finally {

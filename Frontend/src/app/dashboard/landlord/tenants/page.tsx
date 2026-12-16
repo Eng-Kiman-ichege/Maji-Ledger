@@ -37,24 +37,29 @@ export default function LandlordTenantsPage() {
   const [search, setSearch] = useState("");
 
   useEffect(() => {
+    api.get<LandlordPortalPropertyDto[]>("/api/v1/landlord-portal/properties")
+      .then((props) => setProperties(props || []))
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    let active = true;
     async function load() {
       setLoading(true);
       try {
-        const props = await api.get<LandlordPortalPropertyDto[]>("/api/v1/landlord-portal/properties");
-        setProperties(props);
-
         const url = selectedPropertyId
           ? `/api/v1/tenancies?propertyId=${selectedPropertyId}`
           : "/api/v1/tenancies";
         const res = await api.get<TenancySummaryDto[]>(url);
-        setTenancies(res || []);
+        if (active) setTenancies(res || []);
       } catch (err) {
         console.error(err);
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     }
     load();
+    return () => { active = false; };
   }, [selectedPropertyId]);
 
   const filtered = tenancies.filter((t) => {

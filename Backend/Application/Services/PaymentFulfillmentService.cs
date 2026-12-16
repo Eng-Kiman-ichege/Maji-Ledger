@@ -20,11 +20,11 @@ public class PaymentFulfillmentService(
         DateTime paidAt,
         CancellationToken ct = default)
     {
-        // 1. Idempotency Check: Does a payment with this ProviderRef already exist?
+        // 1. Idempotency Check: Does a payment with this ProviderRef or PaymentAttemptId already exist?
         var existingPayment = await db.Payments
             .Include(p => p.WaterPurchase)
                 .ThenInclude(wp => wp != null ? wp.WaterToken : null)
-            .FirstOrDefaultAsync(p => p.ProviderRef == providerRef, ct);
+            .FirstOrDefaultAsync(p => p.ProviderRef == providerRef || p.PaymentAttemptId == attempt.Id, ct);
 
         if (existingPayment?.WaterPurchase?.WaterToken != null)
         {

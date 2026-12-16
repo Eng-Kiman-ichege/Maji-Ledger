@@ -54,6 +54,15 @@ public record IntegrationStatusDto(
     string? Details,
     DateTime LastChecked);
 
+public record SmsDeliveryLogDto(
+    Guid Id,
+    string RecipientPhone,
+    string MessageBody,
+    string? GatewayRef,
+    string Status,
+    DateTime SentAt,
+    DateTime? DeliveredAt);
+
 // ── Queries ───────────────────────────────────────────────────────────────────
 
 public record GetAdminExecutiveDashboardQuery : IRequest<AdminExecutiveDashboardDto>;
@@ -128,7 +137,7 @@ public class GetAdminExecutiveDashboardHandler : IRequestHandler<GetAdminExecuti
     }
 }
 
-public record GetSystemSettingsQuery : IRequest<List<SystemSettingDto>>;
+public record GetSystemSettingsQuery(string? Category = null) : IRequest<List<SystemSettingDto>>;
 
 public class GetSystemSettingsHandler : IRequestHandler<GetSystemSettingsQuery, List<SystemSettingDto>>
 {
@@ -136,9 +145,16 @@ public class GetSystemSettingsHandler : IRequestHandler<GetSystemSettingsQuery, 
 
     public GetSystemSettingsHandler(IApplicationDbContext db) => _db = db;
 
-    public async Task<List<SystemSettingDto>> Handle(GetSystemSettingsQuery _, CancellationToken ct)
+    public async Task<List<SystemSettingDto>> Handle(GetSystemSettingsQuery req, CancellationToken ct)
     {
-        return await _db.SystemSettings
+        var query = _db.SystemSettings.AsNoTracking().AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(req.Category) && Enum.TryParse<SettingCategory>(req.Category, true, out var parsedCategory))
+        {
+            query = query.Where(s => s.Category == parsedCategory);
+        }
+
+        return await query
             .OrderBy(s => s.Category)
             .ThenBy(s => s.Key)
             .Select(s => new SystemSettingDto(
@@ -154,7 +170,11 @@ public class GetSystemSettingsHandler : IRequestHandler<GetSystemSettingsQuery, 
     }
 }
 
-public record GetAuditLogsQuery(int Page = 1, int PageSize = 50) : IRequest<List<AuditLogSummaryDto>>;
+public record GetAuditLogsQuery(
+    int Page = 1,
+    int PageSize = 50,
+    string? EntityType = null,
+    string? PerformedBy = null) : IRequest<List<AuditLogSummaryDto>>;
 
 public class GetAuditLogsHandler : IRequestHandler<GetAuditLogsQuery, List<AuditLogSummaryDto>>
 {
@@ -164,7 +184,21 @@ public class GetAuditLogsHandler : IRequestHandler<GetAuditLogsQuery, List<Audit
 
     public async Task<List<AuditLogSummaryDto>> Handle(GetAuditLogsQuery req, CancellationToken ct)
     {
-        return await _db.TransactionAuditLogs
+        var query = _db.TransactionAuditLogs.AsNoTracking().AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(req.EntityType))
+        {
+            var et = req.EntityType.Trim().ToLower();
+            query = query.Where(a => a.EntityType.ToLower().Contains(et));
+        }
+
+        if (!string.IsNullOrWhiteSpace(req.PerformedBy))
+        {
+            var pb = req.PerformedBy.Trim().ToLower();
+            query = query.Where(a => a.PerformedBy.ToLower().Contains(pb));
+        }
+
+        return await query
             .OrderByDescending(a => a.OccurredAt)
             .Skip((req.Page - 1) * req.PageSize)
             .Take(req.PageSize)
@@ -181,20 +215,23 @@ public class GetIntegrationStatusHandler : IRequestHandler<GetIntegrationStatusQ
     private readonly IApplicationDbContext _db;
     private readonly IStsTokenService? _stsTokenService;
     private readonly ISmsGatewayService? _smsGatewayService;
+    private readonly IPaymentGatewayService? _paymentGatewayService;
 
     public GetIntegrationStatusHandler(
         IApplicationDbContext db,
         IStsTokenService? stsTokenService = null,
-        ISmsGatewayService? smsGatewayService = null)
+        ISmsGatewayService? smsGatewayService = null,
+        IPaymentGatewayService? paymentGatewayService = null)
     {
         _db = db;
         _stsTokenService = stsTokenService;
         _smsGatewayService = smsGatewayService;
+        _paymentGatewayService = paymentGatewayService;
     }
 
     public async Task<List<IntegrationStatusDto>> Handle(GetIntegrationStatusQuery _, CancellationToken ct)
     {
-        var configs = await _db.PaymentProviderConfigs.ToListAsync(ct);
+        var configs = await _db.PaymentProviderConfigs.AsNoTracking().ToListAsync(ct);
         var list = new List<IntegrationStatusDto>();
 
         foreach (var c in configs)
@@ -208,18 +245,31 @@ public class GetIntegrationStatusHandler : IRequestHandler<GetIntegrationStatusQ
                 DateTime.UtcNow));
         }
 
+        // M-Pesa Daraja gateway status
+        var darajaLive = _paymentGatewayService != null &&
+                         !_paymentGatewayService.GetType().Name.Contains("Placeholder", StringComparison.OrdinalIgnoreCase);
+        list.Add(new IntegrationStatusDto(
+            "M-Pesa Daraja (STK & C2B)",
+            "Payment Gateway",
+            darajaLive ? "Operational" : "Placeholder",
+            darajaLive ? "Configured" : "Sandbox",
+            darajaLive
+                ? "Live Safaricom Daraja STK Push & C2B adapter active"
+                : "Simulated mode (set MpesaDaraja:Enabled = true and add ConsumerKey/ConsumerSecret/BusinessShortCode/Passkey in User Secrets)",
+            DateTime.UtcNow));
+
         // SMS gateway status
         var smsLive = _smsGatewayService != null &&
                       !_smsGatewayService.GetType().Name.Contains("Placeholder", StringComparison.OrdinalIgnoreCase);
-        var smsCount = await _db.SmsDeliveryRecords.CountAsync(ct);
+        var smsCount = await _db.SmsDeliveryRecords.AsNoTracking().CountAsync(ct);
         list.Add(new IntegrationStatusDto(
             "Africa's Talking / SMS Gateway",
             "Messaging Service",
             smsLive ? "Operational" : "Placeholder",
-            smsLive ? "Live" : "Sandbox",
+            smsLive ? "Configured" : "Sandbox",
             smsLive
-                ? $"Processed {smsCount} outbound dispatches"
-                : $"Simulated mode (no SMS credentials configured) · {smsCount} logged",
+                ? $"Live Africa's Talking SMS adapter active · {smsCount} logged dispatches"
+                : $"Simulated mode (set SmsGateway:Enabled = true and add Username/ApiKey in User Secrets) · {smsCount} logged",
             DateTime.UtcNow));
 
         // STS Token Vending Engine status
@@ -236,6 +286,29 @@ public class GetIntegrationStatusHandler : IRequestHandler<GetIntegrationStatusQ
             DateTime.UtcNow));
 
         return list;
+    }
+}
+
+public record GetSmsDeliveryLogsQuery(int PageSize = 25) : IRequest<List<SmsDeliveryLogDto>>;
+
+public class GetSmsDeliveryLogsHandler(IApplicationDbContext db)
+    : IRequestHandler<GetSmsDeliveryLogsQuery, List<SmsDeliveryLogDto>>
+{
+    public async Task<List<SmsDeliveryLogDto>> Handle(GetSmsDeliveryLogsQuery req, CancellationToken ct)
+    {
+        return await db.SmsDeliveryRecords
+            .AsNoTracking()
+            .OrderByDescending(s => s.SentAt)
+            .Take(Math.Clamp(req.PageSize, 1, 100))
+            .Select(s => new SmsDeliveryLogDto(
+                s.Id,
+                s.RecipientPhone,
+                s.MessageBody,
+                s.GatewayRef,
+                s.Status.ToString(),
+                s.SentAt,
+                s.DeliveredAt))
+            .ToListAsync(ct);
     }
 }
 

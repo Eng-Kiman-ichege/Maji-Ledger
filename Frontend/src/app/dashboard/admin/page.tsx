@@ -32,7 +32,8 @@ export default function AdminControlPage() {
   const fetchDashboard = async () => {
     try {
       setLoading(true);
-      const res = await api.get<AdminExecutiveDashboardDto>("/api/v1/admin/control/executive-dashboard");
+      setError("");
+      const res = await api.get<AdminExecutiveDashboardDto>("/api/v1/admin/control/dashboard");
       setData(res);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Failed to load admin executive dashboard.");
@@ -157,6 +158,21 @@ export default function AdminControlPage() {
           </div>
           <div style={{ fontSize: 12, color: data.totalRentOutstanding > 0 ? "#dc2626" : "#059669", marginTop: 4 }}>
             {data.totalRentOutstanding > 0 ? `KES ${data.totalRentOutstanding.toLocaleString()} Arrears` : "Zero Overdue Arrears"}
+          </div>
+        </div>
+
+        {/* Users */}
+        <div style={{ background: "#ffffff", padding: 20, borderRadius: 12, border: "1px solid #e2e8f0" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", color: "#64748b", fontSize: 12, fontWeight: 600 }}>
+            <span>Water Utility & Vending</span>
+            <Droplets size={18} color="#0284c7" />
+          </div>
+          <div style={{ fontSize: 22, fontWeight: 800, color: "#0f172a", marginTop: 4 }}>
+            KES {data.totalWaterRevenue.toLocaleString()}
+          </div>
+          <div style={{ fontSize: 12, color: "#64748b", marginTop: 4 }}>
+            {data.totalWaterUnitsPurchased.toFixed(1)} m³ • {data.activeWaterMeters} Active Meters
+            {data.failedWaterTransactions > 0 ? ` • ${data.failedWaterTransactions} Failed` : ""}
           </div>
         </div>
 

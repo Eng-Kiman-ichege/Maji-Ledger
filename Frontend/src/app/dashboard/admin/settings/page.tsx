@@ -45,7 +45,8 @@ export default function AdminSettingsPage() {
     try {
       setSaving(true);
       setMsg(null);
-      await api.put(`/api/v1/admin/settings/${encodeURIComponent(key)}`, {
+      await api.put("/api/v1/admin/settings", {
+        key,
         value: editValue,
       });
       setMsg({ text: `Setting '${key}' updated successfully.`, type: "success" });

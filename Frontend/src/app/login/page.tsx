@@ -291,6 +291,9 @@ function LoginForm() {
                 ) : (
                   <div style={{ fontSize: 12, color: "#64748b" }}><strong style={{ color: "#334155" }}>Water Admin:</strong> admin@majiledger.com · Admin@123456</div>
                 )}
+                <div style={{ fontSize: 11, color: "#64748b" }}>
+                  <strong style={{ color: "#334155" }}>Property Owners:</strong> Sign in with the email &amp; password provisioned in User Management to access your scoped Rentals &amp; Water Usage portal.
+                </div>
               </div>
             </div>
           </div>

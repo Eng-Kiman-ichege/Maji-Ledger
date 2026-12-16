@@ -3,6 +3,8 @@ using MajiLedger.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 
 namespace MajiLedger.Infrastructure.DependencyInjection;
 
@@ -41,6 +43,7 @@ public static class InfrastructureServiceExtensions
         services.AddSingleton<IDateTime, Services.DateTimeService>();
         services.AddScoped<ICurrentUserService, Services.CurrentUserService>();
 
+        // ── 1. STS Vending Water API ──
         var stsSection = configuration.GetSection(Services.StsVendingOptions.SectionName);
         var stsEnabled = bool.TryParse(stsSection["Enabled"], out var enabledVal) && enabledVal;
         var stsBaseUrl = stsSection["BaseUrl"] ?? string.Empty;
@@ -57,15 +60,18 @@ public static class InfrastructureServiceExtensions
             TimeoutSeconds = int.TryParse(stsSection["TimeoutSeconds"], out var timeout) ? timeout : 30
         };
 
-        services.AddSingleton(Microsoft.Extensions.Options.Options.Create(stsOptions));
+        services.AddSingleton(Options.Create(stsOptions));
         if (stsEnabled && !string.IsNullOrWhiteSpace(stsBaseUrl))
         {
-            services.AddSingleton(_ => new HttpClient
+            var stsHttp = new HttpClient
             {
                 BaseAddress = new Uri(stsBaseUrl.TrimEnd('/') + "/"),
                 Timeout = TimeSpan.FromSeconds(Math.Max(5, stsOptions.TimeoutSeconds))
-            });
-            services.AddScoped<Services.HttpStsTokenService>();
+            };
+            services.AddScoped(sp => new Services.HttpStsTokenService(
+                stsHttp,
+                sp.GetRequiredService<IOptions<Services.StsVendingOptions>>(),
+                sp.GetRequiredService<ILogger<Services.HttpStsTokenService>>()));
             services.AddScoped<IStsTokenService>(sp => sp.GetRequiredService<Services.HttpStsTokenService>());
             services.AddScoped<IStsManagementService>(sp => sp.GetRequiredService<Services.HttpStsTokenService>());
         }
@@ -74,8 +80,82 @@ public static class InfrastructureServiceExtensions
             services.AddScoped<IStsTokenService, Services.PlaceholderStsTokenService>();
         }
 
-        services.AddScoped<ISmsGatewayService, Services.PlaceholderSmsGatewayService>();
-        services.AddScoped<IPaymentGatewayService, Services.PlaceholderPaymentGatewayService>();
+        // ── 2. M-Pesa Daraja Gateway (STK Push & C2B) ──
+        var darajaSection = configuration.GetSection(Services.DarajaOptions.SectionName);
+        var darajaEnabled = bool.TryParse(darajaSection["Enabled"], out var dEnabled) && dEnabled;
+        var darajaOptions = new Services.DarajaOptions
+        {
+            Enabled = darajaEnabled,
+            Environment = darajaSection["Environment"] ?? "Sandbox",
+            BaseUrl = darajaSection["BaseUrl"] ?? string.Empty,
+            ConsumerKey = darajaSection["ConsumerKey"] ?? string.Empty,
+            ConsumerSecret = darajaSection["ConsumerSecret"] ?? string.Empty,
+            BusinessShortCode = darajaSection["BusinessShortCode"] ?? string.Empty,
+            Passkey = darajaSection["Passkey"] ?? string.Empty,
+            TransactionType = darajaSection["TransactionType"] ?? "CustomerPayBillOnline",
+            CallbackUrl = darajaSection["CallbackUrl"] ?? string.Empty,
+            AccountReferencePrefix = darajaSection["AccountReferencePrefix"] ?? string.Empty,
+            C2BShortCode = darajaSection["C2BShortCode"] ?? string.Empty,
+            C2BValidationUrl = darajaSection["C2BValidationUrl"] ?? string.Empty,
+            C2BConfirmationUrl = darajaSection["C2BConfirmationUrl"] ?? string.Empty,
+            C2BResponseType = darajaSection["C2BResponseType"] ?? "Completed",
+            TimeoutSeconds = int.TryParse(darajaSection["TimeoutSeconds"], out var dt) ? dt : 30
+        };
+
+        services.AddSingleton(Options.Create(darajaOptions));
+        if (darajaEnabled)
+        {
+            var darajaHttp = new HttpClient
+            {
+                BaseAddress = new Uri(darajaOptions.ResolveBaseUrl() + "/"),
+                Timeout = TimeSpan.FromSeconds(Math.Max(5, darajaOptions.TimeoutSeconds))
+            };
+            services.AddSingleton(sp => new Services.DarajaPaymentGatewayService(
+                darajaHttp,
+                sp.GetRequiredService<IOptions<Services.DarajaOptions>>(),
+                sp.GetRequiredService<ILogger<Services.DarajaPaymentGatewayService>>()));
+            services.AddScoped<IPaymentGatewayService>(sp => sp.GetRequiredService<Services.DarajaPaymentGatewayService>());
+            services.AddScoped<IDarajaManagementService>(sp => sp.GetRequiredService<Services.DarajaPaymentGatewayService>());
+        }
+        else
+        {
+            services.AddScoped<IPaymentGatewayService, Services.PlaceholderPaymentGatewayService>();
+        }
+
+        // ── 3. SMS Gateway (Africa's Talking) ──
+        var smsSection = configuration.GetSection(Services.SmsGatewayOptions.SectionName);
+        var smsEnabled = bool.TryParse(smsSection["Enabled"], out var sEnabled) && sEnabled;
+        var smsOptions = new Services.SmsGatewayOptions
+        {
+            Enabled = smsEnabled,
+            Provider = smsSection["Provider"] ?? "AfricasTalking",
+            Environment = smsSection["Environment"] ?? "Sandbox",
+            BaseUrl = smsSection["BaseUrl"] ?? string.Empty,
+            Username = smsSection["Username"] ?? "sandbox",
+            ApiKey = smsSection["ApiKey"] ?? string.Empty,
+            SenderId = smsSection["SenderId"] ?? string.Empty,
+            TimeoutSeconds = int.TryParse(smsSection["TimeoutSeconds"], out var st) ? st : 20
+        };
+
+        services.AddSingleton(Options.Create(smsOptions));
+        if (smsEnabled)
+        {
+            var smsHttp = new HttpClient
+            {
+                Timeout = TimeSpan.FromSeconds(Math.Max(5, smsOptions.TimeoutSeconds))
+            };
+            services.AddSingleton(sp => new Services.AfricasTalkingSmsGatewayService(
+                smsHttp,
+                sp.GetRequiredService<IOptions<Services.SmsGatewayOptions>>(),
+                sp.GetRequiredService<ILogger<Services.AfricasTalkingSmsGatewayService>>()));
+            services.AddScoped<ISmsGatewayService>(sp => sp.GetRequiredService<Services.AfricasTalkingSmsGatewayService>());
+            services.AddScoped<ISmsGatewayAdminService>(sp => sp.GetRequiredService<Services.AfricasTalkingSmsGatewayService>());
+        }
+        else
+        {
+            services.AddScoped<ISmsGatewayService, Services.PlaceholderSmsGatewayService>();
+        }
+
         services.AddSingleton<IQrCodeGeneratorService, Services.QrCodeGeneratorService>();
 
         return services;

@@ -1,0 +1,406 @@
+using System.Globalization;
+using System.Net.Http.Headers;
+using System.Text;
+using System.Text.Json;
+using MajiLedger.Application.Common.Interfaces;
+using MajiLedger.Domain.Enums;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+
+namespace MajiLedger.Infrastructure.Services;
+
+public class DarajaOptions
+{
+    public const string SectionName = "MpesaDaraja";
+
+    public bool Enabled { get; set; }
+    /// <summary>"Sandbox" or "Production".</summary>
+    public string Environment { get; set; } = "Sandbox";
+    /// <summary>Optional override; defaults to sandbox.safaricom.co.ke or api.safaricom.co.ke.</summary>
+    public string BaseUrl { get; set; } = string.Empty;
+    public string ConsumerKey { get; set; } = string.Empty;
+    public string ConsumerSecret { get; set; } = string.Empty;
+    public string BusinessShortCode { get; set; } = string.Empty;
+    public string Passkey { get; set; } = string.Empty;
+    /// <summary>"CustomerPayBillOnline" (Paybill) or "CustomerBuyGoodsOnline" (Till).</summary>
+    public string TransactionType { get; set; } = "CustomerPayBillOnline";
+    public string CallbackUrl { get; set; } = string.Empty;
+    public string AccountReferencePrefix { get; set; } = string.Empty;
+    public string C2BShortCode { get; set; } = string.Empty;
+    public string C2BValidationUrl { get; set; } = string.Empty;
+    public string C2BConfirmationUrl { get; set; } = string.Empty;
+    public string C2BResponseType { get; set; } = "Completed";
+    public int TimeoutSeconds { get; set; } = 30;
+
+    public string ResolveBaseUrl()
+    {
+        if (!string.IsNullOrWhiteSpace(BaseUrl))
+            return BaseUrl.TrimEnd('/');
+
+        return string.Equals(Environment, "Production", StringComparison.OrdinalIgnoreCase)
+            ? "https://api.safaricom.co.ke"
+            : "https://sandbox.safaricom.co.ke";
+    }
+}
+
+/// <summary>
+/// Live HTTP adapter for Safaricom M-Pesa Daraja (OAuth2, Lipa Na M-Pesa Online STK Push, STK Query, and C2B RegisterURL).
+/// </summary>
+public class DarajaPaymentGatewayService : IPaymentGatewayService, IDarajaManagementService
+{
+    private readonly HttpClient _httpClient;
+    private readonly DarajaOptions _options;
+    private readonly ILogger<DarajaPaymentGatewayService> _logger;
+
+    private readonly SemaphoreSlim _tokenLock = new(1, 1);
+    private string? _cachedToken;
+    private DateTimeOffset _tokenExpiresAtUtc = DateTimeOffset.MinValue;
+
+    public DarajaPaymentGatewayService(
+        HttpClient httpClient,
+        IOptions<DarajaOptions> options,
+        ILogger<DarajaPaymentGatewayService> logger)
+    {
+        _httpClient = httpClient;
+        _options = options.Value;
+        _logger = logger;
+
+        if (_httpClient.BaseAddress is null)
+        {
+            _httpClient.BaseAddress = new Uri(_options.ResolveBaseUrl() + "/");
+            _httpClient.Timeout = TimeSpan.FromSeconds(Math.Max(5, _options.TimeoutSeconds));
+        }
+    }
+
+    public async Task<string> InitiatePushAsync(
+        PaymentChannel channel,
+        string customerPhone,
+        decimal amount,
+        string accountReference,
+        CancellationToken cancellationToken = default)
+    {
+        var result = await InitiateStkPushDetailedAsync(
+            customerPhone,
+            amount,
+            accountReference,
+            $"Maji Ledger {channel}",
+            cancellationToken);
+
+        return result.CheckoutRequestId;
+    }
+
+    public async Task<DarajaOAuthTestResult> TestConnectionAsync(CancellationToken ct = default)
+    {
+        EnsureOAuthConfigured();
+        var (token, expiresAt) = await AcquireAccessTokenAsync(forceRefresh: true, ct);
+        var masked = token.Length > 6 ? $"{token[..4]}...{token[^2..]}" : "***";
+        return new DarajaOAuthTestResult(
+            Success: true,
+            Environment: _options.Environment,
+            BaseUrl: _options.ResolveBaseUrl(),
+            ShortCode: _options.BusinessShortCode,
+            ExpiresAtUtc: expiresAt,
+            Message: $"Authenticated with Safaricom Daraja ({_options.Environment}). Access token {masked} valid until {expiresAt:u}.");
+    }
+
+    public async Task<DarajaStkPushResult> InitiateStkPushDetailedAsync(
+        string customerPhone,
+        decimal amount,
+        string accountReference,
+        string? transactionDesc = null,
+        CancellationToken ct = default)
+    {
+        EnsureStkConfigured();
+
+        var msisdn = NormalizeKenyanMsisdn(customerPhone);
+        var wholeAmount = Math.Max(1, (int)Math.Ceiling(amount));
+        var timestamp = DateTimeOffset.UtcNow.ToOffset(TimeSpan.FromHours(3)).ToString("yyyyMMddHHmmss", CultureInfo.InvariantCulture);
+        var rawPassword = $"{_options.BusinessShortCode.Trim()}{_options.Passkey}{timestamp}";
+        var password = Convert.ToBase64String(Encoding.UTF8.GetBytes(rawPassword));
+
+        var rawRef = string.IsNullOrWhiteSpace(_options.AccountReferencePrefix)
+            ? accountReference
+            : $"{_options.AccountReferencePrefix}{accountReference}";
+        var sanitizedRef = new string(rawRef.Where(char.IsLetterOrDigit).ToArray());
+        if (string.IsNullOrWhiteSpace(sanitizedRef)) sanitizedRef = "MajiWater";
+        if (sanitizedRef.Length > 12) sanitizedRef = sanitizedRef[..12];
+
+        var desc = string.IsNullOrWhiteSpace(transactionDesc) ? "Water Token" : transactionDesc.Trim();
+        if (desc.Length > 13) desc = desc[..13];
+
+        var token = await GetAccessTokenAsync(ct);
+        var payload = new
+        {
+            BusinessShortCode = _options.BusinessShortCode.Trim(),
+            Password = password,
+            Timestamp = timestamp,
+            TransactionType = string.IsNullOrWhiteSpace(_options.TransactionType) ? "CustomerPayBillOnline" : _options.TransactionType.Trim(),
+            Amount = wholeAmount,
+            PartyA = msisdn,
+            PartyB = _options.BusinessShortCode.Trim(),
+            PhoneNumber = msisdn,
+            CallBackURL = _options.CallbackUrl.Trim(),
+            AccountReference = sanitizedRef,
+            TransactionDesc = desc
+        };
+
+        using var req = new HttpRequestMessage(HttpMethod.Post, "mpesa/stkpush/v1/processrequest");
+        req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        req.Content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
+
+        using var resp = await _httpClient.SendAsync(req, ct);
+        var body = await resp.Content.ReadAsStringAsync(ct);
+
+        if (!resp.IsSuccessStatusCode)
+        {
+            _logger.LogError("Daraja STK Push HTTP {Status}: {Body}", (int)resp.StatusCode, body);
+            throw new InvalidOperationException($"M-Pesa Daraja STK Push failed ({(int)resp.StatusCode}): {ExtractDarajaError(body)}");
+        }
+
+        using var doc = JsonDocument.Parse(body);
+        var root = doc.RootElement;
+        var responseCode = GetJsonString(root, "ResponseCode");
+        var responseDesc = GetJsonString(root, "ResponseDescription");
+        var checkoutId = GetJsonString(root, "CheckoutRequestID");
+        var merchantId = GetJsonString(root, "MerchantRequestID");
+        var customerMessage = GetJsonString(root, "CustomerMessage");
+
+        if (responseCode != "0" || string.IsNullOrWhiteSpace(checkoutId))
+        {
+            throw new InvalidOperationException($"M-Pesa Daraja rejected STK Push ({responseCode}): {responseDesc ?? body}");
+        }
+
+        _logger.LogInformation("Daraja STK Push initiated: CheckoutRequestID={CheckoutId}, Phone={Phone}, Amount={Amount}",
+            checkoutId, msisdn, wholeAmount);
+
+        return new DarajaStkPushResult(
+            merchantId ?? string.Empty,
+            checkoutId,
+            responseCode,
+            responseDesc ?? "Success",
+            customerMessage ?? "Success. Request accepted for processing");
+    }
+
+    public async Task<DarajaStkQueryResult> QueryStkPushStatusAsync(string checkoutRequestId, CancellationToken ct = default)
+    {
+        EnsureStkConfigured();
+        if (string.IsNullOrWhiteSpace(checkoutRequestId))
+            throw new ArgumentException("CheckoutRequestId is required.", nameof(checkoutRequestId));
+
+        var timestamp = DateTimeOffset.UtcNow.ToOffset(TimeSpan.FromHours(3)).ToString("yyyyMMddHHmmss", CultureInfo.InvariantCulture);
+        var rawPassword = $"{_options.BusinessShortCode.Trim()}{_options.Passkey}{timestamp}";
+        var password = Convert.ToBase64String(Encoding.UTF8.GetBytes(rawPassword));
+        var token = await GetAccessTokenAsync(ct);
+
+        var payload = new
+        {
+            BusinessShortCode = _options.BusinessShortCode.Trim(),
+            Password = password,
+            Timestamp = timestamp,
+            CheckoutRequestID = checkoutRequestId.Trim()
+        };
+
+        using var req = new HttpRequestMessage(HttpMethod.Post, "mpesa/stkpushquery/v1/query");
+        req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        req.Content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
+
+        using var resp = await _httpClient.SendAsync(req, ct);
+        var body = await resp.Content.ReadAsStringAsync(ct);
+
+        using var doc = JsonDocument.Parse(body);
+        var root = doc.RootElement;
+
+        // Daraja returns errorCode 500.001.1001 ("The transaction is being processed") while pending
+        var errorCode = GetJsonString(root, "errorCode");
+        if (!string.IsNullOrWhiteSpace(errorCode))
+        {
+            var errMsg = GetJsonString(root, "errorMessage") ?? body;
+            if (errMsg.Contains("being processed", StringComparison.OrdinalIgnoreCase))
+            {
+                return new DarajaStkQueryResult(false, false, checkoutRequestId, null, errMsg, body);
+            }
+            throw new InvalidOperationException($"Daraja STK Query error ({errorCode}): {errMsg}");
+        }
+
+        var resultCode = GetJsonString(root, "ResultCode");
+        var resultDesc = GetJsonString(root, "ResultDesc") ?? GetJsonString(root, "ResponseDescription");
+
+        if (string.IsNullOrWhiteSpace(resultCode))
+        {
+            return new DarajaStkQueryResult(false, false, checkoutRequestId, null, resultDesc, body);
+        }
+
+        var succeeded = resultCode == "0";
+        return new DarajaStkQueryResult(true, succeeded, checkoutRequestId, resultCode, resultDesc, body);
+    }
+
+    public async Task<DarajaRegisterC2BResult> RegisterC2BUrlsAsync(
+        string? validationUrl = null,
+        string? confirmationUrl = null,
+        string? responseType = null,
+        CancellationToken ct = default)
+    {
+        EnsureOAuthConfigured();
+
+        var shortCode = !string.IsNullOrWhiteSpace(_options.C2BShortCode)
+            ? _options.C2BShortCode.Trim()
+            : _options.BusinessShortCode.Trim();
+        var valUrl = !string.IsNullOrWhiteSpace(validationUrl) ? validationUrl.Trim() : _options.C2BValidationUrl.Trim();
+        var confUrl = !string.IsNullOrWhiteSpace(confirmationUrl) ? confirmationUrl.Trim() : _options.C2BConfirmationUrl.Trim();
+        var respType = !string.IsNullOrWhiteSpace(responseType) ? responseType.Trim()
+            : (string.IsNullOrWhiteSpace(_options.C2BResponseType) ? "Completed" : _options.C2BResponseType.Trim());
+
+        if (string.IsNullOrWhiteSpace(shortCode))
+            throw new InvalidOperationException("MpesaDaraja:BusinessShortCode or MpesaDaraja:C2BShortCode must be configured.");
+        if (string.IsNullOrWhiteSpace(valUrl) || string.IsNullOrWhiteSpace(confUrl))
+            throw new InvalidOperationException("C2B ValidationUrl and ConfirmationUrl are required to register URLs with Safaricom Daraja.");
+
+        var endpoint = string.Equals(_options.Environment, "Production", StringComparison.OrdinalIgnoreCase)
+            ? "mpesa/c2b/v2/registerurl"
+            : "mpesa/c2b/v1/registerurl";
+
+        var token = await GetAccessTokenAsync(ct);
+        var payload = new
+        {
+            ShortCode = shortCode,
+            ResponseType = respType,
+            ConfirmationURL = confUrl,
+            ValidationURL = valUrl
+        };
+
+        using var req = new HttpRequestMessage(HttpMethod.Post, endpoint);
+        req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        req.Content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
+
+        using var resp = await _httpClient.SendAsync(req, ct);
+        var body = await resp.Content.ReadAsStringAsync(ct);
+
+        if (!resp.IsSuccessStatusCode)
+        {
+            throw new InvalidOperationException($"Daraja C2B RegisterURL failed ({(int)resp.StatusCode}): {ExtractDarajaError(body)}");
+        }
+
+        using var doc = JsonDocument.Parse(body);
+        var root = doc.RootElement;
+        var code = GetJsonString(root, "ResponseCode") ?? "0";
+        var desc = GetJsonString(root, "ResponseDescription") ?? "Success";
+
+        return new DarajaRegisterC2BResult(code == "0", code, desc, shortCode, valUrl, confUrl);
+    }
+
+    public static string NormalizeKenyanMsisdn(string phone)
+    {
+        if (string.IsNullOrWhiteSpace(phone))
+            throw new ArgumentException("Phone number is required.", nameof(phone));
+
+        var digits = new string(phone.Where(char.IsDigit).ToArray());
+
+        if (digits.StartsWith("254") && digits.Length == 12)
+            return digits;
+
+        if (digits.StartsWith("0") && digits.Length == 10)
+            return "254" + digits[1..];
+
+        if ((digits.StartsWith("7") || digits.StartsWith("1")) && digits.Length == 9)
+            return "254" + digits;
+
+        throw new ArgumentException($"Invalid Kenyan M-Pesa phone number '{phone}'. Use 07XXXXXXXX, 01XXXXXXXX, or 2547XXXXXXXX.", nameof(phone));
+    }
+
+    private async Task<string> GetAccessTokenAsync(CancellationToken ct)
+    {
+        if (!string.IsNullOrWhiteSpace(_cachedToken) && DateTimeOffset.UtcNow < _tokenExpiresAtUtc)
+            return _cachedToken;
+
+        var (token, _) = await AcquireAccessTokenAsync(forceRefresh: false, ct);
+        return token;
+    }
+
+    private async Task<(string Token, DateTimeOffset ExpiresAtUtc)> AcquireAccessTokenAsync(bool forceRefresh, CancellationToken ct)
+    {
+        await _tokenLock.WaitAsync(ct);
+        try
+        {
+            if (!forceRefresh && !string.IsNullOrWhiteSpace(_cachedToken) && DateTimeOffset.UtcNow < _tokenExpiresAtUtc)
+                return (_cachedToken, _tokenExpiresAtUtc);
+
+            var credentials = Convert.ToBase64String(Encoding.ASCII.GetBytes($"{_options.ConsumerKey.Trim()}:{_options.ConsumerSecret.Trim()}"));
+            using var req = new HttpRequestMessage(HttpMethod.Get, "oauth/v1/generate?grant_type=client_credentials");
+            req.Headers.Authorization = new AuthenticationHeaderValue("Basic", credentials);
+
+            using var resp = await _httpClient.SendAsync(req, ct);
+            var body = await resp.Content.ReadAsStringAsync(ct);
+
+            if (!resp.IsSuccessStatusCode)
+            {
+                _logger.LogError("Daraja OAuth failed ({Status}): {Body}", (int)resp.StatusCode, body);
+                throw new InvalidOperationException($"Daraja OAuth authentication failed ({(int)resp.StatusCode}): {ExtractDarajaError(body)}");
+            }
+
+            using var doc = JsonDocument.Parse(body);
+            var root = doc.RootElement;
+            var accessToken = GetJsonString(root, "access_token");
+            var expiresInStr = GetJsonString(root, "expires_in");
+
+            if (string.IsNullOrWhiteSpace(accessToken))
+                throw new InvalidOperationException($"Daraja OAuth response did not include access_token: {body}");
+
+            var expiresSeconds = int.TryParse(expiresInStr, out var secs) && secs > 120 ? secs - 60 : 3000;
+            _cachedToken = accessToken;
+            _tokenExpiresAtUtc = DateTimeOffset.UtcNow.AddSeconds(expiresSeconds);
+
+            return (_cachedToken, _tokenExpiresAtUtc);
+        }
+        finally
+        {
+            _tokenLock.Release();
+        }
+    }
+
+    private void EnsureOAuthConfigured()
+    {
+        if (string.IsNullOrWhiteSpace(_options.ConsumerKey) || string.IsNullOrWhiteSpace(_options.ConsumerSecret))
+            throw new InvalidOperationException("MpesaDaraja:ConsumerKey and MpesaDaraja:ConsumerSecret must be configured in User Secrets or environment variables.");
+    }
+
+    private void EnsureStkConfigured()
+    {
+        EnsureOAuthConfigured();
+        if (string.IsNullOrWhiteSpace(_options.BusinessShortCode) || string.IsNullOrWhiteSpace(_options.Passkey))
+            throw new InvalidOperationException("MpesaDaraja:BusinessShortCode and MpesaDaraja:Passkey must be configured.");
+        if (string.IsNullOrWhiteSpace(_options.CallbackUrl))
+            throw new InvalidOperationException("MpesaDaraja:CallbackUrl must be configured with a public HTTPS URL (e.g. your tunnel or domain + /api/v1/payments/daraja/stk-callback).");
+    }
+
+    private static string? GetJsonString(JsonElement root, string propertyName)
+    {
+        if (!root.TryGetProperty(propertyName, out var prop))
+            return null;
+        return prop.ValueKind switch
+        {
+            JsonValueKind.String => prop.GetString(),
+            JsonValueKind.Number => prop.GetRawText(),
+            JsonValueKind.True => "true",
+            JsonValueKind.False => "false",
+            _ => null
+        };
+    }
+
+    private static string ExtractDarajaError(string body)
+    {
+        if (string.IsNullOrWhiteSpace(body)) return "Empty response from Safaricom Daraja.";
+        try
+        {
+            using var doc = JsonDocument.Parse(body);
+            var root = doc.RootElement;
+            return GetJsonString(root, "errorMessage")
+                ?? GetJsonString(root, "ResponseDescription")
+                ?? GetJsonString(root, "ResultDesc")
+                ?? body;
+        }
+        catch
+        {
+            return body;
+        }
+    }
+}

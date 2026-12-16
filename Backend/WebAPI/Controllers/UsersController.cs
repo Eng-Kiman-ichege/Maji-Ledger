@@ -24,6 +24,7 @@ public class UsersController(ISender sender) : ControllerBase
 
     public record ResetPasswordRequest(string NewPassword);
     public record AssignRoleRequest(UserRole Role);
+    public record UpdateUserPropertiesRequest(List<Guid> PropertyIds);
 
     [HttpGet]
     [ProducesResponseType(typeof(List<UserSummaryDto>), StatusCodes.Status200OK)]
@@ -72,6 +73,14 @@ public class UsersController(ISender sender) : ControllerBase
     public async Task<IActionResult> AssignRole(Guid id, [FromBody] AssignRoleRequest req, CancellationToken ct)
     {
         await sender.Send(new AssignUserRoleCommand(id, req.Role), ct);
+        return NoContent();
+    }
+
+    [HttpPut("{id:guid}/properties")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> UpdateProperties(Guid id, [FromBody] UpdateUserPropertiesRequest req, CancellationToken ct)
+    {
+        await sender.Send(new UpdateUserPropertiesCommand(id, req.PropertyIds ?? []), ct);
         return NoContent();
     }
 }

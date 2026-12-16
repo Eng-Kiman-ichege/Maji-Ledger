@@ -66,24 +66,29 @@ export default function LandlordRentPage() {
   const [statusFilter, setStatusFilter] = useState<string>("all");
 
   useEffect(() => {
+    api.get<LandlordPortalPropertyDto[]>("/api/v1/landlord-portal/properties")
+      .then((props) => setProperties(props || []))
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    let active = true;
     async function load() {
       setLoading(true);
       try {
-        const props = await api.get<LandlordPortalPropertyDto[]>("/api/v1/landlord-portal/properties");
-        setProperties(props);
-
         const url = selectedPropertyId
           ? `/api/v1/rent/charges?propertyId=${selectedPropertyId}`
           : "/api/v1/rent/charges";
         const res = await api.get<RentChargeDto[]>(url);
-        setCharges(res || []);
+        if (active) setCharges(res || []);
       } catch (err) {
         console.error(err);
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     }
     load();
+    return () => { active = false; };
   }, [selectedPropertyId]);
 
   const filtered = charges.filter((c) => {

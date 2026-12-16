@@ -60,6 +60,10 @@ public record CreateUserCommand(
     Guid? OwnerId = null,
     List<Guid>? PropertyIds = null) : IRequest<Guid>;
 
+public record UpdateUserPropertiesCommand(
+    Guid UserId,
+    List<Guid> PropertyIds) : IRequest<Unit>;
+
 public record GetUsersQuery : IRequest<List<UserSummaryDto>>;
 
 public record SeedDefaultAdminCommand : IRequest<Unit>;
@@ -321,6 +325,89 @@ public class GetUsersHandler(IApplicationDbContext db)
         }
 
         return result;
+    }
+}
+
+public class UpdateUserPropertiesHandler(
+    IApplicationDbContext db,
+    ICurrentUserService currentUserService)
+    : IRequestHandler<UpdateUserPropertiesCommand, Unit>
+{
+    public async Task<Unit> Handle(UpdateUserPropertiesCommand request, CancellationToken ct)
+    {
+        var user = await db.ApplicationUsers
+            .Include(u => u.PropertyAccesses.Where(pa => pa.RevokedAt == null))
+            .FirstOrDefaultAsync(u => u.Id == request.UserId, ct)
+            ?? throw new NotFoundException(nameof(ApplicationUser), request.UserId);
+
+        var targetIds = (request.PropertyIds ?? []).Distinct().ToHashSet();
+
+        // Ensure an Owner record exists if assigning properties to an Owner user
+        if (user.Role == UserRole.Owner && !user.OwnerId.HasValue && targetIds.Count > 0)
+        {
+            var owner = Owner.Create(
+                fullName: user.FullName,
+                phoneNumber: user.PhoneNumber,
+                email: user.Email,
+                createdBy: currentUserService.UserId);
+            db.Owners.Add(owner);
+            await db.SaveChangesAsync(ct);
+            user.LinkToOwner(owner.Id);
+        }
+
+        // Revoke removed property accesses
+        foreach (var existing in user.PropertyAccesses.ToList())
+        {
+            if (!targetIds.Contains(existing.PropertyId))
+                existing.Revoke();
+        }
+
+        // Grant newly added property accesses
+        var activeIds = user.PropertyAccesses
+            .Where(pa => pa.RevokedAt == null)
+            .Select(pa => pa.PropertyId)
+            .ToHashSet();
+
+        var grantedBy = currentUserService.UserId ?? "System";
+        foreach (var propId in targetIds)
+        {
+            if (!activeIds.Contains(propId))
+            {
+                db.PropertyAccesses.Add(PropertyAccess.Grant(
+                    user.Id, propId, PropertyAccessRole.FullAccess, grantedBy));
+            }
+        }
+
+        // Keep PropertyOwnership in sync for Owner accounts
+        if (user.OwnerId.HasValue)
+        {
+            var currentOwnerships = await db.PropertyOwnerships
+                .Where(po => po.OwnerId == user.OwnerId.Value && po.EffectiveTo == null)
+                .ToListAsync(ct);
+
+            foreach (var po in currentOwnerships)
+            {
+                if (!targetIds.Contains(po.PropertyId))
+                    po.Close();
+            }
+
+            var activeOwnedIds = currentOwnerships
+                .Where(po => po.EffectiveTo == null)
+                .Select(po => po.PropertyId)
+                .ToHashSet();
+
+            foreach (var propId in targetIds)
+            {
+                if (!activeOwnedIds.Contains(propId))
+                {
+                    db.PropertyOwnerships.Add(PropertyOwnership.Create(
+                        user.OwnerId.Value, propId, OwnershipRole.PrimaryOwner, grantedBy));
+                }
+            }
+        }
+
+        await db.SaveChangesAsync(ct);
+        return Unit.Value;
     }
 }
 

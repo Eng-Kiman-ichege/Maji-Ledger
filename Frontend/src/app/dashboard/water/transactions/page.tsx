@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api/client";
+import { useAuth } from "@/contexts/AuthContext";
 import type {
   WaterTransactionDto,
   WaterTransactionPaymentStatus,
@@ -41,6 +42,7 @@ const TOKEN_STATUS_CONFIG: Record<string, { color: string; bg: string; border: s
 };
 
 export default function WaterTransactionsPage() {
+  const { isOwner } = useAuth();
   const [transactions, setTransactions] = useState<WaterTransactionDto[]>([]);
   const [properties, setProperties] = useState<PropertyDto[]>([]);
   const [loading, setLoading] = useState(true);
@@ -559,7 +561,7 @@ export default function WaterTransactionsPage() {
                         )}
                       </td>
                       <td style={{ padding: "14px 16px", textAlign: "right" }}>
-                        {t.paymentStatus === "Confirmed" && (!t.tokenValue || t.tokenStatus === "Failed") ? (
+                        {!isOwner && t.paymentStatus === "Confirmed" && (!t.tokenValue || t.tokenStatus === "Failed") ? (
                           <button
                             onClick={() => {
                               setSelectedTx(t);

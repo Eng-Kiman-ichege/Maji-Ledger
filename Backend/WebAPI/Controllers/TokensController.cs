@@ -13,7 +13,8 @@ namespace MajiLedger.WebAPI.Controllers;
 public class TokensController(
     ISender sender,
     IStsTokenService stsTokenService,
-    IStsManagementService? stsManagementService = null) : ControllerBase
+    IStsManagementService? stsManagementService = null,
+    ISmsGatewayService? smsGateway = null) : ControllerBase
 {
     [HttpGet("generated")]
     [ProducesResponseType(typeof(List<GeneratedTokenLogDto>), StatusCodes.Status200OK)]
@@ -156,7 +157,23 @@ public class TokensController(
                     VendingQuantity: placeholderResult.VendingQuantity,
                     IssuedBy: User.Identity?.Name), ct);
 
-                return Ok(placeholderResult);
+                var (smsSentP, smsRefP, smsErrP) = await TryDispatchVendSmsAsync(
+                    request.RecipientPhone, placeholderResult.MeterCode, placeholderResult.Token,
+                    placeholderResult.VendingQuantity, placeholderResult.VendingAmount, ct);
+
+                return Ok(new
+                {
+                    placeholderResult.Token,
+                    placeholderResult.MeterCode,
+                    placeholderResult.Tariff,
+                    placeholderResult.ServiceCharge,
+                    placeholderResult.VendingAmount,
+                    placeholderResult.VendingQuantity,
+                    placeholderResult.Mode,
+                    smsSent = smsSentP,
+                    smsReference = smsRefP,
+                    smsError = smsErrP
+                });
             }
 
             var result = await stsManagementService.VendDetailedAsync(
@@ -175,7 +192,23 @@ public class TokensController(
                 ServiceCharge: result.ServiceCharge,
                 IssuedBy: User.Identity?.Name), ct);
 
-            return Ok(result);
+            var (smsSent, smsRef, smsErr) = await TryDispatchVendSmsAsync(
+                request.RecipientPhone, result.MeterCode, result.Token,
+                result.VendingQuantity, result.VendingAmount, ct);
+
+            return Ok(new
+            {
+                result.Token,
+                result.MeterCode,
+                result.Tariff,
+                result.ServiceCharge,
+                result.VendingAmount,
+                result.VendingQuantity,
+                result.Mode,
+                smsSent,
+                smsReference = smsRef,
+                smsError = smsErr
+            });
         });
 
     [HttpGet("sts/contract/{meterNumber}")]
@@ -285,11 +318,36 @@ public class TokensController(
 
             return Ok(new { meterNumber = request.MeterNumber, token });
         });
+
+    private async Task<(bool SmsSent, string? SmsRef, string? SmsError)> TryDispatchVendSmsAsync(
+        string? recipientPhone,
+        string meterNumber,
+        string token,
+        decimal? units,
+        decimal? amount,
+        CancellationToken ct)
+    {
+        if (string.IsNullOrWhiteSpace(recipientPhone) || smsGateway is null)
+            return (false, null, null);
+
+        try
+        {
+            var unitsText = units.HasValue ? $" Units: {units.Value:F2} m3." : "";
+            var amtText = amount.HasValue ? $" Paid: KES {amount.Value:F2}." : "";
+            var msg = $"Maji Ledger: Token for meter {meterNumber} is {token}.{unitsText}{amtText}";
+            var smsRef = await smsGateway.SendSmsAsync(recipientPhone.Trim(), msg, ct);
+            return (true, smsRef, null);
+        }
+        catch (Exception ex)
+        {
+            return (false, null, ex.Message);
+        }
+    }
 }
 
 public record TestVendRequest(string MeterNumber, decimal Units);
 public record TestVendResponse(string MeterNumber, decimal Units, string Token, string Mode);
-public record StsVendRequest(string MeterNumber, decimal AmountOrQuantity, int VendingType = 1);
+public record StsVendRequest(string MeterNumber, decimal AmountOrQuantity, int VendingType = 1, string? RecipientPhone = null);
 public record StsMeterActionRequest(string MeterNumber);
 public record StsRegisterMeterRequest(string MeterNumber, string CustomerName, string? Address = null, string? UseTypeId = null);
 public record StsAddUseTypeRequest(string UseTypeId, string UseTypeName, decimal Price, decimal Vat = 0);

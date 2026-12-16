@@ -1,7 +1,12 @@
+using System.Globalization;
+using System.Text.Json;
+using MajiLedger.Application.Common.Interfaces;
 using MajiLedger.Application.Features.Payments;
+using MajiLedger.Domain.Enums;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace MajiLedger.WebAPI.Controllers;
 
@@ -9,7 +14,11 @@ namespace MajiLedger.WebAPI.Controllers;
 [Route("api/v1/payments")]
 [Produces("application/json")]
 [Authorize]
-public class PaymentsController(ISender sender) : ControllerBase
+public class PaymentsController(
+    ISender sender,
+    IApplicationDbContext db,
+    ILogger<PaymentsController> logger,
+    IDarajaManagementService? darajaManagement = null) : ControllerBase
 {
     /// <summary>
     /// Scan-to-Pay public landing page endpoint.
@@ -115,4 +124,266 @@ public class PaymentsController(ISender sender) : ControllerBase
         await sender.Send(command, ct);
         return Ok(new { status = "success", message = "Callback processed successfully." });
     }
+
+    /// <summary>
+    /// Native Safaricom M-Pesa Daraja STK Push callback webhook.
+    /// Parses Body.stkCallback payload and runs idempotent water token + SMS fulfillment.
+    /// </summary>
+    [AllowAnonymous]
+    [HttpPost("daraja/stk-callback")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public async Task<IActionResult> DarajaStkCallback([FromBody] JsonElement payload, CancellationToken ct)
+    {
+        try
+        {
+            if (!payload.TryGetProperty("Body", out var body) || !body.TryGetProperty("stkCallback", out var stk))
+            {
+                logger.LogWarning("Daraja STK callback received unexpected payload: {Payload}", payload.GetRawText());
+                return Ok(new { ResultCode = 0, ResultDesc = "Accepted" });
+            }
+
+            var checkoutId = stk.TryGetProperty("CheckoutRequestID", out var crProp) ? crProp.GetString() : null;
+            var resultCode = stk.TryGetProperty("ResultCode", out var rcProp)
+                ? (rcProp.ValueKind == JsonValueKind.Number ? rcProp.GetInt32() : int.TryParse(rcProp.GetString(), out var rc) ? rc : -1)
+                : -1;
+            var resultDesc = stk.TryGetProperty("ResultDesc", out var rdProp) ? rdProp.GetString() : "Daraja callback";
+
+            if (string.IsNullOrWhiteSpace(checkoutId))
+            {
+                return Ok(new { ResultCode = 0, ResultDesc = "Accepted" });
+            }
+
+            if (resultCode != 0)
+            {
+                await sender.Send(new ConfirmPaymentCommand(
+                    ProviderCheckoutId: checkoutId,
+                    ProviderRef: $"DARAJA-FAIL-{checkoutId}",
+                    AmountConfirmed: 0m,
+                    PaidAt: DateTime.UtcNow,
+                    Succeeded: false,
+                    FailureReason: resultDesc ?? $"Daraja error code {resultCode}"), ct);
+
+                return Ok(new { ResultCode = 0, ResultDesc = "Accepted" });
+            }
+
+            decimal amount = 0m;
+            string receipt = $"MPESA-{checkoutId}";
+            var paidAt = DateTime.UtcNow;
+
+            if (stk.TryGetProperty("CallbackMetadata", out var meta) &&
+                meta.TryGetProperty("Item", out var items) &&
+                items.ValueKind == JsonValueKind.Array)
+            {
+                foreach (var item in items.EnumerateArray())
+                {
+                    var name = item.TryGetProperty("Name", out var nProp) ? nProp.GetString() : null;
+                    if (!item.TryGetProperty("Value", out var valProp)) continue;
+
+                    switch (name)
+                    {
+                        case "Amount":
+                            amount = valProp.ValueKind == JsonValueKind.Number
+                                ? valProp.GetDecimal()
+                                : decimal.TryParse(valProp.GetString(), CultureInfo.InvariantCulture, out var parsedAmt) ? parsedAmt : 0m;
+                            break;
+                        case "MpesaReceiptNumber":
+                            receipt = valProp.GetString() ?? receipt;
+                            break;
+                        case "TransactionDate":
+                            var dtStr = valProp.ValueKind == JsonValueKind.Number ? valProp.GetRawText() : valProp.GetString();
+                            if (!string.IsNullOrWhiteSpace(dtStr) &&
+                                DateTime.TryParseExact(dtStr.Trim(), "yyyyMMddHHmmss", CultureInfo.InvariantCulture, DateTimeStyles.None, out var eatTime))
+                            {
+                                paidAt = DateTime.SpecifyKind(eatTime.AddHours(-3), DateTimeKind.Utc);
+                            }
+                            break;
+                    }
+                }
+            }
+
+            if (amount <= 0)
+            {
+                var attempt = await db.PaymentAttempts.FirstOrDefaultAsync(a => a.ProviderCheckoutId == checkoutId, ct);
+                if (attempt != null) amount = attempt.RequestedAmount;
+            }
+
+            await sender.Send(new ConfirmPaymentCommand(
+                ProviderCheckoutId: checkoutId,
+                ProviderRef: receipt,
+                AmountConfirmed: amount,
+                PaidAt: paidAt,
+                Succeeded: true,
+                FailureReason: null), ct);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error processing Daraja STK callback payload.");
+        }
+
+        return Ok(new { ResultCode = 0, ResultDesc = "Accepted" });
+    }
+
+    /// <summary>
+    /// Safaricom M-Pesa Daraja C2B Validation webhook.
+    /// Rejects unrecognized meter numbers before M-Pesa completes the Paybill transfer.
+    /// </summary>
+    [AllowAnonymous]
+    [HttpPost("daraja/c2b/validation")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public async Task<IActionResult> DarajaC2BValidation([FromBody] JsonElement payload, CancellationToken ct)
+    {
+        var billRef = GetJsonText(payload, "BillRefNumber")?.Trim();
+        var transAmountStr = GetJsonText(payload, "TransAmount");
+
+        if (string.IsNullOrWhiteSpace(billRef) ||
+            !decimal.TryParse(transAmountStr, CultureInfo.InvariantCulture, out var amount) ||
+            amount <= 0)
+        {
+            return Ok(new { ResultCode = "C2B00013", ResultDesc = "Invalid Amount or Account Reference" });
+        }
+
+        var meterExists = await db.Meters.AsNoTracking()
+            .AnyAsync(m => m.MeterNumber == billRef && m.Status == MeterStatus.Active, ct);
+
+        if (!meterExists)
+        {
+            return Ok(new { ResultCode = "C2B00012", ResultDesc = "Invalid Meter Account Number" });
+        }
+
+        return Ok(new { ResultCode = 0, ResultDesc = "Accepted" });
+    }
+
+    /// <summary>
+    /// Safaricom M-Pesa Daraja C2B Confirmation webhook.
+    /// Reconciles incoming Paybill C2B payment, generates STS token, and dispatches SMS.
+    /// </summary>
+    [AllowAnonymous]
+    [HttpPost("daraja/c2b/confirmation")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public async Task<IActionResult> DarajaC2BConfirmation([FromBody] JsonElement payload, CancellationToken ct)
+    {
+        try
+        {
+            var transId = GetJsonText(payload, "TransID") ?? $"C2B-{Guid.NewGuid():N}"[..16];
+            var shortCode = GetJsonText(payload, "BusinessShortCode") ?? string.Empty;
+            var billRef = (GetJsonText(payload, "BillRefNumber") ?? string.Empty).Trim();
+            var msisdn = GetJsonText(payload, "MSISDN") ?? string.Empty;
+            var amountStr = GetJsonText(payload, "TransAmount");
+            var transTimeStr = GetJsonText(payload, "TransTime");
+
+            decimal.TryParse(amountStr, CultureInfo.InvariantCulture, out var amount);
+            var paidAt = DateTime.UtcNow;
+            if (!string.IsNullOrWhiteSpace(transTimeStr) &&
+                DateTime.TryParseExact(transTimeStr.Trim(), "yyyyMMddHHmmss", CultureInfo.InvariantCulture, DateTimeStyles.None, out var eatTime))
+            {
+                paidAt = DateTime.SpecifyKind(eatTime.AddHours(-3), DateTimeKind.Utc);
+            }
+
+            if (amount > 0 && !string.IsNullOrWhiteSpace(billRef) && !string.IsNullOrWhiteSpace(shortCode))
+            {
+                await sender.Send(new ProcessPaybillPaymentCommand(
+                    BusinessShortCode: shortCode,
+                    MeterNumber: billRef,
+                    ProviderRef: transId,
+                    Amount: amount,
+                    CustomerPhone: msisdn,
+                    PaidAt: paidAt,
+                    Channel: PaymentChannel.MpesaPaybill), ct);
+            }
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error processing Daraja C2B confirmation payload.");
+        }
+
+        return Ok(new { ResultCode = 0, ResultDesc = "Accepted" });
+    }
+
+    /// <summary>
+    /// Queries Daraja STK Push status for an in-flight PaymentAttempt and completes fulfillment if paid.
+    /// </summary>
+    [AllowAnonymous]
+    [HttpPost("attempts/{attemptId:guid}/sync-stk")]
+    [ProducesResponseType(typeof(PaymentAttemptDto), StatusCodes.Status200OK)]
+    public async Task<IActionResult> SyncStkStatus(Guid attemptId, CancellationToken ct)
+    {
+        var attempt = await db.PaymentAttempts
+            .Include(a => a.Meter)
+            .FirstOrDefaultAsync(a => a.Id == attemptId, ct);
+
+        if (attempt == null)
+            return NotFound();
+
+        if (attempt.Status == PaymentAttemptStatus.Initiated &&
+            darajaManagement != null &&
+            !string.IsNullOrWhiteSpace(attempt.ProviderCheckoutId))
+        {
+            var queryResult = await darajaManagement.QueryStkPushStatusAsync(attempt.ProviderCheckoutId, ct);
+            if (queryResult.IsCompleted)
+            {
+                await sender.Send(new ConfirmPaymentCommand(
+                    ProviderCheckoutId: attempt.ProviderCheckoutId,
+                    ProviderRef: $"STK-{attempt.ProviderCheckoutId}",
+                    AmountConfirmed: attempt.RequestedAmount,
+                    PaidAt: DateTime.UtcNow,
+                    Succeeded: queryResult.Succeeded,
+                    FailureReason: queryResult.Succeeded ? null : (queryResult.ResultDescription ?? "M-Pesa transaction declined")), ct);
+            }
+        }
+
+        var updated = await sender.Send(new GetPaymentAttemptQuery(attemptId), ct);
+        return Ok(updated);
+    }
+
+    [Authorize(Roles = "Admin")]
+    [HttpPost("daraja/test-oauth")]
+    public async Task<IActionResult> TestDarajaOAuth(CancellationToken ct)
+    {
+        if (darajaManagement == null)
+            return BadRequest(new { message = "Live M-Pesa Daraja gateway is disabled. Set MpesaDaraja:Enabled = true and configure credentials in User Secrets." });
+
+        var result = await darajaManagement.TestConnectionAsync(ct);
+        return Ok(result);
+    }
+
+    [Authorize(Roles = "Admin")]
+    [HttpPost("daraja/stk-query")]
+    public async Task<IActionResult> QueryDarajaStk([FromBody] DarajaStkQueryRequest request, CancellationToken ct)
+    {
+        if (darajaManagement == null)
+            return BadRequest(new { message = "Live M-Pesa Daraja gateway is disabled. Set MpesaDaraja:Enabled = true in configuration." });
+
+        var result = await darajaManagement.QueryStkPushStatusAsync(request.CheckoutRequestId, ct);
+        return Ok(result);
+    }
+
+    [Authorize(Roles = "Admin")]
+    [HttpPost("daraja/register-c2b")]
+    public async Task<IActionResult> RegisterDarajaC2B([FromBody] DarajaRegisterC2BRequest? request, CancellationToken ct)
+    {
+        if (darajaManagement == null)
+            return BadRequest(new { message = "Live M-Pesa Daraja gateway is disabled. Set MpesaDaraja:Enabled = true in configuration." });
+
+        var result = await darajaManagement.RegisterC2BUrlsAsync(
+            request?.ValidationUrl,
+            request?.ConfirmationUrl,
+            request?.ResponseType,
+            ct);
+        return Ok(result);
+    }
+
+    private static string? GetJsonText(JsonElement el, string propName)
+    {
+        if (!el.TryGetProperty(propName, out var prop))
+            return null;
+        return prop.ValueKind switch
+        {
+            JsonValueKind.String => prop.GetString(),
+            JsonValueKind.Number => prop.GetRawText(),
+            _ => null
+        };
+    }
 }
+
+public record DarajaStkQueryRequest(string CheckoutRequestId);
+public record DarajaRegisterC2BRequest(string? ValidationUrl = null, string? ConfirmationUrl = null, string? ResponseType = null);

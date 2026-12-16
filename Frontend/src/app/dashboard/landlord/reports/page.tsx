@@ -21,12 +21,15 @@ export default function LandlordReportsPage() {
   const [fromDate, setFromDate] = useState(sixMonthsAgo.toISOString().split("T")[0]);
   const [toDate, setToDate] = useState(now.toISOString().split("T")[0]);
 
+  useEffect(() => {
+    api.get<LandlordPortalPropertyDto[]>("/api/v1/landlord-portal/properties")
+      .then((props) => setProperties(props || []))
+      .catch(() => {});
+  }, []);
+
   const loadData = async () => {
     setLoading(true);
     try {
-      const props = await api.get<LandlordPortalPropertyDto[]>("/api/v1/landlord-portal/properties");
-      setProperties(props);
-
       const params = new URLSearchParams({
         from: new Date(fromDate).toISOString(),
         to: new Date(toDate).toISOString(),

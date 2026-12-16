@@ -53,12 +53,15 @@ export default function LandlordMaintenancePage() {
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
 
+  useEffect(() => {
+    api.get<LandlordPortalPropertyDto[]>("/api/v1/landlord-portal/properties")
+      .then((props) => setProperties(props || []))
+      .catch(() => {});
+  }, []);
+
   const loadData = async () => {
     setLoading(true);
     try {
-      const props = await api.get<LandlordPortalPropertyDto[]>("/api/v1/landlord-portal/properties");
-      setProperties(props);
-
       const url = selectedPropertyId
         ? `/api/v1/maintenance?propertyId=${selectedPropertyId}`
         : "/api/v1/maintenance";

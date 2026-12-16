@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -27,6 +28,7 @@ import {
   AlertTriangle,
   Zap,
   ChevronRight,
+  Loader2,
   X,
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
@@ -41,6 +43,27 @@ export default function DashboardSidebar({ mobileOpen = false, onClose }: Dashbo
   const pathname = usePathname();
   const router = useRouter();
   const { user, isAdmin, isOwner, isTenant, activeSuite, setActiveSuite, logout } = useAuth();
+  const [pendingHref, setPendingHref] = useState<string | null>(null);
+
+  useEffect(() => {
+    setPendingHref(null);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!pendingHref) return;
+    const t = setTimeout(() => setPendingHref(null), 15000);
+    return () => clearTimeout(t);
+  }, [pendingHref]);
+
+  const startNavigation = (href: string, label: string) => {
+    onClose?.();
+    if (pathname !== href) {
+      setPendingHref(href);
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent("maji:nav-start", { detail: { href, label } }));
+      }
+    }
+  };
 
   const handleLogout = () => {
     logout();
@@ -57,11 +80,12 @@ export default function DashboardSidebar({ mobileOpen = false, onClose }: Dashbo
 
   const handleSwitchSuite = (targetSuite: PlatformSuite) => {
     setActiveSuite(targetSuite);
-    if (targetSuite === "property") {
-      router.push(isOwner ? "/dashboard/landlord" : isTenant ? "/dashboard/tenant" : "/dashboard");
-    } else {
-      router.push(isOwner ? "/dashboard/landlord/water" : isTenant ? "/dashboard/tenant/water" : "/dashboard/water");
-    }
+    const targetPath =
+      targetSuite === "property"
+        ? isOwner ? "/dashboard/landlord" : isTenant ? "/dashboard/tenant" : "/dashboard"
+        : isOwner ? "/dashboard/landlord/water" : isTenant ? "/dashboard/tenant/water" : "/dashboard/water";
+    startNavigation(targetPath, targetSuite === "property" ? "Property Suite" : "Maji Ledger");
+    router.push(targetPath);
   };
 
   const isActive = (href: string) =>
@@ -83,7 +107,7 @@ export default function DashboardSidebar({ mobileOpen = false, onClose }: Dashbo
     { href: "/dashboard", label: "Property Dashboard", icon: LayoutDashboard },
     { href: "/dashboard/properties", label: "Properties Portfolio", icon: Building2 },
     { href: "/dashboard/landlord", label: "Landlord Portal", icon: Home },
-    ...(!isOwner ? [{ href: "/dashboard/users", label: "User Management", icon: Users }] : []),
+    ...(isAdmin ? [{ href: "/dashboard/users", label: "User Management", icon: Users }] : []),
   ];
   const rentLedgerItems = [
     { href: "/dashboard/rent", label: "Rent Dashboard", icon: Home },
@@ -148,12 +172,13 @@ export default function DashboardSidebar({ mobileOpen = false, onClose }: Dashbo
 
   const renderNavItem = (item: { href: string; label: string; icon: React.ComponentType<{ size?: number }> }) => {
     const active = isActive(item.href);
+    const isPending = pendingHref === item.href;
     const Icon = item.icon;
     return (
       <Link
         key={item.href}
         href={item.href}
-        onClick={() => onClose?.()}
+        onClick={() => startNavigation(item.href, item.label)}
         style={{
           display: "flex",
           alignItems: "center",
@@ -162,22 +187,26 @@ export default function DashboardSidebar({ mobileOpen = false, onClose }: Dashbo
           borderRadius: 10,
           textDecoration: "none",
           fontSize: 13,
-          fontWeight: active ? 700 : 500,
-          color: active ? "#fff" : "rgba(255,255,255,0.6)",
-          background: active ? "rgba(255,255,255,0.15)" : "transparent",
-          borderLeft: active ? `3px solid ${brandPrimary}` : "3px solid transparent",
+          fontWeight: active || isPending ? 700 : 500,
+          color: active || isPending ? "#fff" : "rgba(255,255,255,0.6)",
+          background: isPending
+            ? "rgba(255,255,255,0.22)"
+            : active
+              ? "rgba(255,255,255,0.15)"
+              : "transparent",
+          borderLeft: active || isPending ? `3px solid ${brandPrimary}` : "3px solid transparent",
           transition: "all 0.15s ease",
           marginBottom: 2,
           position: "relative",
         }}
         onMouseEnter={(e) => {
-          if (!active) {
+          if (!active && !isPending) {
             e.currentTarget.style.background = "rgba(255,255,255,0.08)";
             e.currentTarget.style.color = "rgba(255,255,255,0.9)";
           }
         }}
         onMouseLeave={(e) => {
-          if (!active) {
+          if (!active && !isPending) {
             e.currentTarget.style.background = "transparent";
             e.currentTarget.style.color = "rgba(255,255,255,0.6)";
           }
@@ -185,7 +214,11 @@ export default function DashboardSidebar({ mobileOpen = false, onClose }: Dashbo
       >
         <Icon size={16} />
         <span style={{ flex: 1 }}>{item.label}</span>
-        {active && <ChevronRight size={12} style={{ opacity: 0.7 }} />}
+        {isPending ? (
+          <Loader2 size={14} style={{ animation: "majiSidebarSpin 0.8s linear infinite" }} />
+        ) : (
+          active && <ChevronRight size={12} style={{ opacity: 0.7 }} />
+        )}
       </Link>
     );
   };
@@ -216,6 +249,7 @@ export default function DashboardSidebar({ mobileOpen = false, onClose }: Dashbo
     >
       <style>{`
         aside::-webkit-scrollbar { display: none; }
+        @keyframes majiSidebarSpin { to { transform: rotate(360deg); } }
       `}</style>
 
       {/* ── BRAND HEADER ── */}

@@ -6,7 +6,7 @@ import { api } from "@/lib/api/client";
 import type { LandlordPortalDashboardDto, LandlordPortalPropertyDto } from "@/types/domain";
 import {
   Building2, Users, CreditCard, Wrench, AlertCircle, TrendingUp, TrendingDown,
-  ArrowUpRight, Bell, Home, BarChart2, CheckCircle, AlertTriangle, ChevronRight,
+  ArrowUpRight, Bell, Home, BarChart2, CheckCircle, AlertTriangle, ChevronRight, Droplets,
 } from "lucide-react";
 
 function formatKes(n: number) {
@@ -73,23 +73,41 @@ export default function LandlordDashboardPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const loadData = async (propId?: string) => {
+  const loadDashboardOnly = async (propId?: string) => {
     setLoading(true); setError("");
     try {
       const url = propId && propId !== "all"
         ? `/api/v1/landlord-portal/dashboard?propertyId=${propId}`
         : "/api/v1/landlord-portal/dashboard";
-      const [dashRes, propsRes] = await Promise.all([
-        api.get<LandlordPortalDashboardDto>(url),
-        api.get<LandlordPortalPropertyDto[]>("/api/v1/landlord-portal/properties"),
-      ]);
-      setDashboard(dashRes); setProperties(propsRes);
+      const dashRes = await api.get<LandlordPortalDashboardDto>(url);
+      setDashboard(dashRes);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Failed to load dashboard data");
     } finally { setLoading(false); }
   };
 
-  useEffect(() => { loadData(); }, []);
+  useEffect(() => {
+    let active = true;
+    async function init() {
+      setLoading(true);
+      setError("");
+      try {
+        const [dashRes, propsRes] = await Promise.all([
+          api.get<LandlordPortalDashboardDto>("/api/v1/landlord-portal/dashboard"),
+          api.get<LandlordPortalPropertyDto[]>("/api/v1/landlord-portal/properties"),
+        ]);
+        if (!active) return;
+        setDashboard(dashRes);
+        setProperties(propsRes || []);
+      } catch (err: unknown) {
+        if (active) setError(err instanceof Error ? err.message : "Failed to load dashboard data");
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+    init();
+    return () => { active = false; };
+  }, []);
 
   if (loading && !dashboard) {
     return (
@@ -121,6 +139,7 @@ export default function LandlordDashboardPage() {
 
   const pStats = dashboard?.propertyStats;
   const rStats = dashboard?.rentStats;
+  const wStats = dashboard?.waterStats;
   const mStats = dashboard?.maintenanceStats;
   const occupancyRate = pStats?.occupancyRate ?? 0;
   const collectionRate = rStats && rStats.monthlyExpectedRent > 0
@@ -182,7 +201,7 @@ export default function LandlordDashboardPage() {
           <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
             <select
               value={selectedPropertyId}
-              onChange={(e) => { setSelectedPropertyId(e.target.value); loadData(e.target.value); }}
+              onChange={(e) => { setSelectedPropertyId(e.target.value); loadDashboardOnly(e.target.value); }}
               style={{
                 padding: "10px 16px", borderRadius: 10,
                 background: "rgba(255,255,255,0.15)", color: "#ffffff",
@@ -363,6 +382,37 @@ export default function LandlordDashboardPage() {
             View tickets <ArrowUpRight size={13} />
           </Link>
         </div>
+
+        {/* Water Usage & Revenue Card */}
+        <div style={{
+          background: "#ffffff", borderRadius: 18, padding: "22px 24px",
+          border: "1px solid #e2e8f0",
+          boxShadow: "0 4px 24px -4px rgba(2, 132, 199, 0.12), 0 1px 2px rgba(0,0,0,0.04)",
+          display: "flex", flexDirection: "column", justifyContent: "space-between",
+        }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 14 }}>
+            <div>
+              <div style={{ fontSize: 11, fontWeight: 700, color: "#0284c7", textTransform: "uppercase", letterSpacing: "0.07em" }}>Water Usage &amp; Vending</div>
+              <div style={{ fontSize: 28, fontWeight: 900, color: "#0f172a", lineHeight: 1.1, marginTop: 4 }}>
+                {formatKes(wStats?.waterRevenue || 0)}
+              </div>
+              <div style={{ fontSize: 12, color: "#64748b", marginTop: 4 }}>
+                {(wStats?.unitsPurchased || 0).toFixed(1)} m³ vended • {wStats?.activeMeters || 0} active meters
+              </div>
+            </div>
+            <div style={{
+              width: 44, height: 44, borderRadius: 12,
+              background: "linear-gradient(135deg, #0284c7, #0ea5e9)",
+              display: "flex", alignItems: "center", justifyContent: "center",
+              boxShadow: "0 4px 12px rgba(2, 132, 199, 0.35)",
+            }}>
+              <Droplets size={22} color="white" />
+            </div>
+          </div>
+          <Link href="/dashboard/landlord/water" style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 12, fontWeight: 600, color: "#0284c7", textDecoration: "none" }}>
+            View meters &amp; usage <ArrowUpRight size={13} />
+          </Link>
+        </div>
       </div>
 
       {/* ── Property Portfolio Table + Quick Actions ── */}
@@ -506,8 +556,9 @@ export default function LandlordDashboardPage() {
             </div>
             {[
               { label: "Rent Expected", value: formatKes(rStats?.monthlyExpectedRent || 0), color: "#a5b4fc" },
-              { label: "Collected", value: formatKes(rStats?.monthlyCollected || 0), color: "#6ee7b7" },
-              { label: "Outstanding", value: formatKes(rStats?.monthlyOutstanding || 0), color: "#fca5a5" },
+              { label: "Rent Collected", value: formatKes(rStats?.monthlyCollected || 0), color: "#6ee7b7" },
+              { label: "Water Revenue", value: formatKes(wStats?.waterRevenue || 0), color: "#38bdf8" },
+              { label: "Rent Outstanding", value: formatKes(rStats?.monthlyOutstanding || 0), color: "#fca5a5" },
             ].map(r => (
               <div key={r.label} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 0", borderBottom: "1px solid rgba(255,255,255,0.07)" }}>
                 <span style={{ fontSize: 12, color: "rgba(255,255,255,0.6)" }}>{r.label}</span>

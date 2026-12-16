@@ -86,12 +86,47 @@ public record CreateApartmentCommand(
 
 // ── Handlers ──────────────────────────────────────────────────────────────────
 
-public class GetPropertiesHandler(IApplicationDbContext db)
+public class GetPropertiesHandler(
+    IApplicationDbContext db,
+    ICurrentUserService? currentUser = null)
     : IRequestHandler<GetPropertiesQuery, List<PropertyDto>>
 {
     public async Task<List<PropertyDto>> Handle(GetPropertiesQuery request, CancellationToken ct)
-        => await db.Properties
-            .Where(p => p.IsActive)
+    {
+        var query = db.Properties.AsNoTracking().Where(p => p.IsActive);
+
+        if (currentUser != null && currentUser.IsAuthenticated && !currentUser.IsInRole("Admin") && !currentUser.IsInRole("PlatformAdmin"))
+        {
+            var allowed = new HashSet<Guid>(currentUser.AuthorizedPropertyIds);
+
+            if (currentUser.OwnerId.HasValue)
+            {
+                var owned = await db.PropertyOwnerships
+                    .AsNoTracking()
+                    .Where(po => po.OwnerId == currentUser.OwnerId.Value && po.EffectiveTo == null)
+                    .Select(po => po.PropertyId)
+                    .ToListAsync(ct);
+
+                foreach (var id in owned)
+                    allowed.Add(id);
+            }
+
+            if (Guid.TryParse(currentUser.UserId, out var userGuid))
+            {
+                var accesses = await db.PropertyAccesses
+                    .AsNoTracking()
+                    .Where(pa => pa.ApplicationUserId == userGuid && pa.RevokedAt == null)
+                    .Select(pa => pa.PropertyId)
+                    .ToListAsync(ct);
+
+                foreach (var id in accesses)
+                    allowed.Add(id);
+            }
+
+            query = query.Where(p => allowed.Contains(p.Id));
+        }
+
+        return await query
             .OrderBy(p => p.Name)
             .Select(p => new PropertyDto(
                 p.Id,
@@ -105,6 +140,7 @@ public class GetPropertiesHandler(IApplicationDbContext db)
                 p.IsActive,
                 p.Buildings.Count(b => !b.IsDeleted)))
             .ToListAsync(ct);
+    }
 }
 
 public class GetPropertyHandler(IApplicationDbContext db)

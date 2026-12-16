@@ -22,6 +22,9 @@ interface StsVendResult {
   vendingAmount?: number | null;
   vendingQuantity?: number | null;
   mode: string;
+  smsSent?: boolean;
+  smsReference?: string | null;
+  smsError?: string | null;
 }
 
 export default function StsLiveVendingPanel({ onTokenIssued }: { onTokenIssued?: () => void }) {
@@ -30,6 +33,7 @@ export default function StsLiveVendingPanel({ onTokenIssued }: { onTokenIssued?:
   const [meterCode, setMeterCode] = useState("0152110203170");
   const [vendingType, setVendingType] = useState<0 | 1>(1); // 1 = quantity m³, 0 = amount KES
   const [amountOrQuantity, setAmountOrQuantity] = useState("1");
+  const [recipientPhone, setRecipientPhone] = useState("");
 
   const [loading, setLoading] = useState(false);
   const [maintLoading, setMaintLoading] = useState<"credit" | "tamper" | null>(null);
@@ -69,6 +73,7 @@ export default function StsLiveVendingPanel({ onTokenIssued }: { onTokenIssued?:
         meterNumber: meterCode.trim(),
         amountOrQuantity: Number(amountOrQuantity),
         vendingType,
+        recipientPhone: recipientPhone.trim() || null,
       });
       setResult(res);
       onTokenIssued?.();
@@ -309,6 +314,27 @@ export default function StsLiveVendingPanel({ onTokenIssued }: { onTokenIssued?:
             </div>
           </div>
 
+          <div>
+            <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "#334155", marginBottom: 4 }}>
+              Send Token via SMS (Optional)
+            </label>
+            <input
+              type="tel"
+              placeholder="e.g. 0712345678 or +254..."
+              value={recipientPhone}
+              onChange={(e) => setRecipientPhone(e.target.value)}
+              style={{
+                width: "100%",
+                padding: "9px 12px",
+                borderRadius: 8,
+                border: "1.5px solid #cbd5e1",
+                fontSize: 13,
+                background: "#fff",
+                color: "#0f172a",
+              }}
+            />
+          </div>
+
           <button
             type="submit"
             disabled={loading}
@@ -383,6 +409,16 @@ export default function StsLiveVendingPanel({ onTokenIssued }: { onTokenIssued?:
                   {result.vendingQuantity != null && <span>Qty: {result.vendingQuantity} m³</span>}
                   {result.vendingAmount != null && <span>Amount: KES {result.vendingAmount}</span>}
                   {result.tariff && <span>Tariff: {result.tariff}</span>}
+                </div>
+              )}
+              {result.smsSent && (
+                <div style={{ fontSize: 11, color: "#047857", marginTop: 6, fontWeight: 600 }}>
+                  ✓ SMS dispatched {result.smsReference ? `(${result.smsReference})` : ""}
+                </div>
+              )}
+              {result.smsError && (
+                <div style={{ fontSize: 11, color: "#b91c1c", marginTop: 6 }}>
+                  SMS warning: {result.smsError}
                 </div>
               )}
             </div>

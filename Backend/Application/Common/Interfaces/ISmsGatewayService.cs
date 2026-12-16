@@ -1,10 +1,24 @@
 namespace MajiLedger.Application.Common.Interfaces;
 
 /// <summary>
-/// Placeholder contract for sending SMS notifications.
-/// Concrete integration will dispatch tokens to tenant phone numbers in Step 4.
+/// Contract for sending SMS notifications (e.g. Africa's Talking SMS Gateway).
 /// </summary>
 public interface ISmsGatewayService
 {
     Task<string> SendSmsAsync(string recipientPhone, string message, CancellationToken cancellationToken = default);
+}
+
+public record SmsSendDetailResult(
+    bool Success,
+    string Provider,
+    string Environment,
+    string RecipientPhone,
+    string? MessageId,
+    string Status,
+    string? Cost,
+    string? ErrorMessage);
+
+public interface ISmsGatewayAdminService
+{
+    Task<SmsSendDetailResult> SendSmsDetailedAsync(string recipientPhone, string message, CancellationToken ct = default);
 }

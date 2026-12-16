@@ -3,12 +3,13 @@
 import { useState, useEffect, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { Menu, X, ArrowLeftRight } from "lucide-react";
+import { Menu, X, ArrowLeftRight, Loader2 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import DashboardSidebar from "@/components/layout/DashboardSidebar";
 
 export default function DashboardShell({ children }: { children: ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [navLoadingLabel, setNavLoadingLabel] = useState<string | null>(null);
   const pathname = usePathname();
   const { user, activeSuite, setActiveSuite, isOwner, isTenant } = useAuth();
 
@@ -20,10 +21,26 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
   const effectiveSuite = isWaterRoute ? "water" : activeSuite;
   const isProperty = effectiveSuite === "property";
 
-  // Close drawer whenever user navigates
+  // Close drawer and clear nav loading state whenever user finishes navigating
   useEffect(() => {
     setMobileOpen(false);
+    setNavLoadingLabel(null);
   }, [pathname]);
+
+  useEffect(() => {
+    const onNavStart = (e: Event) => {
+      const custom = e as CustomEvent<{ href?: string; label?: string }>;
+      setNavLoadingLabel(custom.detail?.label || "module");
+    };
+    window.addEventListener("maji:nav-start", onNavStart);
+    return () => window.removeEventListener("maji:nav-start", onNavStart);
+  }, []);
+
+  useEffect(() => {
+    if (!navLoadingLabel) return;
+    const t = setTimeout(() => setNavLoadingLabel(null), 15000);
+    return () => clearTimeout(t);
+  }, [navLoadingLabel]);
 
   // Close on Escape key
   useEffect(() => {
@@ -219,8 +236,61 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
             minWidth: 0,
             overflowX: "hidden",
             background: "transparent",
+            position: "relative",
           }}
         >
+          {navLoadingLabel && (
+            <>
+              <style>{`
+                @keyframes majiNavSlide { 0% { transform: translateX(-100%); } 100% { transform: translateX(300%); } }
+                @keyframes majiShellSpin { to { transform: rotate(360deg); } }
+              `}</style>
+              <div
+                style={{
+                  position: "sticky",
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  height: 3,
+                  background: "rgba(14, 165, 233, 0.15)",
+                  overflow: "hidden",
+                  zIndex: 850,
+                }}
+              >
+                <div
+                  style={{
+                    width: "35%",
+                    height: "100%",
+                    background: isProperty
+                      ? "linear-gradient(90deg, #4f46e5, #818cf8)"
+                      : "linear-gradient(90deg, #0284c7, #38bdf8)",
+                    animation: "majiNavSlide 1.1s ease-in-out infinite",
+                  }}
+                />
+              </div>
+              <div
+                style={{
+                  position: "fixed",
+                  top: 16,
+                  right: 20,
+                  zIndex: 950,
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 8,
+                  padding: "8px 14px",
+                  borderRadius: 9999,
+                  background: "#0f172a",
+                  color: "#ffffff",
+                  fontSize: 12,
+                  fontWeight: 700,
+                  boxShadow: "0 8px 24px rgba(15, 23, 42, 0.25)",
+                }}
+              >
+                <Loader2 size={14} style={{ animation: "majiShellSpin 0.8s linear infinite" }} />
+                <span>Opening {navLoadingLabel}…</span>
+              </div>
+            </>
+          )}
           {children}
         </main>
       </div>
