@@ -27,6 +27,7 @@ export default function WaterReconciliationPage() {
   const [properties, setProperties] = useState<PropertyDto[]>([]);
   const [propertyFilter, setPropertyFilter] = useState("");
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   // Provider Lookup Tool
   const [lookupRef, setLookupRef] = useState("");
@@ -43,22 +44,24 @@ export default function WaterReconciliationPage() {
     try {
       const res = await api.get<PropertyDto[]>("/api/v1/properties");
       setProperties(res);
-    } catch (err) {
-      console.error(err);
+    } catch {
+      // Property filter remains optional if properties fail to load
     }
   };
 
   const loadSummary = async () => {
     setLoading(true);
+    setLoadError(null);
     try {
       const params = new URLSearchParams();
       if (propertyFilter) params.append("propertyId", propertyFilter);
+      const query = params.toString();
       const res = await api.get<WaterReconciliationSummaryDto>(
-        `/api/v1/water/reconciliation?${params.toString()}`
+        `/api/v1/water/reconciliation/summary${query ? `?${query}` : ""}`
       );
       setSummary(res);
     } catch (err: any) {
-      console.error(err);
+      setLoadError(err?.message || "Failed to load water reconciliation summary.");
     } finally {
       setLoading(false);
     }
@@ -146,6 +149,43 @@ export default function WaterReconciliationPage() {
           <RefreshCw size={14} /> Refresh Summary
         </button>
       </div>
+
+      {loadError && (
+        <div
+          style={{
+            background: "#fef2f2",
+            border: "1px solid #fecaca",
+            borderRadius: 12,
+            padding: "12px 16px",
+            marginBottom: 20,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 12,
+            color: "#991b1b",
+            fontSize: 13,
+            fontWeight: 600,
+          }}
+        >
+          <span>{loadError}</span>
+          <button
+            type="button"
+            onClick={loadSummary}
+            style={{
+              background: "#dc2626",
+              color: "#ffffff",
+              border: "none",
+              borderRadius: 8,
+              padding: "6px 12px",
+              fontSize: 12,
+              fontWeight: 700,
+              cursor: "pointer",
+            }}
+          >
+            Retry
+          </button>
+        </div>
+      )}
 
       {/* Provider Reference Lookup Tool */}
       <div

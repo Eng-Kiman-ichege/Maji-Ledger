@@ -555,6 +555,63 @@ export interface WaterMeterDto {
   notes?: string;
   activeQrCodeToken?: string;
   createdAt: string;
+  tariffId?: string;
+  tariffName?: string;
+  effectiveUnitRate?: number;
+  effectiveBaseCharge?: number;
+  effectiveTariffIsTiered?: boolean;
+}
+
+export interface WaterApartmentOptionDto {
+  apartmentId: string;
+  propertyId: string;
+  propertyName: string;
+  buildingId: string;
+  buildingName: string;
+  unitNumber: string;
+  assignedMeterId?: string;
+  assignedMeterNumber?: string;
+}
+
+export interface MeterStickerDto {
+  registrationId: string;
+  publicToken: string;
+  paymentUrl: string;
+  propertyName: string;
+  buildingName: string;
+  unitNumber: string;
+  maskedMeterIdentifier: string;
+  meterNumber: string;
+  providerDisplayName: string;
+  businessShortCode: string;
+  qrCodeSvg: string;
+  qrCodeDataUri: string;
+}
+
+export interface GeneratedTokenLogDto {
+  id: string;
+  reference: string;
+  tokenValue: string;
+  tokenKind: string;
+  vendingMode: string;
+  meterId?: string;
+  meterNumber: string;
+  propertyId?: string;
+  propertyName?: string;
+  buildingName?: string;
+  apartmentId?: string;
+  unitNumber?: string;
+  customerName?: string;
+  phoneNumber?: string;
+  amount: number;
+  unitsCalculated: number;
+  unitRateApplied?: number;
+  tariffLabel?: string;
+  serviceCharge?: number;
+  status: string;
+  failureReason?: string;
+  issuedBy?: string;
+  issuedAt: string;
 }
 
 export interface MeterAssignmentDto {
@@ -674,6 +731,10 @@ export interface TariffTierDto {
 export interface WaterTariffDto {
   id: string;
   propertyId?: string;
+  apartmentId?: string;
+  propertyName?: string;
+  buildingName?: string;
+  unitNumber?: string;
   name: string;
   description?: string;
   billingCycle: string;

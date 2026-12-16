@@ -4,6 +4,8 @@ using MajiLedger.Application.Common.Interfaces;
 using MajiLedger.Application.Common.Security;
 using MajiLedger.Application.Features.Payments;
 using MajiLedger.Application.Features.QrCodes;
+using MajiLedger.Application.Features.Tariffs;
+using MajiLedger.Application.Features.Tokens;
 using MajiLedger.Application.Features.WaterLedger;
 using MajiLedger.Domain.Entities;
 using MajiLedger.Domain.Enums;
@@ -331,5 +333,154 @@ public class WaterLedgerWorkflowTests
         result.Transaction.Should().NotBeNull();
         result.Transaction!.Amount.Should().Be(1500m);
         result.Transaction.ExternalTransactionReference.Should().Be("QMP7890XYZ");
+    }
+
+    // ── 5. Inline Apartment/House Assignment, Editing, Generated Tokens, Tariffs & QR ──
+
+    [Fact]
+    public async Task RegisterAndEditMeter_WithInlinePropertyAndHouseNumber_PersistsAndUpdatesCorrectly()
+    {
+        var dbName = Guid.NewGuid().ToString();
+        using var db = CreateDbContext(dbName);
+        var user = new TestWaterCurrentUser();
+
+        // Register unassigned meter first
+        var registerHandler = new RegisterWaterMeterCommandHandler(db, user);
+        var meterId = await registerHandler.Handle(new RegisterWaterMeterCommand(
+            MeterNumber: "0152110203999",
+            SerialNumber: "SN-999",
+            Manufacturer: "Kimse",
+            Model: "ICU",
+            Type: MeterType.Prepaid,
+            IntegrationType: MeterIntegrationType.ApiIntegrated), CancellationToken.None);
+
+        // Edit meter to add Apartment Name + Building + House Number
+        var updateHandler = new UpdateWaterMeterCommandHandler(db, user);
+        await updateHandler.Handle(new UpdateWaterMeterCommand(
+            Id: meterId,
+            SerialNumber: "SN-999-REV",
+            Manufacturer: "Kimse",
+            Model: "ICU-v2",
+            Type: MeterType.Prepaid,
+            IntegrationType: MeterIntegrationType.ApiIntegrated,
+            InstallationDate: null,
+            Notes: "Installed inside kitchen riser",
+            PropertyName: "Kilimani Heights",
+            BuildingName: "Block A",
+            UnitNumber: "House 4"), CancellationToken.None);
+
+        var detail = await new GetWaterMeterByIdQueryHandler(db, user).Handle(
+            new GetWaterMeterByIdQuery(meterId), CancellationToken.None);
+
+        detail.PropertyName.Should().Be("Kilimani Heights");
+        detail.BuildingName.Should().Be("Block A");
+        detail.UnitNumber.Should().Be("House 4");
+        detail.SerialNumber.Should().Be("SN-999-REV");
+        detail.AssignmentHistory.Should().ContainSingle(a => a.UnitNumber == "House 4" && a.UnassignedAt == null);
+    }
+
+    [Fact]
+    public async Task GeneratedStsTokens_RecordedForUnassignedAndAssignedMeters_AppearInGeneratedFeed()
+    {
+        var dbName = Guid.NewGuid().ToString();
+        using var db = CreateDbContext(dbName);
+        var user = new TestWaterCurrentUser();
+
+        // Unassigned meter token + maintenance token
+        var unassigned = Meter.Create("0152110203170", MeterType.Prepaid, manufacturer: "Kimse");
+        db.Meters.Add(unassigned);
+        await db.SaveChangesAsync();
+
+        var recordHandler = new RecordGeneratedStsTokenHandler(db);
+        await recordHandler.Handle(new RecordGeneratedStsTokenCommand(
+            MeterNumber: "0152110203170",
+            TokenValue: "5505 2769 4389 2727 1433",
+            TokenKind: "Recharge",
+            VendingMode: "Live",
+            AmountOrQuantity: 0.1m,
+            VendingType: 1,
+            VendingAmount: 15m,
+            VendingQuantity: 0.1m,
+            TariffLabel: "Residential",
+            IssuedBy: "admin@majiledger.com"), CancellationToken.None);
+
+        await recordHandler.Handle(new RecordGeneratedStsTokenCommand(
+            MeterNumber: "0152110203170",
+            TokenValue: "1122 3344 5566 7788 9900",
+            TokenKind: "ClearTamper",
+            VendingMode: "Live",
+            AmountOrQuantity: 0m,
+            IssuedBy: "admin@majiledger.com"), CancellationToken.None);
+
+        var feed = await new GetGeneratedTokensHandler(db, user).Handle(
+            new GetGeneratedTokensQuery(), CancellationToken.None);
+
+        feed.Should().HaveCount(2);
+        feed.Should().Contain(x => x.TokenValue == "5505 2769 4389 2727 1433" && x.TokenKind == "Recharge" && x.UnitsCalculated == 0.1m && x.Amount == 15m);
+        feed.Should().Contain(x => x.TokenValue == "1122 3344 5566 7788 9900" && x.TokenKind == "ClearTamper");
+    }
+
+    [Fact]
+    public async Task Tariffs_ApartmentScopeAndEdit_ResolvesPerApartmentPricingAndUpdatesCleanly()
+    {
+        var dbName = Guid.NewGuid().ToString();
+        using var db = CreateDbContext(dbName);
+        var user = new TestWaterCurrentUser();
+        var (propertyId, buildingId, apt1Id, meter1Id) = await SeedPropertyAndApartment(db, "WM-T1");
+
+        var apt2 = Apartment.Create(buildingId, "B03", propertyId: propertyId);
+        db.Apartments.Add(apt2);
+        var meter2 = Meter.Create("WM-T2", MeterType.Prepaid, currentApartmentId: apt2.Id);
+        db.Meters.Add(meter2);
+        await db.SaveChangesAsync();
+
+        var createFlat = new CreateFlatTariffHandler(db);
+        var propTariffId = await createFlat.Handle(
+            new CreateFlatTariffCommand("Estate Default", 120m, 0m, BillingCycle.PerUnit, propertyId, CreatedBy: "admin"), CancellationToken.None);
+        var apt2TariffId = await createFlat.Handle(
+            new CreateFlatTariffCommand("Penthouse Rate", 180m, 0m, BillingCycle.PerUnit, null, CreatedBy: "admin", ApartmentId: apt2.Id), CancellationToken.None);
+
+        // Update apt2 tariff rate from 180 to 195
+        var updateTariff = new UpdateTariffHandler(db);
+        await updateTariff.Handle(
+            new UpdateTariffCommand(apt2TariffId, "Penthouse Rate Updated", 195m, 25m, false, BillingCycle.PerUnit, propertyId, apt2.Id),
+            CancellationToken.None);
+
+        var meters = await new GetWaterMetersQueryHandler(db, user).Handle(new GetWaterMetersQuery(), CancellationToken.None);
+        meters.First(m => m.Id == meter1Id).EffectiveUnitRate.Should().Be(120m);
+        meters.First(m => m.Id == meter2.Id).EffectiveUnitRate.Should().Be(195m);
+
+        // Deactivate property tariff
+        await new DeactivateTariffHandler(db).Handle(new DeactivateTariffCommand(propTariffId, "admin"), CancellationToken.None);
+        var remaining = await new GetTariffsHandler(db).Handle(new GetTariffsQuery(), CancellationToken.None);
+        remaining.Should().ContainSingle(t => t.Id == apt2TariffId && t.UnitRate == 195m && t.ApartmentId == apt2.Id);
+    }
+
+    [Fact]
+    public async Task WaterMeterQr_GenerateStickerAndRevoke_WorksWithoutPreconfiguredPaybill()
+    {
+        var dbName = Guid.NewGuid().ToString();
+        using var db = CreateDbContext(dbName);
+        var user = new TestWaterCurrentUser();
+        var qrGen = new QrCodeGeneratorService();
+        var (_, _, _, meterId) = await SeedPropertyAndApartment(db, "WM-QR-AUTO");
+
+        var sticker = await new GenerateWaterMeterQrCommandHandler(db, user, qrGen).Handle(
+            new GenerateWaterMeterQrCommand(meterId, "http://localhost:3000", PerformedBy: "admin"), CancellationToken.None);
+
+        sticker.PublicToken.Should().NotBeNullOrWhiteSpace();
+        sticker.PaymentUrl.Should().Be($"http://localhost:3000/pay/{sticker.PublicToken}");
+        sticker.QrCodeSvg.Should().Contain("<svg");
+        sticker.QrCodeDataUri.Should().StartWith("data:image/svg+xml;base64,");
+
+        var fetchedSticker = await new GetWaterMeterQrStickerQueryHandler(db, user, qrGen).Handle(
+            new GetWaterMeterQrStickerQuery(meterId, "http://localhost:3000"), CancellationToken.None);
+        fetchedSticker.PublicToken.Should().Be(sticker.PublicToken);
+
+        await new RevokeWaterMeterQrCommandHandler(db, user).Handle(
+            new RevokeWaterMeterQrCommand(meterId, "Replaced", "admin"), CancellationToken.None);
+
+        var activeQrs = await db.QrCodeRegistrations.CountAsync(q => q.MeterId == meterId && q.Status == QrCodeStatus.Active);
+        activeQrs.Should().Be(0);
     }
 }

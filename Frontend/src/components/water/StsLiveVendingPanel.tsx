@@ -98,6 +98,7 @@ export default function StsLiveVendingPanel({ onTokenIssued }: { onTokenIssued?:
         token: res.token,
         meter: res.meterNumber,
       });
+      onTokenIssued?.();
     } catch (err: any) {
       setError(err?.message || `Failed to generate ${kind} token`);
     } finally {

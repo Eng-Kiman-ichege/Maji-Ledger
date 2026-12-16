@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api/client";
-import type { WaterMeterDto, PropertyDto } from "@/types/domain";
+import type { WaterMeterDto, PropertyDto, MeterStickerDto } from "@/types/domain";
 import {
   QrCode,
   RefreshCw,
@@ -10,11 +10,11 @@ import {
   Copy,
   CheckCircle2,
   AlertTriangle,
-  XCircle,
   Search,
   ExternalLink,
   ShieldAlert,
   Building2,
+  Download,
   X,
 } from "lucide-react";
 
@@ -22,12 +22,15 @@ export default function WaterQrPage() {
   const [meters, setMeters] = useState<WaterMeterDto[]>([]);
   const [properties, setProperties] = useState<PropertyDto[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [propertyFilter, setPropertyFilter] = useState("");
   const [copiedToken, setCopiedToken] = useState<string | null>(null);
 
-  // Sticker preview modal
+  // Sticker preview modal with real SVG/dataUri QR image
   const [stickerMeter, setStickerMeter] = useState<WaterMeterDto | null>(null);
+  const [stickerData, setStickerData] = useState<MeterStickerDto | null>(null);
+  const [stickerLoading, setStickerLoading] = useState(false);
   const [processingId, setProcessingId] = useState<string | null>(null);
   const [actionError, setActionError] = useState("");
 
@@ -40,22 +43,42 @@ export default function WaterQrPage() {
     try {
       const res = await api.get<PropertyDto[]>("/api/v1/properties");
       setProperties(res);
-    } catch (err) {
-      console.error(err);
+    } catch {
+      // Property filter remains optional if properties fail to load
     }
   };
 
   const loadMeters = async () => {
     setLoading(true);
+    setLoadError(null);
     try {
       const params = new URLSearchParams();
       if (propertyFilter) params.append("propertyId", propertyFilter);
-      const res = await api.get<WaterMeterDto[]>(`/api/v1/water/meters?${params.toString()}`);
+      const query = params.toString();
+      const res = await api.get<WaterMeterDto[]>(`/api/v1/water/meters${query ? `?${query}` : ""}`);
       setMeters(res);
     } catch (err: any) {
-      console.error(err);
+      setLoadError(err?.message || "Failed to load water meters.");
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleOpenSticker = async (meter: WaterMeterDto) => {
+    setStickerMeter(meter);
+    setStickerData(null);
+    setStickerLoading(true);
+    setActionError("");
+    try {
+      const origin = typeof window !== "undefined" ? window.location.origin : "";
+      const sticker = await api.get<MeterStickerDto>(
+        `/api/v1/water/meters/${meter.id}/qr/sticker?baseUrl=${encodeURIComponent(origin)}`
+      );
+      setStickerData(sticker);
+    } catch (err: any) {
+      setActionError(err?.message || "Failed to load QR sticker image");
+    } finally {
+      setStickerLoading(false);
     }
   };
 
@@ -63,13 +86,14 @@ export default function WaterQrPage() {
     setProcessingId(meter.id);
     setActionError("");
     try {
-      const res = await api.post<{ publicToken: string; scanUrl: string }>(
+      const origin = typeof window !== "undefined" ? window.location.origin : "";
+      const sticker = await api.post<MeterStickerDto>(
         `/api/v1/water/meters/${meter.id}/qr/generate`,
-        {}
+        { baseUrl: origin }
       );
       await loadMeters();
-      // Auto open sticker if none was open
-      setStickerMeter({ ...meter, activeQrCodeToken: res.publicToken });
+      setStickerMeter({ ...meter, activeQrCodeToken: sticker.publicToken });
+      setStickerData(sticker);
     } catch (err: any) {
       setActionError(err?.message || "Failed to generate QR code");
     } finally {
@@ -84,9 +108,12 @@ export default function WaterQrPage() {
     setProcessingId(meterId);
     setActionError("");
     try {
-      await api.post(`/api/v1/water/meters/${meterId}/qr/revoke`, {});
+      await api.post(`/api/v1/water/meters/${meterId}/qr/revoke`, {
+        reason: "Revoked via Water QR Console",
+      });
       if (stickerMeter?.id === meterId) {
         setStickerMeter(null);
+        setStickerData(null);
       }
       await loadMeters();
     } catch (err: any) {
@@ -101,6 +128,19 @@ export default function WaterQrPage() {
     navigator.clipboard.writeText(url);
     setCopiedToken(publicToken);
     setTimeout(() => setCopiedToken(null), 2000);
+  };
+
+  const handleDownloadSvg = () => {
+    if (!stickerData?.qrCodeSvg) return;
+    const blob = new Blob([stickerData.qrCodeSvg], { type: "image/svg+xml;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `maji-qr-${stickerData.meterNumber}.svg`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   };
 
   const filtered = meters.filter((m) => {
@@ -146,31 +186,15 @@ export default function WaterQrPage() {
             </span>
           </div>
           <h1 style={{ fontSize: 24, fontWeight: 800, color: "#0f172a", margin: 0 }}>
-            Water QR Codes & Scan-to-Pay Portal
+            Scan-to-Pay QR Management
           </h1>
           <p style={{ fontSize: 14, color: "#64748b", margin: "4px 0 0" }}>
-            Generate, print stickers, and manage secure tenant scan-to-pay portals for meters
+            Generate scannable meter QR codes, preview/download stickers, and test customer Scan-to-Pay links
           </p>
         </div>
       </div>
 
-      {actionError && (
-        <div
-          style={{
-            padding: "12px 16px",
-            background: "#fef2f2",
-            border: "1px solid #fecaca",
-            borderRadius: 8,
-            color: "#dc2626",
-            fontSize: 14,
-            marginBottom: 20,
-          }}
-        >
-          {actionError}
-        </div>
-      )}
-
-      {/* KPI Cards */}
+      {/* Stats */}
       <div
         style={{
           display: "grid",
@@ -179,21 +203,76 @@ export default function WaterQrPage() {
           marginBottom: 24,
         }}
       >
-        <div style={{ background: "#fff", padding: "16px 20px", borderRadius: 12, border: "1px solid #e2e8f0" }}>
-          <div style={{ fontSize: 12, fontWeight: 600, color: "#64748b" }}>Active QR Stickers</div>
-          <div style={{ fontSize: 22, fontWeight: 800, color: "#0284c7", marginTop: 4 }}>
-            {activeQrCount} / {meters.length}
+        <div style={{ background: "#fff", borderRadius: 12, padding: 18, border: "1px solid #e2e8f0" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, color: "#059669", fontSize: 12, fontWeight: 700, textTransform: "uppercase" }}>
+            <QrCode size={16} /> Active QR Codes
           </div>
+          <div style={{ fontSize: 24, fontWeight: 800, color: "#0f172a", marginTop: 6 }}>{activeQrCount}</div>
+          <div style={{ fontSize: 12, color: "#64748b" }}>Meters enabled for mobile scan</div>
         </div>
-        <div style={{ background: "#fff", padding: "16px 20px", borderRadius: 12, border: "1px solid #e2e8f0" }}>
-          <div style={{ fontSize: 12, fontWeight: 600, color: "#64748b" }}>Assigned to Units</div>
-          <div style={{ fontSize: 22, fontWeight: 800, color: "#059669", marginTop: 4 }}>
-            {meters.filter((m) => m.currentApartmentId).length}
+
+        <div style={{ background: "#fff", borderRadius: 12, padding: 18, border: "1px solid #e2e8f0" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, color: "#64748b", fontSize: 12, fontWeight: 700, textTransform: "uppercase" }}>
+            <ShieldAlert size={16} /> Meters Without QR
           </div>
+          <div style={{ fontSize: 24, fontWeight: 800, color: "#0f172a", marginTop: 6 }}>{meters.length - activeQrCount}</div>
+          <div style={{ fontSize: 12, color: "#64748b" }}>Eligible for QR sticker generation</div>
+        </div>
+
+        <div style={{ background: "#fff", borderRadius: 12, padding: 18, border: "1px solid #e2e8f0" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, color: "#0284c7", fontSize: 12, fontWeight: 700, textTransform: "uppercase" }}>
+            <Building2 size={16} /> Total Tracked Meters
+          </div>
+          <div style={{ fontSize: 24, fontWeight: 800, color: "#0f172a", marginTop: 6 }}>{meters.length}</div>
+          <div style={{ fontSize: 12, color: "#64748b" }}>Across portfolio</div>
         </div>
       </div>
 
-      {/* Filter / Search Bar */}
+      {loadError && (
+        <div
+          style={{
+            padding: "12px 16px",
+            background: "#fef2f2",
+            border: "1px solid #fecaca",
+            borderRadius: 10,
+            color: "#dc2626",
+            fontSize: 13,
+            marginBottom: 16,
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+          }}
+        >
+          <span>{loadError}</span>
+          <button
+            onClick={loadMeters}
+            style={{ background: "#dc2626", color: "#fff", border: "none", borderRadius: 6, padding: "5px 12px", fontSize: 12, fontWeight: 700, cursor: "pointer" }}
+          >
+            Retry
+          </button>
+        </div>
+      )}
+
+      {actionError && (
+        <div
+          style={{
+            padding: "12px 16px",
+            background: "#fef2f2",
+            border: "1px solid #fecaca",
+            borderRadius: 10,
+            color: "#dc2626",
+            fontSize: 14,
+            marginBottom: 20,
+            display: "flex",
+            alignItems: "center",
+            gap: 8,
+          }}
+        >
+          <AlertTriangle size={16} /> {actionError}
+        </div>
+      )}
+
+      {/* Filters */}
       <div
         style={{
           background: "#fff",
@@ -207,14 +286,14 @@ export default function WaterQrPage() {
           alignItems: "center",
         }}
       >
-        <div style={{ position: "relative", flex: 1, minWidth: 260 }}>
+        <div style={{ position: "relative", flex: 1, minWidth: 240 }}>
           <Search
             size={16}
             style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: "#94a3b8" }}
           />
           <input
             type="text"
-            placeholder="Search by meter #, property, unit, or token..."
+            placeholder="Search by meter #, property, house unit, or QR token..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             style={{
@@ -291,9 +370,9 @@ export default function WaterQrPage() {
               <thead>
                 <tr style={{ background: "#f8fafc", borderBottom: "1px solid #e2e8f0", textAlign: "left" }}>
                   <th style={{ padding: "12px 16px", fontWeight: 600, color: "#475569" }}>Meter #</th>
-                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "#475569" }}>Property & Unit</th>
+                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "#475569" }}>Apartment & House #</th>
                   <th style={{ padding: "12px 16px", fontWeight: 600, color: "#475569" }}>QR Public Token</th>
-                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "#475569" }}>Portal URL</th>
+                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "#475569" }}>Scan-to-Pay URL</th>
                   <th style={{ padding: "12px 16px", fontWeight: 600, color: "#475569", textAlign: "right" }}>
                     Actions
                   </th>
@@ -311,11 +390,11 @@ export default function WaterQrPage() {
                         <div>
                           <div style={{ fontWeight: 600, color: "#0f172a" }}>{m.propertyName}</div>
                           <div style={{ fontSize: 12, color: "#0284c7", fontWeight: 600 }}>
-                            Unit {m.unitNumber}
+                            {m.buildingName ? `${m.buildingName} · ` : ""}House/Unit {m.unitNumber}
                           </div>
                         </div>
                       ) : (
-                        <span style={{ color: "#94a3b8", fontStyle: "italic" }}>Unassigned</span>
+                        <span style={{ color: "#94a3b8", fontStyle: "italic" }}>Unassigned (assign in Meters)</span>
                       )}
                     </td>
                     <td style={{ padding: "14px 16px" }}>
@@ -341,7 +420,7 @@ export default function WaterQrPage() {
                       {m.activeQrCodeToken ? (
                         <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                           <span style={{ fontSize: 12, color: "#64748b", fontFamily: "monospace" }}>
-                            /pay/{m.activeQrCodeToken.slice(0, 10)}...
+                            /pay/{m.activeQrCodeToken.slice(0, 12)}...
                           </span>
                           <button
                             onClick={() => handleCopyUrl(m.activeQrCodeToken!)}
@@ -378,7 +457,7 @@ export default function WaterQrPage() {
                         {m.activeQrCodeToken ? (
                           <>
                             <button
-                              onClick={() => setStickerMeter(m)}
+                              onClick={() => handleOpenSticker(m)}
                               style={{
                                 padding: "6px 10px",
                                 background: "#f0f9ff",
@@ -393,7 +472,7 @@ export default function WaterQrPage() {
                                 gap: 4,
                               }}
                             >
-                              <Printer size={13} /> View / Print Sticker
+                              <Printer size={13} /> View / Print QR
                             </button>
                             <button
                               onClick={() => handleRevokeQr(m.id)}
@@ -424,13 +503,13 @@ export default function WaterQrPage() {
                               fontSize: 12,
                               fontWeight: 600,
                               color: "#fff",
-                              cursor: "pointer",
+                              cursor: processingId === m.id ? "wait" : "pointer",
                               display: "inline-flex",
                               alignItems: "center",
                               gap: 4,
                             }}
                           >
-                            <QrCode size={13} /> Generate QR
+                            <QrCode size={13} /> {processingId === m.id ? "Generating..." : "Generate QR"}
                           </button>
                         )}
                       </div>
@@ -443,7 +522,7 @@ export default function WaterQrPage() {
         )}
       </div>
 
-      {/* Modal: View / Print Sticker */}
+      {/* Modal: View / Print Real Scannable Sticker */}
       {stickerMeter && stickerMeter.activeQrCodeToken && (
         <div
           style={{
@@ -458,10 +537,11 @@ export default function WaterQrPage() {
           }}
         >
           <div
+            className="responsive-modal"
             style={{
               background: "#fff",
               borderRadius: 16,
-              maxWidth: 440,
+              maxWidth: 460,
               width: "100%",
               padding: 24,
               textAlign: "center",
@@ -472,7 +552,10 @@ export default function WaterQrPage() {
                 Physical Meter QR Sticker
               </h2>
               <button
-                onClick={() => setStickerMeter(null)}
+                onClick={() => {
+                  setStickerMeter(null);
+                  setStickerData(null);
+                }}
                 style={{ background: "none", border: "none", cursor: "pointer", color: "#64748b" }}
               >
                 <X size={20} />
@@ -494,46 +577,71 @@ export default function WaterQrPage() {
                 MAJI LEDGER · PREPAID WATER
               </div>
               <div style={{ fontSize: 18, fontWeight: 800, color: "#0f172a", marginTop: 4 }}>
-                {stickerMeter.propertyName || "Property Name"}
+                {stickerData?.propertyName || stickerMeter.propertyName || "Direct Water Meter"}
               </div>
               <div style={{ fontSize: 14, fontWeight: 700, color: "#0284c7", marginBottom: 12 }}>
-                {stickerMeter.unitNumber ? `APARTMENT / UNIT ${stickerMeter.unitNumber}` : "WATER METER"}
+                {stickerData?.unitNumber && stickerData.unitNumber !== stickerData.meterNumber
+                  ? `${stickerData.buildingName ? `${stickerData.buildingName} · ` : ""}HOUSE / UNIT ${stickerData.unitNumber}`
+                  : stickerMeter.unitNumber
+                  ? `HOUSE / UNIT ${stickerMeter.unitNumber}`
+                  : "SCAN-TO-PAY SMART METER"}
               </div>
 
-              {/* QR Box Graphic Mock / SVG */}
               <div
                 style={{
                   background: "#fff",
-                  padding: 16,
+                  padding: 14,
                   borderRadius: 12,
                   display: "inline-block",
                   boxShadow: "0 2px 8px rgba(0,0,0,0.06)",
                   border: "1px solid #bae6fd",
-                  margin: "8px 0",
+                  margin: "6px 0",
                 }}
               >
-                <QrCode size={140} style={{ color: "#0f172a" }} />
+                {stickerLoading ? (
+                  <div style={{ width: 180, height: 180, display: "flex", alignItems: "center", justifyContent: "center", color: "#64748b", fontSize: 13 }}>
+                    Generating QR SVG...
+                  </div>
+                ) : stickerData?.qrCodeDataUri ? (
+                  <img
+                    src={stickerData.qrCodeDataUri}
+                    alt={`QR code for meter ${stickerMeter.meterNumber}`}
+                    width={180}
+                    height={180}
+                    style={{ display: "block" }}
+                  />
+                ) : (
+                  <div style={{ width: 180, height: 180, display: "flex", alignItems: "center", justifyContent: "center", color: "#dc2626", fontSize: 12 }}>
+                    QR image unavailable
+                  </div>
+                )}
               </div>
 
               <div style={{ marginTop: 10 }}>
                 <div style={{ fontSize: 12, fontWeight: 700, color: "#475569" }}>
                   METER: <span style={{ fontFamily: "monospace", color: "#0f172a" }}>{stickerMeter.meterNumber}</span>
                 </div>
+                {stickerData?.paymentUrl && (
+                  <div style={{ fontSize: 10, color: "#64748b", marginTop: 4, wordBreak: "break-all", fontFamily: "monospace" }}>
+                    {stickerData.paymentUrl}
+                  </div>
+                )}
                 <div style={{ fontSize: 11, color: "#64748b", marginTop: 4 }}>
-                  Scan with your phone camera to purchase water tokens instantly via M-Pesa
+                  Scan with your phone camera to pay &amp; receive your water token
                 </div>
               </div>
             </div>
 
-            <div style={{ display: "flex", gap: 10, justifyContent: "center" }}>
+            <div style={{ display: "flex", gap: 8, justifyContent: "center", flexWrap: "wrap" }}>
               <button
                 onClick={() => window.print()}
                 style={{
-                  padding: "10px 18px",
+                  padding: "9px 14px",
                   background: "#0284c7",
                   border: "none",
                   borderRadius: 8,
                   fontWeight: 600,
+                  fontSize: 13,
                   color: "#fff",
                   cursor: "pointer",
                   display: "inline-flex",
@@ -541,16 +649,37 @@ export default function WaterQrPage() {
                   gap: 6,
                 }}
               >
-                <Printer size={16} /> Print Sticker
+                <Printer size={15} /> Print
               </button>
+              {stickerData?.qrCodeSvg && (
+                <button
+                  onClick={handleDownloadSvg}
+                  style={{
+                    padding: "9px 14px",
+                    background: "#0f172a",
+                    border: "none",
+                    borderRadius: 8,
+                    fontWeight: 600,
+                    fontSize: 13,
+                    color: "#fff",
+                    cursor: "pointer",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 6,
+                  }}
+                >
+                  <Download size={15} /> Download SVG
+                </button>
+              )}
               <button
                 onClick={() => handleCopyUrl(stickerMeter.activeQrCodeToken!)}
                 style={{
-                  padding: "10px 18px",
+                  padding: "9px 14px",
                   background: "#f1f5f9",
                   border: "none",
                   borderRadius: 8,
                   fontWeight: 600,
+                  fontSize: 13,
                   color: "#334155",
                   cursor: "pointer",
                   display: "inline-flex",
@@ -558,8 +687,28 @@ export default function WaterQrPage() {
                   gap: 6,
                 }}
               >
-                <Copy size={16} /> Copy URL
+                <Copy size={15} /> {copiedToken === stickerMeter.activeQrCodeToken ? "Copied" : "Copy URL"}
               </button>
+              <a
+                href={`/pay/${stickerMeter.activeQrCodeToken}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{
+                  padding: "9px 14px",
+                  background: "#ecfdf5",
+                  border: "1px solid #a7f3d0",
+                  borderRadius: 8,
+                  fontWeight: 600,
+                  fontSize: 13,
+                  color: "#059669",
+                  textDecoration: "none",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 6,
+                }}
+              >
+                <ExternalLink size={15} /> Test Page
+              </a>
             </div>
           </div>
         </div>

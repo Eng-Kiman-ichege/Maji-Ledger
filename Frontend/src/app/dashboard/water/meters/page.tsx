@@ -1,11 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { api } from "@/lib/api/client";
 import type {
   WaterMeterDto,
   WaterMeterDetailDto,
   PropertyDto,
+  WaterApartmentOptionDto,
+  WaterTariffDto,
   MeterStatus,
   MeterType,
   MeterIntegrationType,
@@ -14,21 +17,17 @@ import {
   Gauge,
   Plus,
   Search,
-  Filter,
   CheckCircle2,
-  AlertTriangle,
-  XCircle,
   ArrowRightLeft,
   QrCode,
   Eye,
-  Building2,
-  Calendar,
   Layers,
   Wrench,
   X,
   RefreshCw,
   Zap,
   Copy,
+  Pencil,
 } from "lucide-react";
 
 const STATUS_CONFIG: Record<
@@ -67,13 +66,32 @@ function DonutChart({ pct, color = "#0284c7", size = 76 }: { pct: number; color?
 export default function WaterMetersPage() {
   const [meters, setMeters] = useState<WaterMeterDto[]>([]);
   const [properties, setProperties] = useState<PropertyDto[]>([]);
+  const [apartments, setApartments] = useState<WaterApartmentOptionDto[]>([]);
+  const [tariffs, setTariffs] = useState<WaterTariffDto[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [propertyFilter, setPropertyFilter] = useState("");
 
   // Modals
   const [showRegisterModal, setShowRegisterModal] = useState(false);
+  const [editModal, setEditModal] = useState<{
+    meter: WaterMeterDto;
+    meterNumber: string;
+    serialNumber: string;
+    manufacturer: string;
+    model: string;
+    type: MeterType;
+    integrationType: MeterIntegrationType;
+    notes: string;
+    assignmentMode: "keep" | "existing" | "custom" | "unassign";
+    apartmentId: string;
+    propertyName: string;
+    buildingName: string;
+    unitNumber: string;
+    tariffId: string;
+  } | null>(null);
   const [showTransferModal, setShowTransferModal] = useState<WaterMeterDto | null>(null);
   const [showStatusModal, setShowStatusModal] = useState<WaterMeterDto | null>(null);
   const [showDetailModal, setShowDetailModal] = useState<WaterMeterDetailDto | null>(null);
@@ -86,7 +104,12 @@ export default function WaterMetersPage() {
     model: "",
     type: "Prepaid" as MeterType,
     integrationType: "ApiIntegrated" as MeterIntegrationType,
+    assignmentMode: "custom" as "existing" | "custom" | "none",
     apartmentId: "",
+    propertyName: "",
+    buildingName: "",
+    unitNumber: "",
+    tariffId: "",
     notes: "",
     syncToSts: true,
     stsCustomerName: "",
@@ -101,7 +124,11 @@ export default function WaterMetersPage() {
     syncSuccess: string;
   } | null>(null);
 
+  const [transferMode, setTransferMode] = useState<"existing" | "custom" | "unassign">("existing");
   const [transferApartmentId, setTransferApartmentId] = useState("");
+  const [transferPropertyName, setTransferPropertyName] = useState("");
+  const [transferBuildingName, setTransferBuildingName] = useState("");
+  const [transferUnitNumber, setTransferUnitNumber] = useState("");
   const [newStatus, setNewStatus] = useState<MeterStatus>("Active");
   const [statusReason, setStatusReason] = useState("");
 
@@ -124,7 +151,7 @@ export default function WaterMetersPage() {
 
   useEffect(() => {
     loadMeters();
-    loadProperties();
+    loadMetadata();
     api.get<any>("/api/v1/tokens/sts/use-types")
       .then((res) => {
         const rawList = res?.Data || res?.data || (Array.isArray(res) ? res : []);
@@ -141,28 +168,56 @@ export default function WaterMetersPage() {
       .catch(() => {});
   }, [statusFilter, propertyFilter]);
 
-  const loadProperties = async () => {
+  const loadMetadata = async () => {
     try {
-      const res = await api.get<PropertyDto[]>("/api/v1/properties");
-      setProperties(res);
-    } catch (err) {
-      console.error(err);
+      const [propsRes, aptsRes, tariffsRes] = await Promise.all([
+        api.get<PropertyDto[]>("/api/v1/properties").catch(() => []),
+        api.get<WaterApartmentOptionDto[]>("/api/v1/water/meters/apartments").catch(() => []),
+        api.get<WaterTariffDto[]>("/api/v1/tariffs").catch(() => []),
+      ]);
+      setProperties(propsRes);
+      setApartments(aptsRes);
+      setTariffs(tariffsRes);
+    } catch {
+      // Optional lookup data
     }
   };
 
   const loadMeters = async () => {
     setLoading(true);
+    setLoadError(null);
     try {
       const params = new URLSearchParams();
       if (statusFilter) params.append("status", statusFilter);
       if (propertyFilter) params.append("propertyId", propertyFilter);
-      const res = await api.get<WaterMeterDto[]>(`/api/v1/water/meters?${params.toString()}`);
+      const query = params.toString();
+      const res = await api.get<WaterMeterDto[]>(`/api/v1/water/meters${query ? `?${query}` : ""}`);
       setMeters(res);
     } catch (err: any) {
-      console.error(err);
+      setLoadError(err?.message || "Failed to load water meters.");
     } finally {
       setLoading(false);
     }
+  };
+
+  const openEditMeter = (m: WaterMeterDto) => {
+    setActionError("");
+    setEditModal({
+      meter: m,
+      meterNumber: m.meterNumber,
+      serialNumber: m.serialNumber || "",
+      manufacturer: m.manufacturer || "",
+      model: m.model || "",
+      type: m.type,
+      integrationType: m.integrationType,
+      notes: m.notes || "",
+      assignmentMode: m.currentApartmentId ? "keep" : "custom",
+      apartmentId: m.currentApartmentId || "",
+      propertyName: m.propertyName || "",
+      buildingName: m.buildingName || "",
+      unitNumber: m.unitNumber || "",
+      tariffId: m.tariffId || "",
+    });
   };
 
   const handleRegister = async (e: React.FormEvent) => {
@@ -170,23 +225,38 @@ export default function WaterMetersPage() {
     setSubmitting(true);
     setActionError("");
     try {
-      await api.post("/api/v1/water/meters", {
+      const payload: Record<string, any> = {
         meterNumber: registerForm.meterNumber.trim(),
         serialNumber: registerForm.serialNumber.trim() || null,
         manufacturer: registerForm.manufacturer.trim() || null,
         model: registerForm.model.trim() || null,
         type: registerForm.type,
         integrationType: registerForm.integrationType,
-        apartmentId: registerForm.apartmentId || null,
+        tariffId: registerForm.tariffId || null,
         notes: registerForm.notes.trim() || null,
-      });
+      };
+
+      if (registerForm.assignmentMode === "existing" && registerForm.apartmentId) {
+        payload.apartmentId = registerForm.apartmentId;
+      } else if (registerForm.assignmentMode === "custom") {
+        if (registerForm.propertyName.trim() || registerForm.unitNumber.trim()) {
+          payload.propertyName = registerForm.propertyName.trim() || null;
+          payload.buildingName = registerForm.buildingName.trim() || null;
+          payload.unitNumber = registerForm.unitNumber.trim() || null;
+        }
+      }
+
+      await api.post("/api/v1/water/meters", payload);
 
       if (registerForm.syncToSts) {
+        const locationLabel = [registerForm.propertyName.trim(), registerForm.unitNumber.trim()]
+          .filter(Boolean)
+          .join(" - ");
         try {
           await api.post("/api/v1/tokens/sts/register-meter", {
             meterNumber: registerForm.meterNumber.trim(),
-            customerName: registerForm.stsCustomerName.trim() || registerForm.meterNumber.trim(),
-            address: registerForm.notes.trim() || "",
+            customerName: registerForm.stsCustomerName.trim() || locationLabel || registerForm.meterNumber.trim(),
+            address: locationLabel || registerForm.notes.trim() || "",
             useTypeId: registerForm.stsUseTypeId.trim() || "RES01",
           });
         } catch (stsErr: any) {
@@ -202,15 +272,60 @@ export default function WaterMetersPage() {
         model: "",
         type: "Prepaid",
         integrationType: "ApiIntegrated",
+        assignmentMode: apartments.length > 0 ? "existing" : "custom",
         apartmentId: "",
+        propertyName: "",
+        buildingName: "",
+        unitNumber: "",
+        tariffId: "",
         notes: "",
         syncToSts: true,
         stsCustomerName: "",
-        stsUseTypeId: "RES01",
+        stsUseTypeId: stsUseTypes[0]?.id || "RES01",
       });
-      await loadMeters();
+      await Promise.all([loadMeters(), loadMetadata()]);
     } catch (err: any) {
       setActionError(err?.message || "Failed to register meter");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleEditSave = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editModal) return;
+    setSubmitting(true);
+    setActionError("");
+    try {
+      const payload: Record<string, any> = {
+        meterNumber: editModal.meterNumber.trim(),
+        serialNumber: editModal.serialNumber.trim() || null,
+        manufacturer: editModal.manufacturer.trim() || null,
+        model: editModal.model.trim() || null,
+        type: editModal.type,
+        integrationType: editModal.integrationType,
+        notes: editModal.notes.trim() || null,
+        clearTariff: !editModal.tariffId,
+        tariffId: editModal.tariffId || null,
+      };
+
+      if (editModal.assignmentMode === "unassign") {
+        payload.unassignApartment = true;
+      } else if (editModal.assignmentMode === "existing" && editModal.apartmentId) {
+        payload.apartmentId = editModal.apartmentId;
+      } else if (editModal.assignmentMode === "custom") {
+        if (editModal.propertyName.trim() || editModal.unitNumber.trim()) {
+          payload.propertyName = editModal.propertyName.trim() || null;
+          payload.buildingName = editModal.buildingName.trim() || null;
+          payload.unitNumber = editModal.unitNumber.trim() || null;
+        }
+      }
+
+      await api.put(`/api/v1/water/meters/${editModal.meter.id}`, payload);
+      setEditModal(null);
+      await Promise.all([loadMeters(), loadMetadata()]);
+    } catch (err: any) {
+      setActionError(err?.message || "Failed to update meter");
     } finally {
       setSubmitting(false);
     }
@@ -260,7 +375,7 @@ export default function WaterMetersPage() {
   };
 
   const openVendModal = async (meter: WaterMeterDto) => {
-    const defaultPrice = stsUseTypes[0]?.price || 150;
+    const defaultPrice = Number(meter.effectiveUnitRate || stsUseTypes[0]?.price || 150);
     setVendModal({
       meter,
       vendingType: 1,
@@ -316,12 +431,21 @@ export default function WaterMetersPage() {
     setSubmitting(true);
     setActionError("");
     try {
-      await api.post(`/api/v1/water/meters/${showTransferModal.id}/transfer`, {
-        targetApartmentId: transferApartmentId || null,
-      });
+      const payload: Record<string, any> = {};
+      if (transferMode === "existing" && transferApartmentId) {
+        payload.newApartmentId = transferApartmentId;
+      } else if (transferMode === "custom" && (transferPropertyName.trim() || transferUnitNumber.trim())) {
+        payload.propertyName = transferPropertyName.trim() || null;
+        payload.buildingName = transferBuildingName.trim() || null;
+        payload.unitNumber = transferUnitNumber.trim() || null;
+      }
+      await api.post(`/api/v1/water/meters/${showTransferModal.id}/transfer`, payload);
       setShowTransferModal(null);
       setTransferApartmentId("");
-      await loadMeters();
+      setTransferPropertyName("");
+      setTransferBuildingName("");
+      setTransferUnitNumber("");
+      await Promise.all([loadMeters(), loadMetadata()]);
     } catch (err: any) {
       setActionError(err?.message || "Failed to transfer meter");
     } finally {
@@ -416,6 +540,10 @@ export default function WaterMetersPage() {
           <button
             onClick={() => {
               setActionError("");
+              setRegisterForm((prev) => ({
+                ...prev,
+                assignmentMode: apartments.length > 0 ? "existing" : "custom",
+              }));
               setShowRegisterModal(true);
             }}
             style={{
@@ -468,6 +596,32 @@ export default function WaterMetersPage() {
           ))}
         </div>
       </div>
+
+      {loadError && (
+        <div
+          style={{
+            background: "#fef2f2",
+            border: "1px solid #fecaca",
+            borderRadius: 12,
+            padding: "12px 16px",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            color: "#991b1b",
+            fontSize: 13,
+            fontWeight: 600,
+          }}
+        >
+          <span>{loadError}</span>
+          <button
+            type="button"
+            onClick={loadMeters}
+            style={{ background: "#dc2626", color: "#fff", border: "none", borderRadius: 8, padding: "6px 12px", fontSize: 12, fontWeight: 700, cursor: "pointer" }}
+          >
+            Retry
+          </button>
+        </div>
+      )}
 
       {/* ── KPI CARDS ── */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 18 }}>
@@ -733,12 +887,26 @@ export default function WaterMetersPage() {
                           <div>
                             <div style={{ fontWeight: 600, color: "#0f172a" }}>{m.propertyName}</div>
                             <div style={{ fontSize: 12, color: "#64748b" }}>
-                              {m.buildingName ? `${m.buildingName} - ` : ""}
-                              <span style={{ fontWeight: 600, color: "#0284c7" }}>Unit {m.unitNumber}</span>
+                              {m.buildingName ? `${m.buildingName} · ` : ""}
+                              <span style={{ fontWeight: 700, color: "#0284c7" }}>House/Unit {m.unitNumber}</span>
                             </div>
+                            {m.effectiveUnitRate != null && (
+                              <div style={{ fontSize: 11, color: "#059669", fontWeight: 600 }}>
+                                Tariff: KES {m.effectiveUnitRate}/m³
+                              </div>
+                            )}
                           </div>
                         ) : (
-                          <span style={{ color: "#94a3b8", fontStyle: "italic" }}>Unassigned</span>
+                          <div>
+                            <span style={{ color: "#94a3b8", fontStyle: "italic" }}>Unassigned</span>
+                            <button
+                              type="button"
+                              onClick={() => openEditMeter(m)}
+                              style={{ display: "block", marginTop: 2, padding: 0, border: "none", background: "none", color: "#0284c7", fontSize: 11, fontWeight: 700, cursor: "pointer" }}
+                            >
+                              + Add Apartment &amp; House #
+                            </button>
+                          </div>
                         )}
                       </td>
                       <td style={{ padding: "14px 16px" }}>
@@ -788,8 +956,27 @@ export default function WaterMetersPage() {
                             <Eye size={15} />
                           </button>
                           <button
+                            onClick={() => openEditMeter(m)}
+                            title="Edit Meter & Apartment / House #"
+                            style={{
+                              padding: "6px 8px",
+                              background: "#eef2ff",
+                              border: "1px solid #c7d2fe",
+                              borderRadius: 6,
+                              cursor: "pointer",
+                              color: "#4338ca",
+                            }}
+                          >
+                            <Pencil size={15} />
+                          </button>
+                          <button
                             onClick={() => {
                               setActionError("");
+                              setTransferMode(apartments.length > 0 ? "existing" : "custom");
+                              setTransferApartmentId(m.currentApartmentId || "");
+                              setTransferPropertyName(m.propertyName || "");
+                              setTransferBuildingName(m.buildingName || "");
+                              setTransferUnitNumber(m.unitNumber || "");
                               setShowTransferModal(m);
                             }}
                             title="Transfer / Assign"
@@ -881,13 +1068,15 @@ export default function WaterMetersPage() {
           }}
         >
           <div
+            className="responsive-modal"
             style={{
               background: "#fff",
               borderRadius: 16,
-              maxWidth: 540,
+              maxWidth: 580,
               width: "100%",
+              maxHeight: "92vh",
+              overflowY: "auto",
               boxShadow: "0 20px 25px -5px rgba(0,0,0,0.2)",
-              overflow: "hidden",
             }}
           >
             <div
@@ -1053,6 +1242,134 @@ export default function WaterMetersPage() {
                 </div>
               </div>
 
+              <div style={{ marginBottom: 14, background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 10, padding: 12 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8, flexWrap: "wrap", gap: 6 }}>
+                  <label style={{ fontSize: 13, fontWeight: 700, color: "#0f172a" }}>
+                    Apartment &amp; House Number
+                  </label>
+                  <div style={{ display: "flex", gap: 6 }}>
+                    {apartments.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => setRegisterForm({ ...registerForm, assignmentMode: "existing" })}
+                        style={{
+                          padding: "4px 10px",
+                          fontSize: 11,
+                          fontWeight: 700,
+                          borderRadius: 6,
+                          border: "1px solid #cbd5e1",
+                          cursor: "pointer",
+                          background: registerForm.assignmentMode === "existing" ? "#0284c7" : "#fff",
+                          color: registerForm.assignmentMode === "existing" ? "#fff" : "#475569",
+                        }}
+                      >
+                        Existing Unit
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setRegisterForm({ ...registerForm, assignmentMode: "custom" })}
+                      style={{
+                        padding: "4px 10px",
+                        fontSize: 11,
+                        fontWeight: 700,
+                        borderRadius: 6,
+                        border: "1px solid #cbd5e1",
+                        cursor: "pointer",
+                        background: registerForm.assignmentMode === "custom" ? "#0284c7" : "#fff",
+                        color: registerForm.assignmentMode === "custom" ? "#fff" : "#475569",
+                      }}
+                    >
+                      Enter Apartment / House #
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setRegisterForm({ ...registerForm, assignmentMode: "none" })}
+                      style={{
+                        padding: "4px 10px",
+                        fontSize: 11,
+                        fontWeight: 700,
+                        borderRadius: 6,
+                        border: "1px solid #cbd5e1",
+                        cursor: "pointer",
+                        background: registerForm.assignmentMode === "none" ? "#475569" : "#fff",
+                        color: registerForm.assignmentMode === "none" ? "#fff" : "#475569",
+                      }}
+                    >
+                      Assign Later
+                    </button>
+                  </div>
+                </div>
+
+                {registerForm.assignmentMode === "existing" && (
+                  <select
+                    value={registerForm.apartmentId}
+                    onChange={(e) => setRegisterForm({ ...registerForm, apartmentId: e.target.value })}
+                    style={{ width: "100%", padding: "8px 10px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 13, background: "#fff" }}
+                  >
+                    <option value="">-- Select Apartment &amp; House Number --</option>
+                    {apartments.map((a) => (
+                      <option key={a.apartmentId} value={a.apartmentId} disabled={Boolean(a.assignedMeterId)}>
+                        {a.propertyName} · {a.buildingName} · House/Unit {a.unitNumber}
+                        {a.assignedMeterNumber ? ` (Meter ${a.assignedMeterNumber})` : ""}
+                      </option>
+                    ))}
+                  </select>
+                )}
+
+                {registerForm.assignmentMode === "custom" && (
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8 }}>
+                    <input
+                      type="text"
+                      placeholder="Apartment / Estate Name"
+                      value={registerForm.propertyName}
+                      onChange={(e) => setRegisterForm({ ...registerForm, propertyName: e.target.value })}
+                      style={{ width: "100%", padding: "8px 10px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 13, background: "#fff" }}
+                    />
+                    <input
+                      type="text"
+                      placeholder="Building / Block (opt.)"
+                      value={registerForm.buildingName}
+                      onChange={(e) => setRegisterForm({ ...registerForm, buildingName: e.target.value })}
+                      style={{ width: "100%", padding: "8px 10px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 13, background: "#fff" }}
+                    />
+                    <input
+                      type="text"
+                      placeholder="House / Unit # (e.g. A1)"
+                      value={registerForm.unitNumber}
+                      onChange={(e) => setRegisterForm({ ...registerForm, unitNumber: e.target.value })}
+                      style={{ width: "100%", padding: "8px 10px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 13, background: "#fff" }}
+                    />
+                  </div>
+                )}
+
+                {registerForm.assignmentMode === "none" && (
+                  <p style={{ fontSize: 12, color: "#64748b", margin: 0 }}>
+                    You can assign or edit the Apartment &amp; House Number anytime by clicking the Edit button on the meter row.
+                  </p>
+                )}
+              </div>
+
+              {tariffs.length > 0 && (
+                <div style={{ marginBottom: 14 }}>
+                  <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#334155", marginBottom: 6 }}>
+                    Water Tariff Override (optional — defaults to Apartment/Property/Global)
+                  </label>
+                  <select
+                    value={registerForm.tariffId}
+                    onChange={(e) => setRegisterForm({ ...registerForm, tariffId: e.target.value })}
+                    style={{ width: "100%", padding: "9px 12px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 13, background: "#fff" }}
+                  >
+                    <option value="">Auto-resolve from Apartment / Property / Global Tariff</option>
+                    {tariffs.map((t) => (
+                      <option key={t.id} value={t.id}>
+                        {t.name} ({t.isTiered ? "Tiered" : `KES ${t.unitRate}/m³`})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
               <div style={{ marginBottom: 14 }}>
                 <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#334155", marginBottom: 6 }}>
                   Notes / Location Details
@@ -1214,24 +1531,121 @@ export default function WaterMetersPage() {
             )}
 
             <form onSubmit={handleTransfer}>
-              <div style={{ marginBottom: 16 }}>
-                <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#334155", marginBottom: 6 }}>
-                  Target Apartment ID (or leave blank to unassign)
-                </label>
-                <input
-                  type="text"
-                  placeholder="Enter Apartment GUID or leave empty to unassign"
-                  value={transferApartmentId}
-                  onChange={(e) => setTransferApartmentId(e.target.value)}
+              <div style={{ display: "flex", gap: 6, marginBottom: 12, flexWrap: "wrap" }}>
+                {apartments.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setTransferMode("existing")}
+                    style={{
+                      padding: "6px 12px",
+                      fontSize: 12,
+                      fontWeight: 700,
+                      borderRadius: 6,
+                      border: "1px solid #cbd5e1",
+                      cursor: "pointer",
+                      background: transferMode === "existing" ? "#0284c7" : "#fff",
+                      color: transferMode === "existing" ? "#fff" : "#475569",
+                    }}
+                  >
+                    Select Existing House
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setTransferMode("custom")}
                   style={{
-                    width: "100%",
-                    padding: "9px 12px",
-                    borderRadius: 8,
+                    padding: "6px 12px",
+                    fontSize: 12,
+                    fontWeight: 700,
+                    borderRadius: 6,
                     border: "1px solid #cbd5e1",
-                    fontSize: 14,
+                    cursor: "pointer",
+                    background: transferMode === "custom" ? "#0284c7" : "#fff",
+                    color: transferMode === "custom" ? "#fff" : "#475569",
                   }}
-                />
+                >
+                  New Apartment / House #
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTransferMode("unassign");
+                    setTransferApartmentId("");
+                  }}
+                  style={{
+                    padding: "6px 12px",
+                    fontSize: 12,
+                    fontWeight: 700,
+                    borderRadius: 6,
+                    border: "1px solid #cbd5e1",
+                    cursor: "pointer",
+                    background: transferMode === "unassign" ? "#dc2626" : "#fff",
+                    color: transferMode === "unassign" ? "#fff" : "#475569",
+                  }}
+                >
+                  Unassign
+                </button>
               </div>
+
+              {transferMode === "existing" && (
+                <div style={{ marginBottom: 16 }}>
+                  <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#334155", marginBottom: 6 }}>
+                    Target Apartment &amp; House Number
+                  </label>
+                  <select
+                    value={transferApartmentId}
+                    onChange={(e) => setTransferApartmentId(e.target.value)}
+                    style={{ width: "100%", padding: "9px 12px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 14, background: "#fff" }}
+                  >
+                    <option value="">-- Choose Apartment &amp; House Number --</option>
+                    {apartments.map((a) => (
+                      <option
+                        key={a.apartmentId}
+                        value={a.apartmentId}
+                        disabled={Boolean(a.assignedMeterId && a.assignedMeterId !== showTransferModal.id)}
+                      >
+                        {a.propertyName} · {a.buildingName} · House/Unit {a.unitNumber}
+                        {a.assignedMeterNumber ? ` (${a.assignedMeterNumber})` : ""}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
+              {transferMode === "custom" && (
+                <div style={{ display: "grid", gap: 10, marginBottom: 16 }}>
+                  <input
+                    type="text"
+                    placeholder="Apartment / Property Name (e.g. Kilimani Heights)"
+                    value={transferPropertyName}
+                    onChange={(e) => setTransferPropertyName(e.target.value)}
+                    style={{ width: "100%", padding: "9px 12px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 14 }}
+                  />
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+                    <input
+                      type="text"
+                      placeholder="Building / Block (optional)"
+                      value={transferBuildingName}
+                      onChange={(e) => setTransferBuildingName(e.target.value)}
+                      style={{ width: "100%", padding: "9px 12px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 14 }}
+                    />
+                    <input
+                      type="text"
+                      required
+                      placeholder="House / Unit Number * (e.g. Hse 4)"
+                      value={transferUnitNumber}
+                      onChange={(e) => setTransferUnitNumber(e.target.value)}
+                      style={{ width: "100%", padding: "9px 12px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 14 }}
+                    />
+                  </div>
+                </div>
+              )}
+
+              {transferMode === "unassign" && (
+                <p style={{ fontSize: 13, color: "#64748b", margin: "0 0 16px" }}>
+                  This will unlink meter <strong>{showTransferModal.meterNumber}</strong> from its current house/unit.
+                </p>
+              )}
 
               <div style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
                 <button
@@ -1254,7 +1668,7 @@ export default function WaterMetersPage() {
                   disabled={submitting}
                   style={{
                     padding: "9px 20px",
-                    background: "#0284c7",
+                    background: transferMode === "unassign" ? "#dc2626" : "#0284c7",
                     border: "none",
                     borderRadius: 8,
                     fontWeight: 600,
@@ -1262,7 +1676,7 @@ export default function WaterMetersPage() {
                     cursor: "pointer",
                   }}
                 >
-                  {submitting ? "Saving..." : transferApartmentId ? "Transfer Meter" : "Unassign Meter"}
+                  {submitting ? "Saving..." : transferMode === "unassign" ? "Unassign Meter" : "Assign Meter"}
                 </button>
               </div>
             </form>
@@ -1455,13 +1869,31 @@ export default function WaterMetersPage() {
               </div>
 
               <div style={{ padding: 12, background: "#f8fafc", borderRadius: 8 }}>
-                <div style={{ fontSize: 11, fontWeight: 600, color: "#64748b" }}>Assigned Apartment</div>
+                <div style={{ fontSize: 11, fontWeight: 600, color: "#64748b" }}>Assigned Apartment &amp; House #</div>
                 <div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a", marginTop: 2 }}>
                   {showDetailModal.propertyName || "Unassigned"}
                 </div>
                 <div style={{ fontSize: 12, color: "#64748b" }}>
-                  {showDetailModal.unitNumber ? `Unit ${showDetailModal.unitNumber}` : "In storage"}
+                  {showDetailModal.unitNumber
+                    ? `${showDetailModal.buildingName ? `${showDetailModal.buildingName} · ` : ""}House/Unit ${showDetailModal.unitNumber}`
+                    : "In storage / not assigned"}
                 </div>
+                {showDetailModal.effectiveUnitRate != null && (
+                  <div style={{ fontSize: 12, color: "#059669", fontWeight: 700, marginTop: 4 }}>
+                    Tariff: {showDetailModal.tariffName || "Rate"} · KES {showDetailModal.effectiveUnitRate}/m³
+                  </div>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    const detail = showDetailModal;
+                    setShowDetailModal(null);
+                    openEditMeter(detail);
+                  }}
+                  style={{ marginTop: 8, padding: "5px 10px", fontSize: 12, fontWeight: 700, background: "#eef2ff", color: "#4338ca", border: "1px solid #c7d2fe", borderRadius: 6, cursor: "pointer" }}
+                >
+                  Edit Meter &amp; House Assignment
+                </button>
               </div>
             </div>
 
@@ -1638,6 +2070,12 @@ export default function WaterMetersPage() {
                   <div style={{ fontFamily: "monospace", fontSize: 20, fontWeight: 900, color: "#064e3b", letterSpacing: "1px" }}>
                     {vendModal.token}
                   </div>
+                  <div style={{ marginTop: 8, fontSize: 12 }}>
+                    Saved to{" "}
+                    <Link href="/dashboard/water/tokens" style={{ color: "#0369a1", fontWeight: 700, textDecoration: "underline" }}>
+                      Water Tokens Log →
+                    </Link>
+                  </div>
                 </div>
               )}
 
@@ -1655,6 +2093,261 @@ export default function WaterMetersPage() {
                   style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "9px 18px", borderRadius: 8, border: "none", background: "linear-gradient(135deg, #0284c7, #0ea5e9)", color: "#fff", fontSize: 13, fontWeight: 700, cursor: vendModal.loading ? "wait" : "pointer" }}
                 >
                   <Zap size={14} /> {vendModal.loading ? "Vending..." : "Vending"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Modal: Edit Water Meter */}
+      {editModal && (
+        <div style={{ position: "fixed", inset: 0, background: "rgba(15, 23, 42, 0.6)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000, padding: 16 }}>
+          <div className="responsive-modal" style={{ background: "#fff", borderRadius: 16, maxWidth: 560, width: "100%", maxHeight: "92vh", overflowY: "auto", boxShadow: "0 20px 25px -5px rgba(0,0,0,0.2)" }}>
+            <div style={{ padding: "18px 24px", borderBottom: "1px solid #e2e8f0", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <h2 style={{ fontSize: 18, fontWeight: 700, margin: 0, color: "#0f172a" }}>
+                Edit Meter — {editModal.meter.meterNumber}
+              </h2>
+              <button onClick={() => setEditModal(null)} style={{ background: "none", border: "none", cursor: "pointer", color: "#64748b" }}>
+                <X size={20} />
+              </button>
+            </div>
+
+            <form onSubmit={handleEditSave} style={{ padding: 24 }}>
+              {actionError && (
+                <div style={{ padding: "10px 14px", background: "#fef2f2", border: "1px solid #fecaca", borderRadius: 8, color: "#dc2626", fontSize: 13, marginBottom: 14 }}>
+                  {actionError}
+                </div>
+              )}
+
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 12 }}>
+                <div>
+                  <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "#334155", marginBottom: 4 }}>Meter Number *</label>
+                  <input
+                    type="text"
+                    required
+                    value={editModal.meterNumber}
+                    onChange={(e) => setEditModal({ ...editModal, meterNumber: e.target.value })}
+                    style={{ width: "100%", padding: "8px 10px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 13 }}
+                  />
+                </div>
+                <div>
+                  <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "#334155", marginBottom: 4 }}>Serial Number</label>
+                  <input
+                    type="text"
+                    value={editModal.serialNumber}
+                    onChange={(e) => setEditModal({ ...editModal, serialNumber: e.target.value })}
+                    style={{ width: "100%", padding: "8px 10px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 13 }}
+                  />
+                </div>
+              </div>
+
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 12 }}>
+                <div>
+                  <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "#334155", marginBottom: 4 }}>Manufacturer</label>
+                  <input
+                    type="text"
+                    value={editModal.manufacturer}
+                    onChange={(e) => setEditModal({ ...editModal, manufacturer: e.target.value })}
+                    style={{ width: "100%", padding: "8px 10px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 13 }}
+                  />
+                </div>
+                <div>
+                  <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "#334155", marginBottom: 4 }}>Model</label>
+                  <input
+                    type="text"
+                    value={editModal.model}
+                    onChange={(e) => setEditModal({ ...editModal, model: e.target.value })}
+                    style={{ width: "100%", padding: "8px 10px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 13 }}
+                  />
+                </div>
+              </div>
+
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 14 }}>
+                <div>
+                  <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "#334155", marginBottom: 4 }}>Meter Type</label>
+                  <select
+                    value={editModal.type}
+                    onChange={(e) => setEditModal({ ...editModal, type: e.target.value as MeterType })}
+                    style={{ width: "100%", padding: "8px 10px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 13, background: "#fff" }}
+                  >
+                    <option value="Prepaid">Prepaid</option>
+                    <option value="Postpaid">Postpaid</option>
+                    <option value="MonitoringOnly">Monitoring Only</option>
+                  </select>
+                </div>
+                <div>
+                  <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "#334155", marginBottom: 4 }}>Integration Type</label>
+                  <select
+                    value={editModal.integrationType}
+                    onChange={(e) => setEditModal({ ...editModal, integrationType: e.target.value as MeterIntegrationType })}
+                    style={{ width: "100%", padding: "8px 10px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 13, background: "#fff" }}
+                  >
+                    <option value="ApiIntegrated">API Integrated (Auto STS Token)</option>
+                    <option value="ManualToken">Manual Token Entry</option>
+                    <option value="MonitoringOnly">Monitoring Only</option>
+                  </select>
+                </div>
+              </div>
+
+              <div style={{ background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 10, padding: 12, marginBottom: 14 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8, flexWrap: "wrap", gap: 6 }}>
+                  <label style={{ fontSize: 13, fontWeight: 700, color: "#0f172a" }}>Apartment &amp; House Number</label>
+                  <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                    {apartments.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => setEditModal({ ...editModal, assignmentMode: "existing" })}
+                        style={{
+                          padding: "4px 10px",
+                          fontSize: 11,
+                          fontWeight: 700,
+                          borderRadius: 6,
+                          border: "1px solid #cbd5e1",
+                          cursor: "pointer",
+                          background: editModal.assignmentMode === "existing" ? "#0284c7" : "#fff",
+                          color: editModal.assignmentMode === "existing" ? "#fff" : "#475569",
+                        }}
+                      >
+                        Existing Unit
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setEditModal({ ...editModal, assignmentMode: "custom" })}
+                      style={{
+                        padding: "4px 10px",
+                        fontSize: 11,
+                        fontWeight: 700,
+                        borderRadius: 6,
+                        border: "1px solid #cbd5e1",
+                        cursor: "pointer",
+                        background: editModal.assignmentMode === "custom" ? "#0284c7" : "#fff",
+                        color: editModal.assignmentMode === "custom" ? "#fff" : "#475569",
+                      }}
+                    >
+                      Set / Change Apartment &amp; House #
+                    </button>
+                    {editModal.meter.currentApartmentId && (
+                      <button
+                        type="button"
+                        onClick={() => setEditModal({ ...editModal, assignmentMode: "unassign" })}
+                        style={{
+                          padding: "4px 10px",
+                          fontSize: 11,
+                          fontWeight: 700,
+                          borderRadius: 6,
+                          border: "1px solid #fecaca",
+                          cursor: "pointer",
+                          background: editModal.assignmentMode === "unassign" ? "#dc2626" : "#fff",
+                          color: editModal.assignmentMode === "unassign" ? "#fff" : "#dc2626",
+                        }}
+                      >
+                        Unassign
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                {editModal.assignmentMode === "keep" && (
+                  <p style={{ fontSize: 12, color: "#0369a1", margin: 0, fontWeight: 600 }}>
+                    Current: {editModal.meter.propertyName} · {editModal.meter.buildingName} · House/Unit {editModal.meter.unitNumber}
+                  </p>
+                )}
+
+                {editModal.assignmentMode === "existing" && (
+                  <select
+                    value={editModal.apartmentId}
+                    onChange={(e) => setEditModal({ ...editModal, apartmentId: e.target.value })}
+                    style={{ width: "100%", padding: "8px 10px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 13, background: "#fff" }}
+                  >
+                    <option value="">-- Select Apartment &amp; House Number --</option>
+                    {apartments.map((a) => (
+                      <option
+                        key={a.apartmentId}
+                        value={a.apartmentId}
+                        disabled={Boolean(a.assignedMeterId && a.assignedMeterId !== editModal.meter.id)}
+                      >
+                        {a.propertyName} · {a.buildingName} · House/Unit {a.unitNumber}
+                        {a.assignedMeterNumber && a.assignedMeterId !== editModal.meter.id ? ` (${a.assignedMeterNumber})` : ""}
+                      </option>
+                    ))}
+                  </select>
+                )}
+
+                {editModal.assignmentMode === "custom" && (
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8 }}>
+                    <input
+                      type="text"
+                      placeholder="Apartment / Property Name"
+                      value={editModal.propertyName}
+                      onChange={(e) => setEditModal({ ...editModal, propertyName: e.target.value })}
+                      style={{ width: "100%", padding: "8px 10px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 13, background: "#fff" }}
+                    />
+                    <input
+                      type="text"
+                      placeholder="Building / Block (opt.)"
+                      value={editModal.buildingName}
+                      onChange={(e) => setEditModal({ ...editModal, buildingName: e.target.value })}
+                      style={{ width: "100%", padding: "8px 10px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 13, background: "#fff" }}
+                    />
+                    <input
+                      type="text"
+                      placeholder="House / Unit #"
+                      value={editModal.unitNumber}
+                      onChange={(e) => setEditModal({ ...editModal, unitNumber: e.target.value })}
+                      style={{ width: "100%", padding: "8px 10px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 13, background: "#fff" }}
+                    />
+                  </div>
+                )}
+
+                {editModal.assignmentMode === "unassign" && (
+                  <p style={{ fontSize: 12, color: "#dc2626", margin: 0 }}>Meter will be unassigned from its current apartment &amp; house.</p>
+                )}
+              </div>
+
+              <div style={{ marginBottom: 12 }}>
+                <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "#334155", marginBottom: 4 }}>
+                  Tariff Override (KES / m³)
+                </label>
+                <select
+                  value={editModal.tariffId}
+                  onChange={(e) => setEditModal({ ...editModal, tariffId: e.target.value })}
+                  style={{ width: "100%", padding: "8px 10px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 13, background: "#fff" }}
+                >
+                  <option value="">Auto-resolve from Apartment / Property / Global Tariff</option>
+                  {tariffs.map((t) => (
+                    <option key={t.id} value={t.id}>
+                      {t.name} ({t.isTiered ? "Tiered" : `KES ${t.unitRate}/m³`})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div style={{ marginBottom: 16 }}>
+                <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "#334155", marginBottom: 4 }}>Notes</label>
+                <textarea
+                  rows={2}
+                  value={editModal.notes}
+                  onChange={(e) => setEditModal({ ...editModal, notes: e.target.value })}
+                  style={{ width: "100%", padding: "8px 10px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 13 }}
+                />
+              </div>
+
+              <div style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
+                <button
+                  type="button"
+                  onClick={() => setEditModal(null)}
+                  style={{ padding: "9px 16px", background: "#f1f5f9", border: "none", borderRadius: 8, fontWeight: 600, color: "#475569", cursor: "pointer" }}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  style={{ padding: "9px 20px", background: "#4338ca", border: "none", borderRadius: 8, fontWeight: 600, color: "#fff", cursor: "pointer" }}
+                >
+                  {submitting ? "Saving..." : "Save Meter"}
                 </button>
               </div>
             </form>
