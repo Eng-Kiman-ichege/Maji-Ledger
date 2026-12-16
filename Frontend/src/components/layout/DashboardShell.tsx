@@ -175,10 +175,10 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
               </div>
               <div style={{ display: "flex", flexDirection: "column" }}>
                 <span style={{ fontSize: 14, fontWeight: 900, lineHeight: 1.1, letterSpacing: "-0.3px" }}>
-                  {isProperty ? "PropertyLedger" : "Maji Ledger"}
+                  {isProperty ? "PropertyLedger" : "MajiLedger"}
                 </span>
                 <span style={{ fontSize: 9, color: "rgba(255,255,255,0.6)", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em" }}>
-                  {isProperty ? "Property Suite" : "Water Utility"}
+                  {isProperty ? "Property Management" : "Utility Management"}
                 </span>
               </div>
             </Link>

@@ -140,7 +140,7 @@ export default function LandlordWaterPage() {
       >
         <div>
           <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", color: "#bae6fd", marginBottom: 6 }}>
-            💧 Maji Ledger — Owner Utility Portal
+            💧 MajiLedger — Owner Utility Management Portal
           </div>
           <h1 style={{ fontSize: 24, fontWeight: 900, margin: 0 }}>Water Usage, Meters &amp; Revenue</h1>
           <p style={{ fontSize: 13, color: "rgba(255,255,255,0.78)", margin: "4px 0 0" }}>

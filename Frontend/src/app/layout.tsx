@@ -10,15 +10,15 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   title: {
-    default: "Maji Ledger — Prepaid Water Billing & Property Management",
-    template: "%s | Maji Ledger",
+    default: "PropertyLedger & MajiLedger — Utility Management & Property Operations",
+    template: "%s | MajiLedger",
   },
   description:
-    "Maji Ledger enables tenants to buy prepaid water tokens via mobile payment, while giving property owners full visibility into their portfolio.",
-  keywords: ["prepaid water", "water token", "billing", "property management", "M-Pesa", "Kenya"],
+    "MajiLedger & PropertyLedger enable tenants to buy prepaid water tokens via mobile payment, while giving property owners full visibility into their portfolio and utility management.",
+  keywords: ["prepaid water", "water token", "utility management", "property management", "M-Pesa"],
   openGraph: {
-    title: "Maji Ledger",
-    description: "Smart prepaid water billing and property management platform.",
+    title: "PropertyLedger & MajiLedger",
+    description: "Smart utility management and property operations platform by Space KC.",
     type: "website",
   },
 };

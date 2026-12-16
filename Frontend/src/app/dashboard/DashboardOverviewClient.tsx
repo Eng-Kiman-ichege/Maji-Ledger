@@ -250,7 +250,7 @@ export default function DashboardOverviewClient() {
                 📊 Admin Property Dashboard
               </div>
               <div style={{ background:"rgba(99,102,241,0.6)", borderRadius:6, padding:"4px 10px", fontSize:11, fontWeight:800, border:"1px solid rgba(255,255,255,0.2)" }}>
-                Property Suite
+                PropertyLedger
               </div>
             </div>
             <h1 style={{ fontSize:"clamp(22px, 3vw, 32px)", fontWeight:900, margin:"0 0 6px", letterSpacing:"-0.5px" }}>
@@ -271,7 +271,7 @@ export default function DashboardOverviewClient() {
               onClick={() => { setActiveSuite("water"); router.push("/dashboard/water"); }}
               style={{ display:"flex", alignItems:"center", gap:8, padding:"10px 18px", background:"rgba(255,255,255,0.1)", border:"1px solid rgba(255,255,255,0.2)", borderRadius:10, color:"rgba(255,255,255,0.8)", fontSize:13, fontWeight:600, cursor:"pointer" }}
             >
-              💧 Maji Ledger →
+              💧 MajiLedger →
             </button>
           </div>
         </div>

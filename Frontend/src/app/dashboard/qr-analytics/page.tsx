@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import QrAnalyticsClient from "./QrAnalyticsClient";
 
 export const metadata: Metadata = {
-  title: "Scan-to-Pay QR Analytics | Maji Ledger",
+  title: "Scan-to-Pay QR Analytics | MajiLedger",
   description: "Physical meter QR deployment traceability, conversion metrics, and fulfillment analytics.",
 };
 

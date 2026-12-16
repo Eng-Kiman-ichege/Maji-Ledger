@@ -44,7 +44,7 @@ export default function AdminIntegrationsPage() {
 
   // Test SMS State
   const [smsPhone, setSmsPhone] = useState("+2547");
-  const [smsMessage, setSmsMessage] = useState("Maji Ledger Test SMS: Your water vending & SMS gateway is active.");
+  const [smsMessage, setSmsMessage] = useState("MajiLedger Test SMS: Your utility vending & SMS gateway is active.");
   const [smsBusy, setSmsBusy] = useState(false);
   const [smsFeedback, setSmsFeedback] = useState<{ ok: boolean; text: string } | null>(null);
 
@@ -62,7 +62,7 @@ export default function AdminIntegrationsPage() {
 
   // Payment Config Form State
   const [newShortCode, setNewShortCode] = useState("174379");
-  const [newDisplayName, setNewDisplayName] = useState("Maji Ledger Daraja Sandbox");
+  const [newDisplayName, setNewDisplayName] = useState("MajiLedger Daraja Sandbox");
   const [newEnvironment, setNewEnvironment] = useState<"Sandbox" | "Production">("Sandbox");
   const [cfgBusy, setCfgBusy] = useState(false);
   const [cfgFeedback, setCfgFeedback] = useState<{ ok: boolean; text: string } | null>(null);

@@ -574,7 +574,7 @@ export default function WaterQrPage() {
               }}
             >
               <div style={{ fontSize: 13, fontWeight: 800, textTransform: "uppercase", color: "#0284c7", letterSpacing: "0.05em" }}>
-                MAJI LEDGER · PREPAID WATER
+                MAJILEDGER · PREPAID WATER
               </div>
               <div style={{ fontSize: 18, fontWeight: 800, color: "#0f172a", marginTop: 4 }}>
                 {stickerData?.propertyName || stickerMeter.propertyName || "Direct Water Meter"}

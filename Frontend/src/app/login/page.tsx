@@ -86,7 +86,7 @@ function LoginForm() {
 
   const features = isProperty
     ? ["Multi-property portfolio", "Tenant & lease management", "Rent invoicing & M-Pesa", "Maintenance tracking", "Role-based access control"]
-    : ["IEC 62055-41 STS tokens", "Instant M-Pesa vending", "Smart meter telemetry", "QR Scan-to-Pay", "5% auto-reconciliation"];
+    : ["IEC 62055-41 STS water tokens", "Instant M-Pesa vending 24/7", "No manual meter readings", "QR Scan-to-Pay", "Automatic monthly reconciliation"];
 
   return (
     <div className="login-container" style={{ display: "flex", minHeight: "100vh", width: "100%" }}>
@@ -105,10 +105,10 @@ function LoginForm() {
           </div>
           <div>
             <div style={{ fontSize: 20, fontWeight: 900, letterSpacing: "-0.4px", fontFamily: "'Plus Jakarta Sans', sans-serif", color: "#fff" }}>
-              {isProperty ? <>Property<span style={{ color: "#a5b4fc" }}>Ledger</span></> : <><span style={{ color: "#7dd3fc" }}>Maji</span> Ledger</>}
+              {isProperty ? <>Property<span style={{ color: "#a5b4fc" }}>Ledger</span></> : <><span style={{ color: "#7dd3fc" }}>Maji</span>Ledger</>}
             </div>
             <div style={{ fontSize: 10, color: "rgba(255,255,255,0.5)", fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase" }}>
-              {isProperty ? "Property Management" : "Smart Water Utility"}
+              {isProperty ? "Property Management" : "Utility Management"}
             </div>
           </div>
         </Link>
@@ -118,7 +118,7 @@ function LoginForm() {
             {isProperty ? (
               <>Your Property<br />Command Centre</>
             ) : (
-              <>Smart Water<br />Management Hub</>
+              <>Smart Utility<br />Management Hub</>
             )}
           </h1>
           <p style={{ fontSize: 15, color: "rgba(255,255,255,0.7)", lineHeight: 1.6, margin: "0 0 36px", maxWidth: 340 }}>
@@ -172,10 +172,10 @@ function LoginForm() {
             </div>
             <div>
               <div style={{ fontSize: 18, fontWeight: 900, color: "#0f172a", lineHeight: 1.1 }}>
-                {isProperty ? <>Property<span style={{ color: "#4f46e5" }}>Ledger</span></> : <><span style={{ color: "#0284c7" }}>Maji</span> Ledger</>}
+                {isProperty ? <>Property<span style={{ color: "#4f46e5" }}>Ledger</span></> : <><span style={{ color: "#0284c7" }}>Maji</span>Ledger</>}
               </div>
               <div style={{ fontSize: 9, color: "#64748b", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.08em" }}>
-                {isProperty ? "Property Management" : "Smart Water Utility"}
+                {isProperty ? "Property Management" : "Utility Management"}
               </div>
             </div>
           </div>
@@ -189,7 +189,7 @@ function LoginForm() {
                 color: isProperty ? "#fff" : "#64748b",
                 boxShadow: isProperty ? "0 2px 10px rgba(79,70,229,0.3)" : "none" }}
             >
-              <Building2 size={14} style={{ verticalAlign: "middle", marginRight: 6 }} />Property Suite
+              <Building2 size={14} style={{ verticalAlign: "middle", marginRight: 6 }} />PropertyLedger
             </button>
             <button
               onClick={() => setSelectedSuite("water")}
@@ -198,7 +198,7 @@ function LoginForm() {
                 color: !isProperty ? "#fff" : "#64748b",
                 boxShadow: !isProperty ? "0 2px 10px rgba(2,132,199,0.3)" : "none" }}
             >
-              <Droplets size={14} style={{ verticalAlign: "middle", marginRight: 6 }} />Maji Ledger
+              <Droplets size={14} style={{ verticalAlign: "middle", marginRight: 6 }} />MajiLedger
             </button>
           </div>
 
@@ -206,10 +206,10 @@ function LoginForm() {
           <div className="login-card" style={{ background: "#fff", borderRadius: 20, padding: "36px 36px 32px", boxShadow: "0 8px 48px -8px rgba(0,0,0,0.12)", border: "1px solid #e2e8f0" }}>
             <div style={{ marginBottom: 28 }}>
               <h2 style={{ fontSize: 24, fontWeight: 900, color: "#0f172a", letterSpacing: "-0.4px", margin: "0 0 6px", fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
-                Sign In to {isProperty ? "Property Suite" : "Maji Ledger"}
+                Sign In to {isProperty ? "PropertyLedger" : "MajiLedger"}
               </h2>
               <p style={{ fontSize: 13, color: "#64748b", margin: 0 }}>
-                {isProperty ? "Manage your properties, tenants & rent collection" : "Monitor smart meters, tokens & water revenue"}
+                {isProperty ? "Manage your properties, tenants & rent collection" : "Utility Management — smart water meters, STS tokens & payouts"}
               </p>
             </div>
 
@@ -274,7 +274,7 @@ function LoginForm() {
                     Authenticating…
                   </>
                 ) : (
-                  <>Sign In to {isProperty ? "Property Suite" : "Maji Ledger"} <ArrowRight size={16} /></>
+                  <>Sign In to {isProperty ? "PropertyLedger" : "MajiLedger"} <ArrowRight size={16} /></>
                 )}
               </button>
 
@@ -283,13 +283,13 @@ function LoginForm() {
 
             <div style={{ marginTop: 20, padding: "14px 16px", background: brandLight, borderRadius: 10, border: `1px solid ${brandLightBorder}` }}>
               <div style={{ fontSize: 11, fontWeight: 700, color: brandTextAccent, textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 8 }}>
-                {isProperty ? "🏢 Property Suite" : "💧 Maji Ledger"} — Portal Access
+                {isProperty ? "🏢 PropertyLedger" : "💧 MajiLedger"} — Portal Access
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
                 {isProperty ? (
                   <div style={{ fontSize: 12, color: "#64748b" }}><strong style={{ color: "#334155" }}>Admin/Manager:</strong> admin@majiledger.com · Admin@123456</div>
                 ) : (
-                  <div style={{ fontSize: 12, color: "#64748b" }}><strong style={{ color: "#334155" }}>Water Admin:</strong> admin@majiledger.com · Admin@123456</div>
+                  <div style={{ fontSize: 12, color: "#64748b" }}><strong style={{ color: "#334155" }}>Utility Admin:</strong> admin@majiledger.com · Admin@123456</div>
                 )}
                 <div style={{ fontSize: 11, color: "#64748b" }}>
                   <strong style={{ color: "#334155" }}>Property Owners:</strong> Sign in with the email &amp; password provisioned in User Management to access your scoped Rentals &amp; Water Usage portal.

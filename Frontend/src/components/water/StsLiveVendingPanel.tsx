@@ -155,7 +155,7 @@ export default function StsLiveVendingPanel({ onTokenIssued }: { onTokenIssued?:
               Direct STS Token Vending &amp; Maintenance
             </h2>
             <p style={{ fontSize: 12, color: "#64748b", margin: "2px 0 0" }}>
-              Generate recharge, clear-credit, and clear-tamper 20-digit STS tokens directly from Maji Ledger
+              Generate recharge, clear-credit, and clear-tamper 20-digit STS tokens directly from MajiLedger
             </p>
           </div>
         </div>

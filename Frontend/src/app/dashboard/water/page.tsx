@@ -120,7 +120,7 @@ export default function WaterDashboardPage() {
     return (
       <div style={{ display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", minHeight:"60vh", gap:16 }}>
         <div style={{ width:52, height:52, borderRadius:"50%", border:"4px solid #e0f2fe", borderTopColor:"#0284c7", animation:"spin 0.8s linear infinite" }} />
-        <p style={{ color:"#0284c7", fontWeight:700, fontSize:15 }}>Loading Maji Ledger…</p>
+        <p style={{ color:"#0284c7", fontWeight:700, fontSize:15 }}>Loading MajiLedger…</p>
         <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
       </div>
     );
@@ -153,7 +153,7 @@ export default function WaterDashboardPage() {
           <div>
             <div style={{ display:"flex", alignItems:"center", gap:10, marginBottom:10 }}>
               <div style={{ background:"rgba(255,255,255,0.15)", borderRadius:10, padding:"6px 12px", fontSize:11, fontWeight:700, letterSpacing:"0.08em", textTransform:"uppercase" }}>
-                💧 Maji Ledger Suite
+                💧 MajiLedger · Utility Management
               </div>
               <div style={{ background:"rgba(14,165,233,0.5)", borderRadius:6, padding:"4px 10px", fontSize:11, fontWeight:800, border:"1px solid rgba(255,255,255,0.2)" }}>
                 Active Workspace
@@ -172,7 +172,7 @@ export default function WaterDashboardPage() {
             </button>
             <button onClick={() => { setActiveSuite("property"); router.push("/dashboard"); }}
               style={{ display:"flex", alignItems:"center", gap:8, padding:"10px 18px", background:"rgba(255,255,255,0.1)", border:"1px solid rgba(255,255,255,0.2)", borderRadius:10, color:"rgba(255,255,255,0.8)", fontSize:13, fontWeight:600, cursor:"pointer" }}>
-              🏢 Property Suite →
+              🏢 PropertyLedger →
             </button>
           </div>
         </div>

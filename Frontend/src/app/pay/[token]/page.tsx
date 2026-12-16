@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import ScanToPayClient from "./ScanToPayClient";
 
 export const metadata: Metadata = {
-  title: "Scan to Pay | Maji Ledger",
+  title: "Scan to Pay | MajiLedger",
   description: "Securely pay for prepaid water units with verified meter and property destination.",
 };
 
@@ -86,7 +86,7 @@ export default function ScanToPayPage({ params }: PageProps) {
       </Suspense>
 
       <footer style={{ marginTop: 24, textAlign: "center", fontSize: 12, color: "var(--color-text-dim)", zIndex: 10 }}>
-        🔒 256-Bit SSL Encrypted &bull; Authoritative STS Token Dispenser &bull; Maji Ledger
+        🔒 256-Bit SSL Encrypted &bull; Authoritative STS Token Dispenser &bull; MajiLedger &bull; Space KC
       </footer>
     </main>
   );

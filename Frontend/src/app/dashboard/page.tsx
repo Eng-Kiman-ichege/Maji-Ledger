@@ -3,9 +3,9 @@ import { Suspense } from "react";
 import DashboardOverviewClient from "./DashboardOverviewClient";
 
 export const metadata: Metadata = {
-  title: "Dashboard | Maji Ledger",
+  title: "Dashboard | MajiLedger",
   description:
-    "Maji Ledger management dashboard — live overview of properties, meters, payments, and tokens.",
+    "MajiLedger management dashboard — live overview of properties, meters, payments, and tokens.",
 };
 
 export default function DashboardPage() {

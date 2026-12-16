@@ -184,7 +184,7 @@ export default function StsUseTypesPanel() {
 
       {!stsLive ? (
         <div style={{ padding: 20, background: "#f8fafc", borderRadius: 12, border: "1px dashed #cbd5e1", fontSize: 13, color: "#64748b", textAlign: "center" }}>
-          Enable <code>StsVending:Enabled = true</code> with your STS credentials in User Secrets to view and manage live STS Use Types from Maji Ledger.
+          Enable <code>StsVending:Enabled = true</code> with your STS credentials in User Secrets to view and manage live STS Use Types from MajiLedger.
         </div>
       ) : loading ? (
         <div style={{ padding: 24, textAlign: "center", color: "#64748b", fontSize: 13 }}>Loading STS Use Types...</div>

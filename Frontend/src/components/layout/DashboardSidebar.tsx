@@ -84,7 +84,7 @@ export default function DashboardSidebar({ mobileOpen = false, onClose }: Dashbo
       targetSuite === "property"
         ? isOwner ? "/dashboard/landlord" : isTenant ? "/dashboard/tenant" : "/dashboard"
         : isOwner ? "/dashboard/landlord/water" : isTenant ? "/dashboard/tenant/water" : "/dashboard/water";
-    startNavigation(targetPath, targetSuite === "property" ? "Property Suite" : "Maji Ledger");
+    startNavigation(targetPath, targetSuite === "property" ? "PropertyLedger" : "MajiLedger");
     router.push(targetPath);
   };
 
@@ -276,11 +276,11 @@ export default function DashboardSidebar({ mobileOpen = false, onClose }: Dashbo
                 {isProperty ? (
                   <>Property<span style={{ color: "#a5b4fc" }}>Ledger</span></>
                 ) : (
-                  <><span style={{ color: "#7dd3fc" }}>Maji</span> Ledger</>
+                  <><span style={{ color: "#7dd3fc" }}>Maji</span>Ledger</>
                 )}
               </div>
               <div style={{ fontSize: 9, color: "rgba(255,255,255,0.4)", fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                {isProperty ? "Property Management" : "Smart Water Utility"}
+                {isProperty ? "Property Management" : "Utility Management"}
               </div>
             </div>
           </Link>
@@ -373,12 +373,12 @@ export default function DashboardSidebar({ mobileOpen = false, onClose }: Dashbo
           )
         ) : (
           isTenant ? (
-            renderNavSection("Prepaid Water", tenantWaterItems)
+            renderNavSection("Utility Management", tenantWaterItems)
           ) : isOwner ? (
-            renderNavSection("Water Management", landlordWaterItems)
+            renderNavSection("Utility Management", landlordWaterItems)
           ) : (
             <>
-              {renderNavSection("Prepaid Water Operations", waterMainItems)}
+              {renderNavSection("Utility Management", waterMainItems)}
               {renderNavSection("Infrastructure & Hardware", waterInfrastructureItems)}
             </>
           )

@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import UsersClient from "./UsersClient";
 
 export const metadata: Metadata = {
-  title: "User Management | Maji Ledger",
+  title: "User Management | MajiLedger",
   description: "Manage system administrators and property owner credentials with property-scoping access.",
 };
 

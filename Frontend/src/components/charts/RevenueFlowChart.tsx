@@ -130,14 +130,14 @@ export default function RevenueFlowChart({
             }}
             title={`Owner Payouts: ${ownerPercent}%`}
           />
-          {/* Maji Ledger Platform Fee */}
+          {/* MajiLedger Platform Fee */}
           <div
             style={{
               width: `${platformPercent}%`,
               background: "linear-gradient(90deg, #059669 0%, #34d399 100%)",
               transition: "width 0.6s ease",
             }}
-            title={`Maji Ledger Platform Fee: ${platformPercent}%`}
+            title={`MajiLedger Platform Fee: ${platformPercent}%`}
           />
           {/* Gateway & SMS */}
           <div
@@ -167,7 +167,7 @@ export default function RevenueFlowChart({
           </span>
           <span style={{ display: "flex", alignItems: "center", gap: 5 }}>
             <span style={{ width: 8, height: 8, borderRadius: "50%", background: "#059669" }} />
-            Maji Ledger Fee ({platformPercent}%)
+            MajiLedger Fee ({platformPercent}%)
           </span>
           <span style={{ display: "flex", alignItems: "center", gap: 5 }}>
             <span style={{ width: 8, height: 8, borderRadius: "50%", background: "#f59e0b" }} />
@@ -268,7 +268,7 @@ export default function RevenueFlowChart({
           </div>
         </div>
 
-        {/* Maji Ledger Platform Margin */}
+        {/* MajiLedger Platform Margin */}
         <div
           style={{
             padding: "14px 16px",
@@ -278,7 +278,7 @@ export default function RevenueFlowChart({
           }}
         >
           <div style={{ fontSize: 11, fontWeight: 700, color: "#047857", textTransform: "uppercase" }}>
-            Maji Ledger Net Profit
+            MajiLedger Net Profit
           </div>
           <div
             style={{
