@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
+using MajiLedger.Application.Common.Exceptions;
 using MajiLedger.Application.Common.Interfaces;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -296,9 +297,9 @@ public class HttpStsTokenService : IStsTokenService, IStsManagementService
     private void EnsureConfigured()
     {
         if (string.IsNullOrWhiteSpace(_options.BaseUrl))
-            throw new InvalidOperationException("StsVending:BaseUrl is not configured.");
+            throw new ExternalGatewayException("StsVending:BaseUrl is not configured.");
         if (string.IsNullOrWhiteSpace(_options.UserId) || string.IsNullOrWhiteSpace(_options.Password))
-            throw new InvalidOperationException("StsVending:UserId and StsVending:Password must be configured via User Secrets or environment variables.");
+            throw new ExternalGatewayException("StsVending:UserId and StsVending:Password must be configured via User Secrets or environment variables.");
     }
 
     private async Task<string> SendGetAsync(string relativeUrl, string operation, CancellationToken ct)
@@ -314,7 +315,7 @@ public class HttpStsTokenService : IStsTokenService, IStsManagementService
         if (!isHttpSuccess)
         {
             _logger.LogError("STS API {Operation} failed with HTTP {StatusCode}.", operation, statusCode);
-            throw new InvalidOperationException($"STS API {operation} failed with HTTP {statusCode}.");
+            throw new ExternalGatewayException($"STS API {operation} failed with HTTP {statusCode}.", statusCode);
         }
 
         if (string.IsNullOrWhiteSpace(body)) return;
@@ -328,7 +329,7 @@ public class HttpStsTokenService : IStsTokenService, IStsManagementService
             {
                 var message = root.TryGetProperty("Message", out var msgEl) ? msgEl.GetString() : "Unknown STS error";
                 _logger.LogError("STS API {Operation} returned Code {Code}: {Message}", operation, code, message);
-                throw new InvalidOperationException($"STS API {operation} returned Code {code}: {message}");
+                throw new ExternalGatewayException($"STS API {operation} returned Code {code}: {message}", code);
             }
         }
     }

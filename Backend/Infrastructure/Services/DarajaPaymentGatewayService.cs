@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
+using MajiLedger.Application.Common.Exceptions;
 using MajiLedger.Application.Common.Interfaces;
 using MajiLedger.Domain.Enums;
 using Microsoft.Extensions.Logging;
@@ -128,7 +129,6 @@ public class DarajaPaymentGatewayService : IPaymentGatewayService, IDarajaManage
         var desc = string.IsNullOrWhiteSpace(transactionDesc) ? "Water Token" : transactionDesc.Trim();
         if (desc.Length > 13) desc = desc[..13];
 
-        var token = await GetAccessTokenAsync(ct);
         var payload = new
         {
             BusinessShortCode = _options.BusinessShortCode.Trim(),
@@ -144,17 +144,12 @@ public class DarajaPaymentGatewayService : IPaymentGatewayService, IDarajaManage
             TransactionDesc = desc
         };
 
-        using var req = new HttpRequestMessage(HttpMethod.Post, "mpesa/stkpush/v1/processrequest");
-        req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
-        req.Content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
+        var (statusCode, isSuccess, body) = await PostAuthorizedJsonAsync("mpesa/stkpush/v1/processrequest", payload, ct);
 
-        using var resp = await _httpClient.SendAsync(req, ct);
-        var body = await resp.Content.ReadAsStringAsync(ct);
-
-        if (!resp.IsSuccessStatusCode)
+        if (!isSuccess)
         {
-            _logger.LogError("Daraja STK Push HTTP {Status}: {Body}", (int)resp.StatusCode, body);
-            throw new InvalidOperationException($"M-Pesa Daraja STK Push failed ({(int)resp.StatusCode}): {ExtractDarajaError(body)}");
+            _logger.LogError("Daraja STK Push HTTP {Status}: {Body}", statusCode, body);
+            throw BuildDarajaGatewayException("M-Pesa Daraja STK Push", statusCode, body);
         }
 
         using var doc = JsonDocument.Parse(body);
@@ -167,7 +162,7 @@ public class DarajaPaymentGatewayService : IPaymentGatewayService, IDarajaManage
 
         if (responseCode != "0" || string.IsNullOrWhiteSpace(checkoutId))
         {
-            throw new InvalidOperationException($"M-Pesa Daraja rejected STK Push ({responseCode}): {responseDesc ?? body}");
+            throw new ExternalGatewayException($"M-Pesa Daraja rejected STK Push ({responseCode}): {responseDesc ?? body}", statusCode, responseCode);
         }
 
         _logger.LogInformation("Daraja STK Push initiated: CheckoutRequestID={CheckoutId}, Phone={Phone}, Amount={Amount}",
@@ -190,8 +185,6 @@ public class DarajaPaymentGatewayService : IPaymentGatewayService, IDarajaManage
         var timestamp = DateTimeOffset.UtcNow.ToOffset(TimeSpan.FromHours(3)).ToString("yyyyMMddHHmmss", CultureInfo.InvariantCulture);
         var rawPassword = $"{_options.BusinessShortCode.Trim()}{_options.Passkey}{timestamp}";
         var password = Convert.ToBase64String(Encoding.UTF8.GetBytes(rawPassword));
-        var token = await GetAccessTokenAsync(ct);
-
         var payload = new
         {
             BusinessShortCode = _options.BusinessShortCode.Trim(),
@@ -200,12 +193,7 @@ public class DarajaPaymentGatewayService : IPaymentGatewayService, IDarajaManage
             CheckoutRequestID = checkoutRequestId.Trim()
         };
 
-        using var req = new HttpRequestMessage(HttpMethod.Post, "mpesa/stkpushquery/v1/query");
-        req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
-        req.Content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
-
-        using var resp = await _httpClient.SendAsync(req, ct);
-        var body = await resp.Content.ReadAsStringAsync(ct);
+        var (statusCode, _, body) = await PostAuthorizedJsonAsync("mpesa/stkpushquery/v1/query", payload, ct);
 
         using var doc = JsonDocument.Parse(body);
         var root = doc.RootElement;
@@ -219,7 +207,7 @@ public class DarajaPaymentGatewayService : IPaymentGatewayService, IDarajaManage
             {
                 return new DarajaStkQueryResult(false, false, checkoutRequestId, null, errMsg, body);
             }
-            throw new InvalidOperationException($"Daraja STK Query error ({errorCode}): {errMsg}");
+            throw BuildDarajaGatewayException("Daraja STK Query", statusCode, body);
         }
 
         var resultCode = GetJsonString(root, "ResultCode");
@@ -251,15 +239,17 @@ public class DarajaPaymentGatewayService : IPaymentGatewayService, IDarajaManage
             : (string.IsNullOrWhiteSpace(_options.C2BResponseType) ? "Completed" : _options.C2BResponseType.Trim());
 
         if (string.IsNullOrWhiteSpace(shortCode))
-            throw new InvalidOperationException("MpesaDaraja:BusinessShortCode or MpesaDaraja:C2BShortCode must be configured.");
+            throw new ExternalGatewayException("MpesaDaraja:BusinessShortCode or MpesaDaraja:C2BShortCode must be configured.");
         if (string.IsNullOrWhiteSpace(valUrl) || string.IsNullOrWhiteSpace(confUrl))
-            throw new InvalidOperationException("C2B ValidationUrl and ConfirmationUrl are required to register URLs with Safaricom Daraja.");
+            throw new ValidationException("C2B ValidationUrl and ConfirmationUrl are required to register URLs with Safaricom Daraja.");
+
+        ValidatePublicHttpsUrl(valUrl, "C2B ValidationUrl");
+        ValidatePublicHttpsUrl(confUrl, "C2B ConfirmationUrl");
 
         var endpoint = string.Equals(_options.Environment, "Production", StringComparison.OrdinalIgnoreCase)
             ? "mpesa/c2b/v2/registerurl"
             : "mpesa/c2b/v1/registerurl";
 
-        var token = await GetAccessTokenAsync(ct);
         var payload = new
         {
             ShortCode = shortCode,
@@ -268,16 +258,11 @@ public class DarajaPaymentGatewayService : IPaymentGatewayService, IDarajaManage
             ValidationURL = valUrl
         };
 
-        using var req = new HttpRequestMessage(HttpMethod.Post, endpoint);
-        req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
-        req.Content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
+        var (statusCode, isSuccess, body) = await PostAuthorizedJsonAsync(endpoint, payload, ct);
 
-        using var resp = await _httpClient.SendAsync(req, ct);
-        var body = await resp.Content.ReadAsStringAsync(ct);
-
-        if (!resp.IsSuccessStatusCode)
+        if (!isSuccess)
         {
-            throw new InvalidOperationException($"Daraja C2B RegisterURL failed ({(int)resp.StatusCode}): {ExtractDarajaError(body)}");
+            throw BuildDarajaGatewayException("Daraja C2B RegisterURL", statusCode, body);
         }
 
         using var doc = JsonDocument.Parse(body);
@@ -307,6 +292,56 @@ public class DarajaPaymentGatewayService : IPaymentGatewayService, IDarajaManage
         throw new ArgumentException($"Invalid Kenyan M-Pesa phone number '{phone}'. Use 07XXXXXXXX, 01XXXXXXXX, or 2547XXXXXXXX.", nameof(phone));
     }
 
+    private async Task<(int StatusCode, bool IsSuccess, string Body)> PostAuthorizedJsonAsync(
+        string relativeUrl,
+        object payload,
+        CancellationToken ct)
+    {
+        var jsonPayload = JsonSerializer.Serialize(payload);
+        var token = await GetAccessTokenAsync(ct);
+
+        var result = await SendOnceAsync(relativeUrl, jsonPayload, token, ct);
+        if (!result.IsSuccess && IsInvalidAccessTokenError(result.StatusCode, result.Body))
+        {
+            InvalidateCachedToken();
+            var fresh = await AcquireAccessTokenAsync(forceRefresh: true, ct);
+            result = await SendOnceAsync(relativeUrl, jsonPayload, fresh.Token, ct);
+        }
+
+        return result;
+    }
+
+    private async Task<(int StatusCode, bool IsSuccess, string Body)> SendOnceAsync(
+        string relativeUrl,
+        string jsonPayload,
+        string token,
+        CancellationToken ct)
+    {
+        using var req = new HttpRequestMessage(HttpMethod.Post, relativeUrl);
+        req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        req.Content = new StringContent(jsonPayload, Encoding.UTF8, "application/json");
+
+        using var resp = await _httpClient.SendAsync(req, ct);
+        var body = await resp.Content.ReadAsStringAsync(ct);
+        return ((int)resp.StatusCode, resp.IsSuccessStatusCode, body);
+    }
+
+    private void InvalidateCachedToken()
+    {
+        _cachedToken = null;
+        _tokenExpiresAtUtc = DateTimeOffset.MinValue;
+    }
+
+    private static bool IsInvalidAccessTokenError(int statusCode, string body)
+    {
+        if (statusCode == 401)
+            return true;
+        if (string.IsNullOrWhiteSpace(body))
+            return false;
+        return body.Contains("404.001.03", StringComparison.OrdinalIgnoreCase) ||
+               body.Contains("Invalid Access Token", StringComparison.OrdinalIgnoreCase);
+    }
+
     private async Task<string> GetAccessTokenAsync(CancellationToken ct)
     {
         if (!string.IsNullOrWhiteSpace(_cachedToken) && DateTimeOffset.UtcNow < _tokenExpiresAtUtc)
@@ -334,7 +369,7 @@ public class DarajaPaymentGatewayService : IPaymentGatewayService, IDarajaManage
             if (!resp.IsSuccessStatusCode)
             {
                 _logger.LogError("Daraja OAuth failed ({Status}): {Body}", (int)resp.StatusCode, body);
-                throw new InvalidOperationException($"Daraja OAuth authentication failed ({(int)resp.StatusCode}): {ExtractDarajaError(body)}");
+                throw BuildDarajaGatewayException("Daraja OAuth authentication", (int)resp.StatusCode, body);
             }
 
             using var doc = JsonDocument.Parse(body);
@@ -343,7 +378,7 @@ public class DarajaPaymentGatewayService : IPaymentGatewayService, IDarajaManage
             var expiresInStr = GetJsonString(root, "expires_in");
 
             if (string.IsNullOrWhiteSpace(accessToken))
-                throw new InvalidOperationException($"Daraja OAuth response did not include access_token: {body}");
+                throw new ExternalGatewayException($"Daraja OAuth response did not include access_token: {body}", (int)resp.StatusCode);
 
             var expiresSeconds = int.TryParse(expiresInStr, out var secs) && secs > 120 ? secs - 60 : 3000;
             _cachedToken = accessToken;
@@ -360,16 +395,73 @@ public class DarajaPaymentGatewayService : IPaymentGatewayService, IDarajaManage
     private void EnsureOAuthConfigured()
     {
         if (string.IsNullOrWhiteSpace(_options.ConsumerKey) || string.IsNullOrWhiteSpace(_options.ConsumerSecret))
-            throw new InvalidOperationException("MpesaDaraja:ConsumerKey and MpesaDaraja:ConsumerSecret must be configured in User Secrets or environment variables.");
+            throw new ExternalGatewayException("MpesaDaraja:ConsumerKey and MpesaDaraja:ConsumerSecret must be configured in User Secrets or environment variables.");
     }
 
     private void EnsureStkConfigured()
     {
         EnsureOAuthConfigured();
         if (string.IsNullOrWhiteSpace(_options.BusinessShortCode) || string.IsNullOrWhiteSpace(_options.Passkey))
-            throw new InvalidOperationException("MpesaDaraja:BusinessShortCode and MpesaDaraja:Passkey must be configured.");
+            throw new ExternalGatewayException("MpesaDaraja:BusinessShortCode and MpesaDaraja:Passkey must be configured.");
         if (string.IsNullOrWhiteSpace(_options.CallbackUrl))
-            throw new InvalidOperationException("MpesaDaraja:CallbackUrl must be configured with a public HTTPS URL (e.g. your tunnel or domain + /api/v1/payments/daraja/stk-callback).");
+            throw new ExternalGatewayException("MpesaDaraja:CallbackUrl must be configured with a public HTTPS URL (e.g. your tunnel or domain + /api/v1/payments/daraja/stk-callback).");
+    }
+
+    private static void ValidatePublicHttpsUrl(string url, string label)
+    {
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) ||
+            uri.Scheme != Uri.UriSchemeHttps ||
+            uri.Host.Equals("localhost", StringComparison.OrdinalIgnoreCase) ||
+            uri.Host.Equals("127.0.0.1", StringComparison.OrdinalIgnoreCase))
+        {
+            throw new ValidationException(
+                $"Safaricom Daraja requires a public HTTPS URL for {label} (received '{url}'). Open the portal via your HTTPS DevTunnel or enter your public HTTPS base URL instead of localhost.");
+        }
+    }
+
+    private static ExternalGatewayException BuildDarajaGatewayException(string operation, int statusCode, string body)
+    {
+        var (errorCode, err) = ParseDarajaError(body);
+        var message = $"{operation} failed ({statusCode}): {err}";
+
+        if (string.Equals(errorCode, "404.001.03", StringComparison.OrdinalIgnoreCase) ||
+            err.Contains("Invalid Access Token", StringComparison.OrdinalIgnoreCase))
+        {
+            message += " — OAuth authentication succeeded, so verify on developer.safaricom.co.ke (My Apps → Products tab) that 'Lipa Na M-Pesa Sandbox' / 'M-Pesa Express' is attached and active for this app.";
+        }
+        else if (string.Equals(errorCode, "500.003.1001", StringComparison.OrdinalIgnoreCase) ||
+                 err.Contains("currently unreachable", StringComparison.OrdinalIgnoreCase))
+        {
+            message += " — Safaricom's Sandbox C2B simulator is temporarily unavailable upstream (STK Push testing does not depend on C2B registration).";
+        }
+        else if (err.Contains("Invalid ValidationURL", StringComparison.OrdinalIgnoreCase) ||
+                 err.Contains("Invalid ConfirmationURL", StringComparison.OrdinalIgnoreCase))
+        {
+            message += " — Safaricom requires public HTTPS URLs (localhost is rejected).";
+        }
+
+        return new ExternalGatewayException(message, statusCode, errorCode);
+    }
+
+    private static (string? ErrorCode, string ErrorMessage) ParseDarajaError(string body)
+    {
+        if (string.IsNullOrWhiteSpace(body))
+            return (null, "Empty response from Safaricom Daraja.");
+        try
+        {
+            using var doc = JsonDocument.Parse(body);
+            var root = doc.RootElement;
+            var code = GetJsonString(root, "errorCode") ?? GetJsonString(root, "ResponseCode");
+            var msg = GetJsonString(root, "errorMessage")
+                ?? GetJsonString(root, "ResponseDescription")
+                ?? GetJsonString(root, "ResultDesc")
+                ?? body;
+            return (code, msg);
+        }
+        catch
+        {
+            return (null, body);
+        }
     }
 
     private static string? GetJsonString(JsonElement root, string propertyName)
@@ -384,23 +476,5 @@ public class DarajaPaymentGatewayService : IPaymentGatewayService, IDarajaManage
             JsonValueKind.False => "false",
             _ => null
         };
-    }
-
-    private static string ExtractDarajaError(string body)
-    {
-        if (string.IsNullOrWhiteSpace(body)) return "Empty response from Safaricom Daraja.";
-        try
-        {
-            using var doc = JsonDocument.Parse(body);
-            var root = doc.RootElement;
-            return GetJsonString(root, "errorMessage")
-                ?? GetJsonString(root, "ResponseDescription")
-                ?? GetJsonString(root, "ResultDesc")
-                ?? body;
-        }
-        catch
-        {
-            return body;
-        }
     }
 }

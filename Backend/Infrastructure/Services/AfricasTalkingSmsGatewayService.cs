@@ -1,5 +1,6 @@
 using System.Net.Http.Headers;
 using System.Text.Json;
+using MajiLedger.Application.Common.Exceptions;
 using MajiLedger.Application.Common.Interfaces;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -61,7 +62,7 @@ public class AfricasTalkingSmsGatewayService : ISmsGatewayService, ISmsGatewayAd
     {
         var result = await SendSmsDetailedAsync(recipientPhone, message, cancellationToken);
         if (!result.Success)
-            throw new InvalidOperationException(result.ErrorMessage ?? "Africa's Talking SMS dispatch failed.");
+            throw new ExternalGatewayException(result.ErrorMessage ?? "Africa's Talking SMS dispatch failed.");
 
         return result.MessageId ?? $"AT-{Guid.NewGuid():N}"[..16];
     }
@@ -200,8 +201,8 @@ public class AfricasTalkingSmsGatewayService : ISmsGatewayService, ISmsGatewayAd
     private void EnsureConfigured()
     {
         if (string.IsNullOrWhiteSpace(_options.Username))
-            throw new InvalidOperationException("SmsGateway:Username must be configured (use 'sandbox' for Africa's Talking Sandbox).");
+            throw new ExternalGatewayException("SmsGateway:Username must be configured (use 'sandbox' for Africa's Talking Sandbox).");
         if (string.IsNullOrWhiteSpace(_options.ApiKey))
-            throw new InvalidOperationException("SmsGateway:ApiKey must be configured in User Secrets or environment variables.");
+            throw new ExternalGatewayException("SmsGateway:ApiKey must be configured in User Secrets or environment variables.");
     }
 }

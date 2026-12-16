@@ -67,6 +67,23 @@ public class ExceptionHandlingMiddleware(RequestDelegate next, ILogger<Exception
                 problemDetails.Detail = ex.Message;
                 break;
 
+            case ArgumentException ex:
+                response.StatusCode = (int)HttpStatusCode.BadRequest;
+                problemDetails.Status = response.StatusCode;
+                problemDetails.Title = "Invalid Request";
+                problemDetails.Detail = ex.Message;
+                break;
+
+            case ExternalGatewayException ex:
+                logger.LogWarning("External gateway error ({UpstreamStatus}): {Message}", ex.UpstreamStatusCode, ex.Message);
+                response.StatusCode = (int)HttpStatusCode.BadGateway;
+                problemDetails.Status = response.StatusCode;
+                problemDetails.Title = "External Gateway Error";
+                problemDetails.Detail = ex.Message;
+                if (!string.IsNullOrWhiteSpace(ex.ErrorCode))
+                    problemDetails.Extensions["gatewayErrorCode"] = ex.ErrorCode;
+                break;
+
             default:
                 logger.LogError(exception, "Unhandled exception occurred: {Message}", exception.Message);
                 response.StatusCode = (int)HttpStatusCode.InternalServerError;

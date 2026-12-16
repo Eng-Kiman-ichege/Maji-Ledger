@@ -2,6 +2,7 @@ using System.Net;
 using System.Text;
 using System.Text.Json;
 using FluentAssertions;
+using MajiLedger.Application.Common.Exceptions;
 using MajiLedger.Application.Features.Payments;
 using MajiLedger.Domain.Entities;
 using MajiLedger.Domain.Enums;
@@ -303,5 +304,78 @@ public class DarajaAndSmsIntegrationTests
 
         var rejectResult = await controller.DarajaC2BValidation(invalidPayload, CancellationToken.None) as OkObjectResult;
         JsonSerializer.Serialize(rejectResult!.Value).Should().Contain("C2B00012");
+    }
+
+    [Fact]
+    public async Task Daraja_InitiateStkPush_RefreshesTokenOnceOn404InvalidAccessToken_AndThrowsExternalGatewayException()
+    {
+        var oauthCount = 0;
+        var stkCount = 0;
+        var handler = new StubHttpMessageHandler((req, _) =>
+        {
+            if (req.RequestUri!.AbsolutePath.Contains("oauth/v1/generate"))
+            {
+                oauthCount++;
+                return new HttpResponseMessage(HttpStatusCode.OK)
+                {
+                    Content = new StringContent($$"""{"access_token":"tok_{{oauthCount}}","expires_in":"3599"}""", Encoding.UTF8, "application/json")
+                };
+            }
+
+            if (req.RequestUri!.AbsolutePath.Contains("mpesa/stkpush/v1/processrequest"))
+            {
+                stkCount++;
+                return new HttpResponseMessage(HttpStatusCode.NotFound)
+                {
+                    Content = new StringContent("""{"errorCode":"404.001.03","errorMessage":"Invalid Access Token"}""", Encoding.UTF8, "application/json")
+                };
+            }
+
+            return new HttpResponseMessage(HttpStatusCode.NotFound);
+        });
+
+        var options = Options.Create(new DarajaOptions
+        {
+            Enabled = true,
+            Environment = "Sandbox",
+            ConsumerKey = "ck",
+            ConsumerSecret = "cs",
+            BusinessShortCode = "174379",
+            Passkey = "pk",
+            CallbackUrl = "https://example.com/api/v1/payments/daraja/stk-callback"
+        });
+
+        var client = new HttpClient(handler) { BaseAddress = new Uri("https://sandbox.safaricom.co.ke/") };
+        var service = new DarajaPaymentGatewayService(client, options, NullLogger<DarajaPaymentGatewayService>.Instance);
+
+        var act = () => service.InitiateStkPushDetailedAsync("0712345678", 10m, "0152110203170");
+        var ex = await act.Should().ThrowAsync<ExternalGatewayException>();
+        ex.Which.ErrorCode.Should().Be("404.001.03");
+        ex.Which.Message.Should().Contain("Lipa Na M-Pesa Sandbox");
+        oauthCount.Should().Be(2);
+        stkCount.Should().Be(2);
+    }
+
+    [Fact]
+    public async Task Daraja_RegisterC2BUrls_RejectsLocalhostWithValidationException()
+    {
+        var handler = new StubHttpMessageHandler((_, _) => new HttpResponseMessage(HttpStatusCode.OK));
+        var options = Options.Create(new DarajaOptions
+        {
+            Enabled = true,
+            Environment = "Sandbox",
+            ConsumerKey = "ck",
+            ConsumerSecret = "cs",
+            BusinessShortCode = "174379"
+        });
+
+        var client = new HttpClient(handler) { BaseAddress = new Uri("https://sandbox.safaricom.co.ke/") };
+        var service = new DarajaPaymentGatewayService(client, options, NullLogger<DarajaPaymentGatewayService>.Instance);
+
+        var act = () => service.RegisterC2BUrlsAsync(
+            "http://localhost:3000/api/v1/payments/daraja/c2b/validation",
+            "http://localhost:3000/api/v1/payments/daraja/c2b/confirmation");
+
+        await act.Should().ThrowAsync<ValidationException>().WithMessage("*public HTTPS URL*");
     }
 }

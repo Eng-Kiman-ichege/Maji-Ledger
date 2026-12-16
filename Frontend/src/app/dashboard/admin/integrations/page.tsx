@@ -52,6 +52,7 @@ export default function AdminIntegrationsPage() {
   const [darajaBusy, setDarajaBusy] = useState(false);
   const [darajaFeedback, setDarajaFeedback] = useState<{ ok: boolean; text: string } | null>(null);
   const [originUrl, setOriginUrl] = useState("");
+  const [publicBaseUrl, setPublicBaseUrl] = useState("https://tl4sj92v-3000.eun1.devtunnels.ms");
   const [stkMeterId, setStkMeterId] = useState("");
   const [stkConfigId, setStkConfigId] = useState("");
   const [stkPhone, setStkPhone] = useState("07");
@@ -68,7 +69,11 @@ export default function AdminIntegrationsPage() {
 
   useEffect(() => {
     if (typeof window !== "undefined") {
-      setOriginUrl(window.location.origin);
+      const origin = window.location.origin;
+      setOriginUrl(origin);
+      if (origin.startsWith("https://") && !origin.includes("localhost") && !origin.includes("127.0.0.1")) {
+        setPublicBaseUrl(origin);
+      }
     }
     fetchAll();
   }, []);
@@ -85,13 +90,26 @@ export default function AdminIntegrationsPage() {
       setIntegrations(intRes || []);
       setSmsLogs(logsRes || []);
       setMeters(metersRes || []);
-      setConfigs(cfgRes || []);
+
+      const sortedConfigs = [...(cfgRes || [])].sort((a, b) => {
+        const aPlaceholder = a.businessShortCode === "000000" ? 1 : 0;
+        const bPlaceholder = b.businessShortCode === "000000" ? 1 : 0;
+        return aPlaceholder - bPlaceholder;
+      });
+      setConfigs(sortedConfigs);
+
       if (metersRes && metersRes.length > 0 && !stkMeterId) {
         setStkMeterId(metersRes[0].id);
       }
-      if (cfgRes && cfgRes.length > 0 && !stkConfigId) {
-        const active = cfgRes.find((c) => c.isActive) || cfgRes[0];
-        setStkConfigId(active.id);
+      if (sortedConfigs.length > 0) {
+        const current = sortedConfigs.find((c) => c.id === stkConfigId);
+        const preferred =
+          sortedConfigs.find((c) => c.isActive && c.businessShortCode !== "000000") ||
+          sortedConfigs.find((c) => c.isActive) ||
+          sortedConfigs[0];
+        if (!current || (current.businessShortCode === "000000" && preferred.businessShortCode !== "000000")) {
+          setStkConfigId(preferred.id);
+        }
       }
     } finally {
       setLoading(false);
@@ -150,12 +168,12 @@ export default function AdminIntegrationsPage() {
     setDarajaBusy(true);
     setDarajaFeedback(null);
     try {
-      const base = originUrl || "https://your-public-domain.com";
+      const normalizedBase = (publicBaseUrl || originUrl || "https://your-public-domain.com").trim().replace(/\/+$/, "");
       const res = await api.post<{ responseDescription: string; validationUrl: string; confirmationUrl: string }>(
         "/api/v1/payments/daraja/register-c2b",
         {
-          validationUrl: `${base}/api/v1/payments/daraja/c2b/validation`,
-          confirmationUrl: `${base}/api/v1/payments/daraja/c2b/confirmation`,
+          validationUrl: `${normalizedBase}/api/v1/payments/daraja/c2b/validation`,
+          confirmationUrl: `${normalizedBase}/api/v1/payments/daraja/c2b/confirmation`,
           responseType: "Completed",
         }
       );
@@ -272,9 +290,10 @@ export default function AdminIntegrationsPage() {
     }
   };
 
-  const stkCallbackUrl = `${originUrl || "https://your-public-url"}/api/v1/payments/daraja/stk-callback`;
-  const c2bValidationUrl = `${originUrl || "https://your-public-url"}/api/v1/payments/daraja/c2b/validation`;
-  const c2bConfirmUrl = `${originUrl || "https://your-public-url"}/api/v1/payments/daraja/c2b/confirmation`;
+  const cleanWebhookBase = (publicBaseUrl || originUrl || "https://your-public-url").trim().replace(/\/+$/, "");
+  const stkCallbackUrl = `${cleanWebhookBase}/api/v1/payments/daraja/stk-callback`;
+  const c2bValidationUrl = `${cleanWebhookBase}/api/v1/payments/daraja/c2b/validation`;
+  const c2bConfirmUrl = `${cleanWebhookBase}/api/v1/payments/daraja/c2b/confirmation`;
 
   return (
     <div className="dashboard-page-container" style={{ padding: "28px 36px", maxWidth: 1200, margin: "0 auto", display: "flex", flexDirection: "column", gap: 24 }}>
@@ -654,9 +673,21 @@ export default function AdminIntegrationsPage() {
 
       {/* Webhook Callback URLs + User Secrets Setup Guide */}
       <div style={{ background: "#ffffff", borderRadius: 14, border: "1px solid #e2e8f0", padding: 22, display: "flex", flexDirection: "column", gap: 14 }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <Link2 size={18} color="#4f46e5" />
-          <h3 style={{ margin: 0, fontSize: 15, fontWeight: 800, color: "#0f172a" }}>Webhook URLs &amp; Secure Credentials Setup</h3>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 10 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <Link2 size={18} color="#4f46e5" />
+            <h3 style={{ margin: 0, fontSize: 15, fontWeight: 800, color: "#0f172a" }}>Webhook URLs &amp; Secure Credentials Setup</h3>
+          </div>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, flex: "1 1 280px", maxWidth: 460 }}>
+            <label style={{ fontSize: 11, fontWeight: 700, color: "#64748b", whiteSpace: "nowrap" }}>Public HTTPS Base</label>
+            <input
+              type="url"
+              value={publicBaseUrl}
+              onChange={(e) => setPublicBaseUrl(e.target.value)}
+              placeholder="https://your-tunnel-url.devtunnels.ms"
+              style={{ flex: 1, padding: "6px 10px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 12 }}
+            />
+          </div>
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 300px), 1fr))", gap: 10 }}>
           {[
