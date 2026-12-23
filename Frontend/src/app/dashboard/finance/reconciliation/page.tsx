@@ -91,13 +91,13 @@ export default function FinancialReconciliationPage() {
     <div style={{ padding: "28px 36px", maxWidth: 1300, margin: "0 auto", display: "flex", flexDirection: "column", gap: 24 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 16 }}>
         <div>
-          <span style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.08em", color: "#0369a1", background: "#e0f2fe", padding: "3px 8px", borderRadius: 6 }}>
+          <span style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.08em", color: "var(--ml-text-primary)", background: "var(--ml-surface-soft)", padding: "3px 8px", borderRadius: 6 }}>
             Treasury & Audit
           </span>
-          <h1 style={{ margin: "6px 0 2px", fontSize: 24, fontWeight: 800, color: "#0f172a" }}>
+          <h1 style={{ margin: "6px 0 2px", fontSize: 24, fontWeight: 800, color: "var(--ml-text-primary)" }}>
             Financial Reconciliation
           </h1>
-          <p style={{ margin: 0, fontSize: 13, color: "#64748b" }}>
+          <p style={{ margin: 0, fontSize: 13, color: "var(--ml-text-secondary)" }}>
             Automated three-way matching of Bank/M-Pesa statements against the internal Rent Ledger.
           </p>
         </div>
@@ -105,19 +105,19 @@ export default function FinancialReconciliationPage() {
         <div style={{ display: "flex", gap: 10 }}>
           <Link
             href="/dashboard/finance/discrepancies"
-            style={{ display: "flex", alignItems: "center", gap: 6, padding: "9px 14px", background: "#ffffff", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 13, fontWeight: 600, color: "#334155", textDecoration: "none" }}
+            style={{ display: "flex", alignItems: "center", gap: 6, padding: "9px 14px", background: "var(--ml-surface-card)", border: "1px solid var(--ml-input-border)", borderRadius: 8, fontSize: 13, fontWeight: 600, color: "var(--ml-text-secondary)", textDecoration: "none" }}
           >
-            <AlertTriangle size={15} color="#f59e0b" /> Discrepancies Queue
+            <AlertTriangle size={15} color="var(--ml-amber-text)" /> Discrepancies Queue
           </Link>
           <Link
             href="/dashboard/finance/reports"
-            style={{ display: "flex", alignItems: "center", gap: 6, padding: "9px 14px", background: "#ffffff", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 13, fontWeight: 600, color: "#334155", textDecoration: "none" }}
+            style={{ display: "flex", alignItems: "center", gap: 6, padding: "9px 14px", background: "var(--ml-surface-card)", border: "1px solid var(--ml-input-border)", borderRadius: 8, fontSize: 13, fontWeight: 600, color: "var(--ml-text-secondary)", textDecoration: "none" }}
           >
-            <FileText size={15} color="#0284c7" /> Consolidated Reports
+            <FileText size={15} color="var(--ml-accent-link)" /> Consolidated Reports
           </Link>
           <button
             onClick={() => setShowModal(true)}
-            style={{ display: "flex", alignItems: "center", gap: 6, padding: "9px 16px", background: "#0284c7", color: "#ffffff", border: "none", borderRadius: 8, fontSize: 13, fontWeight: 600, cursor: "pointer" }}
+            style={{ display: "flex", alignItems: "center", gap: 6, padding: "9px 16px", background: "var(--ml-panel-cta-bg)", color: "#ffffff", border: "none", borderRadius: 8, fontSize: 13, fontWeight: 600, cursor: "pointer" }}
           >
             <Plus size={16} /> Run Reconciliation Session
           </button>
@@ -125,23 +125,23 @@ export default function FinancialReconciliationPage() {
       </div>
 
       {/* Sessions Table */}
-      <div style={{ background: "#ffffff", borderRadius: 12, border: "1px solid #e2e8f0", overflow: "hidden" }}>
-        <div style={{ padding: "16px 20px", borderBottom: "1px solid #f1f5f9" }}>
-          <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: "#0f172a" }}>Reconciliation History & Audit Sessions</h3>
+      <div style={{ background: "var(--ml-surface-card)", borderRadius: 12, border: "1px solid var(--ml-border)", overflow: "hidden" }}>
+        <div style={{ padding: "16px 20px", borderBottom: "1px solid var(--ml-surface-soft)" }}>
+          <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: "var(--ml-text-primary)" }}>Reconciliation History & Audit Sessions</h3>
         </div>
 
         {loading ? (
-          <div style={{ padding: 40, textAlign: "center", color: "#64748b" }}>Loading sessions...</div>
+          <div style={{ padding: 40, textAlign: "center", color: "var(--ml-text-secondary)" }}>Loading sessions...</div>
         ) : sessions.length === 0 ? (
-          <div style={{ padding: 40, textAlign: "center", color: "#94a3b8" }}>
+          <div style={{ padding: 40, textAlign: "center", color: "var(--ml-text-dim)" }}>
             <RefreshCw size={32} style={{ margin: "0 auto 12px", opacity: 0.4 }} />
-            <div style={{ fontSize: 14, fontWeight: 600, color: "#475569" }}>No reconciliation sessions run yet</div>
+            <div style={{ fontSize: 14, fontWeight: 600, color: "var(--ml-text-secondary)" }}>No reconciliation sessions run yet</div>
             <p style={{ fontSize: 13, margin: "4px 0 0" }}>Click above to run automated matching for Rent or Water ledgers.</p>
           </div>
         ) : (
           <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
             <thead>
-              <tr style={{ background: "#f8fafc", textAlign: "left", color: "#64748b", borderBottom: "1px solid #e2e8f0" }}>
+              <tr style={{ background: "var(--ml-surface-tint)", textAlign: "left", color: "var(--ml-text-secondary)", borderBottom: "1px solid var(--ml-border)" }}>
                 <th style={{ padding: "12px 16px" }}>Ledger</th>
                 <th style={{ padding: "12px 16px" }}>Period</th>
                 <th style={{ padding: "12px 16px" }}>Scope</th>
@@ -155,27 +155,27 @@ export default function FinancialReconciliationPage() {
             </thead>
             <tbody>
               {sessions.map((s) => (
-                <tr key={s.id} style={{ borderBottom: "1px solid #f1f5f9" }}>
-                  <td style={{ padding: "14px 16px", fontWeight: 700, color: "#0f172a" }}>
+                <tr key={s.id} style={{ borderBottom: "1px solid var(--ml-surface-soft)" }}>
+                  <td style={{ padding: "14px 16px", fontWeight: 700, color: "var(--ml-text-primary)" }}>
                     {s.ledgerType}
                   </td>
-                  <td style={{ padding: "14px 16px", color: "#64748b" }}>
+                  <td style={{ padding: "14px 16px", color: "var(--ml-text-secondary)" }}>
                     {new Date(s.periodFrom).toLocaleDateString()} – {new Date(s.periodTo).toLocaleDateString()}
                   </td>
-                  <td style={{ padding: "14px 16px", color: "#475569" }}>
+                  <td style={{ padding: "14px 16px", color: "var(--ml-text-secondary)" }}>
                     {s.propertyName ?? "Portfolio"}
                   </td>
-                  <td style={{ padding: "14px 16px", fontWeight: 600, color: "#0f172a" }}>
+                  <td style={{ padding: "14px 16px", fontWeight: 600, color: "var(--ml-text-primary)" }}>
                     KES {s.totalInternalAmount.toLocaleString()}
                   </td>
-                  <td style={{ padding: "14px 16px", fontWeight: 600, color: "#0f172a" }}>
+                  <td style={{ padding: "14px 16px", fontWeight: 600, color: "var(--ml-text-primary)" }}>
                     KES {s.totalExternalAmount.toLocaleString()}
                   </td>
-                  <td style={{ padding: "14px 16px", fontWeight: 700, color: s.discrepancyAmount !== 0 ? "#dc2626" : "#059669" }}>
+                  <td style={{ padding: "14px 16px", fontWeight: 700, color: s.discrepancyAmount !== 0 ? "var(--ml-danger-accent)" : "var(--ml-success)" }}>
                     KES {s.discrepancyAmount.toLocaleString()}
                   </td>
-                  <td style={{ padding: "14px 16px", color: "#64748b" }}>
-                    <span style={{ color: "#059669", fontWeight: 600 }}>{s.matchedCount}</span> / <span style={{ color: s.unmatchedCount > 0 ? "#dc2626" : "#64748b", fontWeight: 600 }}>{s.unmatchedCount}</span>
+                  <td style={{ padding: "14px 16px", color: "var(--ml-text-secondary)" }}>
+                    <span style={{ color: "var(--ml-success)", fontWeight: 600 }}>{s.matchedCount}</span> / <span style={{ color: s.unmatchedCount > 0 ? "var(--ml-danger-accent)" : "var(--ml-text-secondary)", fontWeight: 600 }}>{s.unmatchedCount}</span>
                   </td>
                   <td style={{ padding: "14px 16px" }}>
                     <span
@@ -184,8 +184,8 @@ export default function FinancialReconciliationPage() {
                         fontWeight: 700,
                         padding: "3px 8px",
                         borderRadius: 4,
-                        background: s.status === "Matched" ? "#dcfce7" : s.status === "Resolved" ? "#e0f2fe" : "#fee2e2",
-                        color: s.status === "Matched" ? "#166534" : s.status === "Resolved" ? "#0369a1" : "#991b1b",
+                        background: s.status === "Matched" ? "var(--ml-success-bg)" : s.status === "Resolved" ? "var(--ml-surface-soft)" : "var(--ml-danger-bg)",
+                        color: s.status === "Matched" ? "var(--ml-success)" : s.status === "Resolved" ? "var(--ml-text-primary)" : "var(--ml-danger)",
                       }}
                     >
                       {s.status}
@@ -195,7 +195,7 @@ export default function FinancialReconciliationPage() {
                     {s.unmatchedCount > 0 && (
                       <Link
                         href={`/dashboard/finance/discrepancies?sessionId=${s.id}`}
-                        style={{ fontSize: 12, fontWeight: 600, color: "#0284c7", textDecoration: "none" }}
+                        style={{ fontSize: 12, fontWeight: 600, color: "var(--ml-accent-link)", textDecoration: "none" }}
                       >
                         Inspect →
                       </Link>
@@ -211,25 +211,25 @@ export default function FinancialReconciliationPage() {
       {/* New Session Modal */}
       {showModal && (
         <div style={{ position: "fixed", inset: 0, background: "rgba(15, 23, 42, 0.5)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 100, padding: 16 }}>
-          <div style={{ background: "#ffffff", borderRadius: 14, padding: 24, maxWidth: 580, width: "100%", maxHeight: "90vh", overflowY: "auto" }}>
+          <div style={{ background: "var(--ml-surface-card)", borderRadius: 14, padding: 24, maxWidth: 580, width: "100%", maxHeight: "90vh", overflowY: "auto" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-              <h3 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: "#0f172a" }}>
+              <h3 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: "var(--ml-text-primary)" }}>
                 Execute Reconciliation Matching
               </h3>
-              <button onClick={() => setShowModal(false)} style={{ background: "transparent", border: "none", cursor: "pointer", color: "#94a3b8", fontSize: 16 }}>
+              <button onClick={() => setShowModal(false)} style={{ background: "transparent", border: "none", cursor: "pointer", color: "var(--ml-text-dim)", fontSize: 16 }}>
                 ✕
               </button>
             </div>
 
             <form onSubmit={handleStartReconciliation} style={{ display: "flex", flexDirection: "column", gap: 14 }}>
               <div>
-                <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "#475569", marginBottom: 6 }}>
+                <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "var(--ml-text-secondary)", marginBottom: 6 }}>
                   Target Financial Ledger
                 </label>
                 <select
                   value={ledgerType}
                   onChange={(e) => setLedgerType(e.target.value as ReconciliationLedgerType)}
-                  style={{ width: "100%", padding: "8px 12px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 13 }}
+                  style={{ width: "100%", padding: "8px 12px", borderRadius: 8, border: "1px solid var(--ml-input-border)", fontSize: 13 }}
                 >
                   <option value="Rent">Rent Ledger (Confirmed Payments)</option>
                   <option value="Water">Water Ledger (Purchases & Vended Tokens)</option>
@@ -239,7 +239,7 @@ export default function FinancialReconciliationPage() {
 
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
                 <div>
-                  <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "#475569", marginBottom: 6 }}>
+                  <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "var(--ml-text-secondary)", marginBottom: 6 }}>
                     Period From
                   </label>
                   <input
@@ -247,11 +247,11 @@ export default function FinancialReconciliationPage() {
                     required
                     value={periodFrom}
                     onChange={(e) => setPeriodFrom(e.target.value)}
-                    style={{ width: "100%", padding: "8px 12px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 13 }}
+                    style={{ width: "100%", padding: "8px 12px", borderRadius: 8, border: "1px solid var(--ml-input-border)", fontSize: 13 }}
                   />
                 </div>
                 <div>
-                  <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "#475569", marginBottom: 6 }}>
+                  <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "var(--ml-text-secondary)", marginBottom: 6 }}>
                     Period To
                   </label>
                   <input
@@ -259,13 +259,13 @@ export default function FinancialReconciliationPage() {
                     required
                     value={periodTo}
                     onChange={(e) => setPeriodTo(e.target.value)}
-                    style={{ width: "100%", padding: "8px 12px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 13 }}
+                    style={{ width: "100%", padding: "8px 12px", borderRadius: 8, border: "1px solid var(--ml-input-border)", fontSize: 13 }}
                   />
                 </div>
               </div>
 
               <div>
-                <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "#475569", marginBottom: 6 }}>
+                <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "var(--ml-text-secondary)", marginBottom: 6 }}>
                   External Statement Data (JSON Array)
                 </label>
                 <textarea
@@ -273,15 +273,15 @@ export default function FinancialReconciliationPage() {
                   required
                   value={rawStatement}
                   onChange={(e) => setRawStatement(e.target.value)}
-                  style={{ width: "100%", padding: "8px 12px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 12, fontFamily: "monospace" }}
+                  style={{ width: "100%", padding: "8px 12px", borderRadius: 8, border: "1px solid var(--ml-input-border)", fontSize: 12, fontFamily: "monospace" }}
                 />
-                <span style={{ fontSize: 11, color: "#64748b" }}>
+                <span style={{ fontSize: 11, color: "var(--ml-text-secondary)" }}>
                   Items must include: <code>reference</code>, <code>amount</code>, <code>date</code>, and optional <code>channel</code>.
                 </span>
               </div>
 
               <div>
-                <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "#475569", marginBottom: 6 }}>
+                <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "var(--ml-text-secondary)", marginBottom: 6 }}>
                   Audit Notes (Optional)
                 </label>
                 <input
@@ -289,7 +289,7 @@ export default function FinancialReconciliationPage() {
                   placeholder="e.g. End of month bank batch reconciliation"
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  style={{ width: "100%", padding: "8px 12px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 13 }}
+                  style={{ width: "100%", padding: "8px 12px", borderRadius: 8, border: "1px solid var(--ml-input-border)", fontSize: 13 }}
                 />
               </div>
 
@@ -297,14 +297,14 @@ export default function FinancialReconciliationPage() {
                 <button
                   type="button"
                   onClick={() => setShowModal(false)}
-                  style={{ padding: "8px 16px", borderRadius: 8, border: "1px solid #cbd5e1", background: "#f8fafc", fontSize: 13, cursor: "pointer" }}
+                  style={{ padding: "8px 16px", borderRadius: 8, border: "1px solid var(--ml-input-border)", background: "var(--ml-surface-tint)", fontSize: 13, cursor: "pointer" }}
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  style={{ padding: "8px 18px", borderRadius: 8, border: "none", background: "#0284c7", color: "#ffffff", fontWeight: 600, fontSize: 13, cursor: "pointer" }}
+                  style={{ padding: "8px 18px", borderRadius: 8, border: "none", background: "var(--ml-panel-cta-bg)", color: "#ffffff", fontWeight: 600, fontSize: 13, cursor: "pointer" }}
                 >
                   {submitting ? "Matching..." : "Run Reconciliation"}
                 </button>

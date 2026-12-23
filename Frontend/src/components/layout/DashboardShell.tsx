@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Menu, X, ArrowLeftRight, Loader2 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import DashboardSidebar from "@/components/layout/DashboardSidebar";
+import ThemeSwitcher from "@/components/ui/ThemeSwitcher";
 
 export default function DashboardShell({ children }: { children: ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -83,8 +84,9 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
       style={{
         display: "flex",
         minHeight: "100vh",
-        background: "linear-gradient(180deg, #f0f7ff 0%, #f8fafc 280px, #f8fafc 100%)",
+        background: "var(--ml-surface-tint)",
         position: "relative",
+        transition: "background-color 0.2s ease",
       }}
     >
       {/* ── MOBILE BACKDROP OVERLAY ── */}
@@ -95,7 +97,7 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
           style={{
             position: "fixed",
             inset: 0,
-            background: "rgba(15, 23, 42, 0.65)",
+            background: "rgba(11, 37, 69, 0.65)",
             backdropFilter: "blur(4px)",
             WebkitBackdropFilter: "blur(4px)",
             zIndex: 999,
@@ -126,12 +128,10 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
             alignItems: "center",
             justifyContent: "space-between",
             padding: "10px 16px",
-            background: isProperty
-              ? "linear-gradient(135deg, #1e1b4b 0%, #312e81 100%)"
-              : "linear-gradient(135deg, #082f49 0%, #0369a1 100%)",
+            background: "#0B2545",
             color: "#fff",
-            borderBottom: "1px solid rgba(255,255,255,0.12)",
-            boxShadow: "0 2px 12px rgba(0,0,0,0.15)",
+            borderBottom: "1px solid rgba(255,255,255,0.1)",
+            boxShadow: "0 2px 12px rgba(7, 26, 51, 0.2)",
           }}
         >
           {/* Hamburger + Brand */}
@@ -162,22 +162,23 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
                 style={{
                   width: 30,
                   height: 30,
-                  borderRadius: 8,
-                  background: isProperty ? "linear-gradient(135deg, #818cf8, #6366f1)" : "linear-gradient(135deg, #38bdf8, #0284c7)",
+                  borderRadius: "50%",
+                  background: "#F2A93B",
+                  color: "#0B2545",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
-                  fontSize: 16,
+                  fontSize: 15,
                   boxShadow: "0 2px 8px rgba(0,0,0,0.2)",
                 }}
               >
                 {isProperty ? "🏢" : "💧"}
               </div>
               <div style={{ display: "flex", flexDirection: "column" }}>
-                <span style={{ fontSize: 14, fontWeight: 900, lineHeight: 1.1, letterSpacing: "-0.3px" }}>
+                <span className="ml-serif" style={{ fontSize: 15, fontWeight: 700, lineHeight: 1.1, letterSpacing: "-0.02em" }}>
                   {isProperty ? "PropertyLedger" : "MajiLedger"}
                 </span>
-                <span style={{ fontSize: 9, color: "rgba(255,255,255,0.6)", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em" }}>
+                <span style={{ fontSize: 9, color: "#9FB3C8", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em" }}>
                   {isProperty ? "Property Management" : "Utility Management"}
                 </span>
               </div>
@@ -186,6 +187,8 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
 
           {/* Suite switcher pill + User initials */}
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <ThemeSwitcher variant="on-navy" compact />
+
             <Link
               href={isProperty ? "/dashboard/water" : "/dashboard"}
               onClick={() => toggleSuite()}
@@ -212,18 +215,94 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
                 width: 32,
                 height: 32,
                 borderRadius: "50%",
-                background: `linear-gradient(135deg, ${isProperty ? "#818cf8" : "#38bdf8"}, ${isProperty ? "#6366f1" : "#0284c7"})`,
+                background: "#F2A93B",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
                 fontSize: 12,
                 fontWeight: 800,
-                color: "#fff",
-                border: "1.5px solid rgba(255,255,255,0.4)",
+                color: "#0B2545",
+                border: "1.5px solid rgba(255,255,255,0.3)",
               }}
               title={user?.fullName || "User"}
             >
               {userInitials}
+            </div>
+          </div>
+        </header>
+
+        {/* ── DESKTOP STICKY TOP BAR (Shown on screens >= 1024px) ── */}
+        <header
+          className="dashboard-desktop-topbar"
+          style={{
+            position: "sticky",
+            top: 0,
+            zIndex: 800,
+            alignItems: "center",
+            justifyContent: "space-between",
+            padding: "10px 32px",
+            background: "var(--ml-surface-card)",
+            borderBottom: "1px solid var(--ml-border)",
+            transition: "background-color 0.2s ease, border-color 0.2s ease",
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <span
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 6,
+                padding: "4px 10px",
+                borderRadius: 999,
+                background: "var(--ml-cream)",
+                color: "var(--ml-amber-text)",
+                fontSize: 11,
+                fontWeight: 700,
+                letterSpacing: "0.06em",
+                textTransform: "uppercase",
+              }}
+            >
+              {isProperty ? "PropertyLedger" : "MajiLedger Utilities"}
+            </span>
+            <span style={{ fontSize: 12, color: "var(--ml-text-dim)", fontWeight: 500 }}>
+              {user?.role ? `${user.role} Workspace` : "Workspace"}
+            </span>
+          </div>
+
+          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+            <ThemeSwitcher variant="on-surface" />
+
+            <div
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 8,
+                padding: "4px 10px 4px 4px",
+                borderRadius: 999,
+                background: "var(--ml-surface-soft)",
+                border: "1px solid var(--ml-border)",
+              }}
+              title={user?.email || user?.fullName || "User"}
+            >
+              <div
+                style={{
+                  width: 28,
+                  height: 28,
+                  borderRadius: "50%",
+                  background: "#F2A93B",
+                  color: "#0B2545",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  fontSize: 11,
+                  fontWeight: 800,
+                }}
+              >
+                {userInitials}
+              </div>
+              <span style={{ fontSize: 12, fontWeight: 600, color: "var(--ml-text-primary)" }}>
+                {user?.fullName || "Account"}
+              </span>
             </div>
           </div>
         </header>
@@ -252,7 +331,7 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
                   left: 0,
                   right: 0,
                   height: 3,
-                  background: "rgba(14, 165, 233, 0.15)",
+                  background: "rgba(242, 169, 59, 0.2)",
                   overflow: "hidden",
                   zIndex: 850,
                 }}
@@ -261,9 +340,7 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
                   style={{
                     width: "35%",
                     height: "100%",
-                    background: isProperty
-                      ? "linear-gradient(90deg, #4f46e5, #818cf8)"
-                      : "linear-gradient(90deg, #0284c7, #38bdf8)",
+                    background: "linear-gradient(90deg, #F2A93B, #9A5A0B)",
                     animation: "majiNavSlide 1.1s ease-in-out infinite",
                   }}
                 />
@@ -279,11 +356,12 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
                   gap: 8,
                   padding: "8px 14px",
                   borderRadius: 9999,
-                  background: "#0f172a",
+                  background: "#0B2545",
                   color: "#ffffff",
+                  border: "1px solid rgba(242, 169, 59, 0.4)",
                   fontSize: 12,
                   fontWeight: 700,
-                  boxShadow: "0 8px 24px rgba(15, 23, 42, 0.25)",
+                  boxShadow: "0 8px 24px rgba(11, 37, 69, 0.28)",
                 }}
               >
                 <Loader2 size={14} style={{ animation: "majiShellSpin 0.8s linear infinite" }} />

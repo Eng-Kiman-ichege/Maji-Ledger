@@ -302,21 +302,21 @@ export default function WaterTariffsPage() {
               style={{
                 fontSize: 12,
                 fontWeight: 700,
-                color: "#0284c7",
-                background: "#f0f9ff",
+                color: "var(--ml-accent-link)",
+                background: "var(--ml-surface-soft)",
                 padding: "3px 8px",
                 borderRadius: 4,
-                border: "1px solid #bae6fd",
+                border: "1px solid var(--ml-input-border)",
                 textTransform: "uppercase",
               }}
             >
               Water Ledger
             </span>
           </div>
-          <h1 style={{ fontSize: 24, fontWeight: 800, color: "#0f172a", margin: 0 }}>
+          <h1 style={{ fontSize: 24, fontWeight: 800, color: "var(--ml-text-primary)", margin: 0 }}>
             Water Tariffs &amp; Pricing Schedules (KES / m³)
           </h1>
-          <p style={{ fontSize: 14, color: "#64748b", margin: "4px 0 0" }}>
+          <p style={{ fontSize: 14, color: "var(--ml-text-secondary)", margin: "4px 0 0" }}>
             Add and edit water prices per cubic metre (m³) globally, per apartment complex (property), or per individual house/unit
           </p>
         </div>
@@ -334,7 +334,7 @@ export default function WaterTariffsPage() {
               alignItems: "center",
               gap: 8,
               padding: "10px 16px",
-              background: "#0284c7",
+              background: "var(--ml-panel-cta-bg)",
               color: "#fff",
               borderRadius: 8,
               fontWeight: 600,
@@ -357,7 +357,7 @@ export default function WaterTariffsPage() {
               alignItems: "center",
               gap: 8,
               padding: "10px 16px",
-              background: "#0f172a",
+              background: "var(--ml-navy-cta-bg)",
               color: "#fff",
               borderRadius: 8,
               fontWeight: 600,
@@ -374,8 +374,8 @@ export default function WaterTariffsPage() {
       {/* How Tariffs Work Guide */}
       <div
         style={{
-          background: "#f0f9ff",
-          border: "1px solid #bae6fd",
+          background: "var(--ml-surface-soft)",
+          border: "1px solid var(--ml-input-border)",
           borderRadius: 12,
           padding: "14px 18px",
           marginBottom: 20,
@@ -384,8 +384,8 @@ export default function WaterTariffsPage() {
           alignItems: "flex-start",
         }}
       >
-        <Info size={18} style={{ color: "#0284c7", flexShrink: 0, marginTop: 2 }} />
-        <div style={{ fontSize: 13, color: "#0c4a6e", lineHeight: 1.5 }}>
+        <Info size={18} style={{ color: "var(--ml-accent-link)", flexShrink: 0, marginTop: 2 }} />
+        <div style={{ fontSize: 13, color: "var(--ml-text-primary)", lineHeight: 1.5 }}>
           <strong>How Water Pricing Works:</strong> Each tariff defines the price per <strong>1 m³ (1,000 litres)</strong> of water in KES plus an optional standing/base charge.
           Because rates vary across estates and apartments, tariffs resolve automatically in this priority order:{" "}
           <strong>Meter Override → Specific House/Apartment Unit → Property Default → Global Platform Default</strong>.
@@ -397,10 +397,10 @@ export default function WaterTariffsPage() {
         <div
           style={{
             padding: "12px 16px",
-            background: "#fef2f2",
-            border: "1px solid #fecaca",
+            background: "var(--ml-danger-bg)",
+            border: "1px solid var(--ml-danger-border)",
             borderRadius: 10,
-            color: "#dc2626",
+            color: "var(--ml-danger-accent)",
             fontSize: 13,
             marginBottom: 16,
             display: "flex",
@@ -411,7 +411,7 @@ export default function WaterTariffsPage() {
           <span>{loadError}</span>
           <button
             onClick={loadTariffs}
-            style={{ background: "#dc2626", color: "#fff", border: "none", borderRadius: 6, padding: "5px 12px", fontSize: 12, fontWeight: 700, cursor: "pointer" }}
+            style={{ background: "var(--ml-danger-accent)", color: "#fff", border: "none", borderRadius: 6, padding: "5px 12px", fontSize: 12, fontWeight: 700, cursor: "pointer" }}
           >
             Retry
           </button>
@@ -421,10 +421,10 @@ export default function WaterTariffsPage() {
       {/* Filter */}
       <div
         style={{
-          background: "#fff",
+          background: "var(--ml-surface-card)",
           padding: 16,
           borderRadius: 12,
-          border: "1px solid #e2e8f0",
+          border: "1px solid var(--ml-border)",
           marginBottom: 24,
           display: "flex",
           gap: 12,
@@ -432,17 +432,17 @@ export default function WaterTariffsPage() {
           alignItems: "center",
         }}
       >
-        <span style={{ fontSize: 14, fontWeight: 600, color: "#475569" }}>Filter by Property:</span>
+        <span style={{ fontSize: 14, fontWeight: 600, color: "var(--ml-text-secondary)" }}>Filter by Property:</span>
         <select
           value={propertyFilter}
           onChange={(e) => setPropertyFilter(e.target.value)}
           style={{
             padding: "8px 12px",
             borderRadius: 8,
-            border: "1px solid #cbd5e1",
+            border: "1px solid var(--ml-input-border)",
             fontSize: 14,
             outline: "none",
-            background: "#fff",
+            background: "var(--ml-surface-card)",
             minWidth: 220,
           }}
         >
@@ -460,13 +460,13 @@ export default function WaterTariffsPage() {
             alignItems: "center",
             gap: 6,
             padding: "8px 12px",
-            background: "#f8fafc",
-            border: "1px solid #cbd5e1",
+            background: "var(--ml-surface-tint)",
+            border: "1px solid var(--ml-input-border)",
             borderRadius: 8,
             fontSize: 13,
             fontWeight: 500,
             cursor: "pointer",
-            color: "#475569",
+            color: "var(--ml-text-secondary)",
           }}
         >
           <RefreshCw size={14} /> Refresh
@@ -475,20 +475,20 @@ export default function WaterTariffsPage() {
 
       {/* Tariffs List */}
       {loading ? (
-        <div style={{ padding: 48, textAlign: "center", color: "#64748b" }}>Loading water tariffs...</div>
+        <div style={{ padding: 48, textAlign: "center", color: "var(--ml-text-secondary)" }}>Loading water tariffs...</div>
       ) : tariffs.length === 0 ? (
         <div
           style={{
-            background: "#fff",
+            background: "var(--ml-surface-card)",
             padding: 48,
             borderRadius: 12,
-            border: "1px solid #e2e8f0",
+            border: "1px solid var(--ml-border)",
             textAlign: "center",
           }}
         >
-          <Tag size={40} style={{ color: "#cbd5e1", margin: "0 auto 12px" }} />
-          <div style={{ fontSize: 16, fontWeight: 600, color: "#334155" }}>No active water tariffs found</div>
-          <div style={{ fontSize: 14, color: "#64748b", marginTop: 4 }}>
+          <Tag size={40} style={{ color: "#C9D6E5", margin: "0 auto 12px" }} />
+          <div style={{ fontSize: 16, fontWeight: 600, color: "var(--ml-text-secondary)" }}>No active water tariffs found</div>
+          <div style={{ fontSize: 14, color: "var(--ml-text-secondary)", marginTop: 4 }}>
             Click &ldquo;Add Flat Rate (KES/m³)&rdquo; above to set your water price per cubic metre.
           </div>
         </div>
@@ -513,9 +513,9 @@ export default function WaterTariffsPage() {
               <div
                 key={t.id}
                 style={{
-                  background: "#fff",
+                  background: "var(--ml-surface-card)",
                   borderRadius: 14,
-                  border: "1px solid #e2e8f0",
+                  border: "1px solid var(--ml-border)",
                   padding: 24,
                   boxShadow: "0 1px 3px rgba(0,0,0,0.03)",
                   display: "flex",
@@ -531,8 +531,8 @@ export default function WaterTariffsPage() {
                           fontSize: 11,
                           fontWeight: 700,
                           textTransform: "uppercase",
-                          color: t.apartmentId ? "#7c3aed" : t.propertyId ? "#0284c7" : "#059669",
-                          background: t.apartmentId ? "#f5f3ff" : t.propertyId ? "#f0f9ff" : "#ecfdf5",
+                          color: t.apartmentId ? "var(--ml-amber-text)" : t.propertyId ? "var(--ml-accent-link)" : "var(--ml-success)",
+                          background: t.apartmentId ? "var(--ml-cream)" : t.propertyId ? "var(--ml-surface-soft)" : "var(--ml-success-bg)",
                           padding: "3px 8px",
                           borderRadius: 4,
                           display: "inline-block",
@@ -541,11 +541,11 @@ export default function WaterTariffsPage() {
                       >
                         {scopeBadge}
                       </div>
-                      <h3 style={{ fontSize: 18, fontWeight: 700, margin: 0, color: "#0f172a" }}>
+                      <h3 style={{ fontSize: 18, fontWeight: 700, margin: 0, color: "var(--ml-text-primary)" }}>
                         {t.name}
                       </h3>
                       {t.description && (
-                        <p style={{ fontSize: 12, color: "#64748b", margin: "4px 0 0" }}>{t.description}</p>
+                        <p style={{ fontSize: 12, color: "var(--ml-text-secondary)", margin: "4px 0 0" }}>{t.description}</p>
                       )}
                     </div>
                     <span
@@ -555,25 +555,25 @@ export default function WaterTariffsPage() {
                         fontSize: 12,
                         fontWeight: 600,
                         whiteSpace: "nowrap",
-                        color: t.isTiered ? "#7c3aed" : "#0284c7",
-                        background: t.isTiered ? "#f5f3ff" : "#f0f9ff",
-                        border: `1px solid ${t.isTiered ? "#ddd6fe" : "#bae6fd"}`,
+                        color: t.isTiered ? "var(--ml-amber-text)" : "var(--ml-accent-link)",
+                        background: t.isTiered ? "var(--ml-cream)" : "var(--ml-surface-soft)",
+                        border: `1px solid ${t.isTiered ? "#F2A93B" : "var(--ml-input-border)"}`,
                       }}
                     >
                       {t.isTiered ? "Tiered Tariff" : "Flat Rate"}
                     </span>
                   </div>
 
-                  <div style={{ display: "flex", gap: 16, margin: "16px 0", padding: "12px 16px", background: "#f8fafc", borderRadius: 8 }}>
+                  <div style={{ display: "flex", gap: 16, margin: "16px 0", padding: "12px 16px", background: "var(--ml-surface-tint)", borderRadius: 8 }}>
                     <div>
-                      <div style={{ fontSize: 11, color: "#64748b", fontWeight: 600 }}>Base Charge</div>
-                      <div style={{ fontSize: 15, fontWeight: 700, color: "#0f172a" }}>{formatKes(t.baseCharge)}</div>
+                      <div style={{ fontSize: 11, color: "var(--ml-text-secondary)", fontWeight: 600 }}>Base Charge</div>
+                      <div style={{ fontSize: 15, fontWeight: 700, color: "var(--ml-text-primary)" }}>{formatKes(t.baseCharge)}</div>
                     </div>
                     <div>
-                      <div style={{ fontSize: 11, color: "#64748b", fontWeight: 600 }}>
+                      <div style={{ fontSize: 11, color: "var(--ml-text-secondary)", fontWeight: 600 }}>
                         {t.isTiered ? "Pricing Model" : "Price per m³"}
                       </div>
-                      <div style={{ fontSize: 15, fontWeight: 700, color: "#0284c7" }}>
+                      <div style={{ fontSize: 15, fontWeight: 700, color: "var(--ml-accent-link)" }}>
                         {t.isTiered ? `${t.tiers.length} Tiers Defined` : `${formatKes(t.unitRate)} / m³`}
                       </div>
                     </div>
@@ -581,13 +581,13 @@ export default function WaterTariffsPage() {
 
                   {t.isTiered && t.tiers && t.tiers.length > 0 && (
                     <div style={{ marginBottom: 16 }}>
-                      <div style={{ fontSize: 12, fontWeight: 600, color: "#475569", marginBottom: 6 }}>
+                      <div style={{ fontSize: 12, fontWeight: 600, color: "var(--ml-text-secondary)", marginBottom: 6 }}>
                         Consumption Tiers:
                       </div>
-                      <div style={{ border: "1px solid #e2e8f0", borderRadius: 8, overflow: "hidden" }}>
+                      <div style={{ border: "1px solid var(--ml-border)", borderRadius: 8, overflow: "hidden" }}>
                         <table style={{ width: "100%", fontSize: 12, borderCollapse: "collapse" }}>
                           <thead>
-                            <tr style={{ background: "#f1f5f9", textAlign: "left" }}>
+                            <tr style={{ background: "var(--ml-surface-soft)", textAlign: "left" }}>
                               <th style={{ padding: "6px 10px" }}>Tier</th>
                               <th style={{ padding: "6px 10px" }}>Range (m³)</th>
                               <th style={{ padding: "6px 10px", textAlign: "right" }}>Rate / m³</th>
@@ -595,12 +595,12 @@ export default function WaterTariffsPage() {
                           </thead>
                           <tbody>
                             {t.tiers.map((tr) => (
-                              <tr key={tr.id || tr.tierOrder} style={{ borderBottom: "1px solid #f8fafc" }}>
+                              <tr key={tr.id || tr.tierOrder} style={{ borderBottom: "1px solid var(--ml-surface-tint)" }}>
                                 <td style={{ padding: "6px 10px", fontWeight: 600 }}>Tier {tr.tierOrder}</td>
                                 <td style={{ padding: "6px 10px" }}>
                                   {tr.fromUnits} – {tr.toUnits && tr.toUnits < 99999 ? `${tr.toUnits} m³` : "∞"}
                                 </td>
-                                <td style={{ padding: "6px 10px", textAlign: "right", fontWeight: 700, color: "#0284c7" }}>
+                                <td style={{ padding: "6px 10px", textAlign: "right", fontWeight: 700, color: "var(--ml-accent-link)" }}>
                                   {formatKes(tr.ratePerUnit)}
                                 </td>
                               </tr>
@@ -612,8 +612,8 @@ export default function WaterTariffsPage() {
                   )}
                 </div>
 
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: "1px solid #f1f5f9", paddingTop: 12 }}>
-                  <span style={{ fontSize: 12, color: "#94a3b8" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: "1px solid var(--ml-surface-soft)", paddingTop: 12 }}>
+                  <span style={{ fontSize: 12, color: "var(--ml-text-dim)" }}>
                     Effective {new Date(t.effectiveFrom).toLocaleDateString()}
                   </span>
                   <div style={{ display: "flex", gap: 8 }}>
@@ -625,9 +625,9 @@ export default function WaterTariffsPage() {
                         gap: 4,
                         padding: "6px 10px",
                         borderRadius: 6,
-                        border: "1px solid #bae6fd",
-                        background: "#f0f9ff",
-                        color: "#0284c7",
+                        border: "1px solid var(--ml-input-border)",
+                        background: "var(--ml-surface-soft)",
+                        color: "var(--ml-accent-link)",
                         fontSize: 12,
                         fontWeight: 600,
                         cursor: "pointer",
@@ -643,9 +643,9 @@ export default function WaterTariffsPage() {
                         gap: 4,
                         padding: "6px 10px",
                         borderRadius: 6,
-                        border: "1px solid #fecaca",
-                        background: "#fef2f2",
-                        color: "#dc2626",
+                        border: "1px solid var(--ml-danger-border)",
+                        background: "var(--ml-danger-bg)",
+                        color: "var(--ml-danger-accent)",
                         fontSize: 12,
                         fontWeight: 600,
                         cursor: "pointer",
@@ -678,9 +678,9 @@ export default function WaterTariffsPage() {
             padding: 16,
           }}
         >
-          <div className="responsive-modal" style={{ background: "#fff", borderRadius: 16, maxWidth: 500, width: "100%", padding: 24 }}>
+          <div className="responsive-modal" style={{ background: "var(--ml-surface-card)", borderRadius: 16, maxWidth: 500, width: "100%", padding: 24 }}>
             <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 16 }}>
-              <h2 style={{ fontSize: 18, fontWeight: 700, margin: 0, color: "#0f172a" }}>
+              <h2 style={{ fontSize: 18, fontWeight: 700, margin: 0, color: "var(--ml-text-primary)" }}>
                 {editingTariff ? `Edit Tariff: ${editingTariff.name}` : "Create Flat Rate Tariff (KES / m³)"}
               </h2>
               <button
@@ -688,14 +688,14 @@ export default function WaterTariffsPage() {
                   setShowFlatModal(false);
                   setEditingTariff(null);
                 }}
-                style={{ background: "none", border: "none", cursor: "pointer", color: "#64748b" }}
+                style={{ background: "none", border: "none", cursor: "pointer", color: "var(--ml-text-secondary)" }}
               >
                 <X size={20} />
               </button>
             </div>
 
             {actionError && (
-              <div style={{ padding: "10px 14px", background: "#fef2f2", border: "1px solid #fecaca", borderRadius: 8, color: "#dc2626", fontSize: 13, marginBottom: 16 }}>
+              <div style={{ padding: "10px 14px", background: "var(--ml-danger-bg)", border: "1px solid var(--ml-danger-border)", borderRadius: 8, color: "var(--ml-danger-accent)", fontSize: 13, marginBottom: 16 }}>
                 <AlertCircle size={14} style={{ display: "inline", marginRight: 6 }} />
                 {actionError}
               </div>
@@ -703,7 +703,7 @@ export default function WaterTariffsPage() {
 
             <form onSubmit={handleSaveFlat}>
               <div style={{ marginBottom: 12 }}>
-                <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#334155", marginBottom: 6 }}>
+                <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "var(--ml-text-secondary)", marginBottom: 6 }}>
                   Tariff Name *
                 </label>
                 <input
@@ -712,13 +712,13 @@ export default function WaterTariffsPage() {
                   placeholder="e.g. Block A Apartment Water Rate"
                   value={flatForm.name}
                   onChange={(e) => setFlatForm({ ...flatForm, name: e.target.value })}
-                  style={{ width: "100%", padding: "9px 12px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 14 }}
+                  style={{ width: "100%", padding: "9px 12px", borderRadius: 8, border: "1px solid var(--ml-input-border)", fontSize: 14 }}
                 />
               </div>
 
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14, marginBottom: 12 }}>
                 <div>
-                  <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#334155", marginBottom: 6 }}>
+                  <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "var(--ml-text-secondary)", marginBottom: 6 }}>
                     Price per m³ (KES) *
                   </label>
                   <input
@@ -728,11 +728,11 @@ export default function WaterTariffsPage() {
                     required
                     value={flatForm.unitRate}
                     onChange={(e) => setFlatForm({ ...flatForm, unitRate: Number(e.target.value) })}
-                    style={{ width: "100%", padding: "9px 12px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 14 }}
+                    style={{ width: "100%", padding: "9px 12px", borderRadius: 8, border: "1px solid var(--ml-input-border)", fontSize: 14 }}
                   />
                 </div>
                 <div>
-                  <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#334155", marginBottom: 6 }}>
+                  <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "var(--ml-text-secondary)", marginBottom: 6 }}>
                     Base / Standing Charge (KES)
                   </label>
                   <input
@@ -741,19 +741,19 @@ export default function WaterTariffsPage() {
                     min="0"
                     value={flatForm.baseCharge}
                     onChange={(e) => setFlatForm({ ...flatForm, baseCharge: Number(e.target.value) })}
-                    style={{ width: "100%", padding: "9px 12px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 14 }}
+                    style={{ width: "100%", padding: "9px 12px", borderRadius: 8, border: "1px solid var(--ml-input-border)", fontSize: 14 }}
                   />
                 </div>
               </div>
 
               <div style={{ marginBottom: 12 }}>
-                <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#334155", marginBottom: 6 }}>
+                <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "var(--ml-text-secondary)", marginBottom: 6 }}>
                   Applies To
                 </label>
                 <select
                   value={flatForm.scope}
                   onChange={(e) => setFlatForm({ ...flatForm, scope: e.target.value as ScopeMode })}
-                  style={{ width: "100%", padding: "9px 12px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 14, background: "#fff" }}
+                  style={{ width: "100%", padding: "9px 12px", borderRadius: 8, border: "1px solid var(--ml-input-border)", fontSize: 14, background: "var(--ml-surface-card)" }}
                 >
                   <option value="global">Global (Default for all apartments &amp; properties)</option>
                   <option value="property">Specific Property (Estate / Apartment Building)</option>
@@ -763,14 +763,14 @@ export default function WaterTariffsPage() {
 
               {flatForm.scope === "property" && (
                 <div style={{ marginBottom: 12 }}>
-                  <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#334155", marginBottom: 6 }}>
+                  <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "var(--ml-text-secondary)", marginBottom: 6 }}>
                     Select Property *
                   </label>
                   <select
                     required
                     value={flatForm.propertyId}
                     onChange={(e) => setFlatForm({ ...flatForm, propertyId: e.target.value })}
-                    style={{ width: "100%", padding: "9px 12px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 14, background: "#fff" }}
+                    style={{ width: "100%", padding: "9px 12px", borderRadius: 8, border: "1px solid var(--ml-input-border)", fontSize: 14, background: "var(--ml-surface-card)" }}
                   >
                     <option value="">-- Choose Property --</option>
                     {properties.map((p) => (
@@ -784,14 +784,14 @@ export default function WaterTariffsPage() {
 
               {flatForm.scope === "apartment" && (
                 <div style={{ marginBottom: 12 }}>
-                  <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#334155", marginBottom: 6 }}>
+                  <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "var(--ml-text-secondary)", marginBottom: 6 }}>
                     Select Apartment / House Unit *
                   </label>
                   <select
                     required
                     value={flatForm.apartmentId}
                     onChange={(e) => setFlatForm({ ...flatForm, apartmentId: e.target.value })}
-                    style={{ width: "100%", padding: "9px 12px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 14, background: "#fff" }}
+                    style={{ width: "100%", padding: "9px 12px", borderRadius: 8, border: "1px solid var(--ml-input-border)", fontSize: 14, background: "var(--ml-surface-card)" }}
                   >
                     <option value="">-- Choose Apartment / House Unit --</option>
                     {apartments.map((a) => (
@@ -801,7 +801,7 @@ export default function WaterTariffsPage() {
                     ))}
                   </select>
                   {apartments.length === 0 && (
-                    <div style={{ fontSize: 12, color: "#d97706", marginTop: 4 }}>
+                    <div style={{ fontSize: 12, color: "var(--ml-amber-text)", marginTop: 4 }}>
                       No houses/units registered yet. Assign an apartment &amp; house number in Water Meters first.
                     </div>
                   )}
@@ -809,7 +809,7 @@ export default function WaterTariffsPage() {
               )}
 
               <div style={{ marginBottom: 16 }}>
-                <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#334155", marginBottom: 6 }}>
+                <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "var(--ml-text-secondary)", marginBottom: 6 }}>
                   Notes / Description (optional)
                 </label>
                 <input
@@ -817,7 +817,7 @@ export default function WaterTariffsPage() {
                   placeholder="e.g. Borehole water rate for Phase 2 apartments"
                   value={flatForm.description}
                   onChange={(e) => setFlatForm({ ...flatForm, description: e.target.value })}
-                  style={{ width: "100%", padding: "9px 12px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 14 }}
+                  style={{ width: "100%", padding: "9px 12px", borderRadius: 8, border: "1px solid var(--ml-input-border)", fontSize: 14 }}
                 />
               </div>
 
@@ -828,14 +828,14 @@ export default function WaterTariffsPage() {
                     setShowFlatModal(false);
                     setEditingTariff(null);
                   }}
-                  style={{ padding: "9px 16px", background: "#f1f5f9", border: "none", borderRadius: 8, fontWeight: 600, color: "#475569", cursor: "pointer" }}
+                  style={{ padding: "9px 16px", background: "var(--ml-surface-soft)", border: "none", borderRadius: 8, fontWeight: 600, color: "var(--ml-text-secondary)", cursor: "pointer" }}
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  style={{ padding: "9px 20px", background: "#0284c7", border: "none", borderRadius: 8, fontWeight: 600, color: "#fff", cursor: "pointer" }}
+                  style={{ padding: "9px 20px", background: "var(--ml-panel-cta-bg)", border: "none", borderRadius: 8, fontWeight: 600, color: "#fff", cursor: "pointer" }}
                 >
                   {submitting ? "Saving..." : editingTariff ? "Save Changes" : "Create Tariff"}
                 </button>
@@ -859,9 +859,9 @@ export default function WaterTariffsPage() {
             padding: 16,
           }}
         >
-          <div className="responsive-modal" style={{ background: "#fff", borderRadius: 16, maxWidth: 600, width: "100%", padding: 24, maxHeight: "90vh", overflowY: "auto" }}>
+          <div className="responsive-modal" style={{ background: "var(--ml-surface-card)", borderRadius: 16, maxWidth: 600, width: "100%", padding: 24, maxHeight: "90vh", overflowY: "auto" }}>
             <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 16 }}>
-              <h2 style={{ fontSize: 18, fontWeight: 700, margin: 0, color: "#0f172a" }}>
+              <h2 style={{ fontSize: 18, fontWeight: 700, margin: 0, color: "var(--ml-text-primary)" }}>
                 {editingTariff ? `Edit Tiered Tariff: ${editingTariff.name}` : "Create Tiered Water Tariff"}
               </h2>
               <button
@@ -869,21 +869,21 @@ export default function WaterTariffsPage() {
                   setShowTieredModal(false);
                   setEditingTariff(null);
                 }}
-                style={{ background: "none", border: "none", cursor: "pointer", color: "#64748b" }}
+                style={{ background: "none", border: "none", cursor: "pointer", color: "var(--ml-text-secondary)" }}
               >
                 <X size={20} />
               </button>
             </div>
 
             {actionError && (
-              <div style={{ padding: "10px 14px", background: "#fef2f2", border: "1px solid #fecaca", borderRadius: 8, color: "#dc2626", fontSize: 13, marginBottom: 16 }}>
+              <div style={{ padding: "10px 14px", background: "var(--ml-danger-bg)", border: "1px solid var(--ml-danger-border)", borderRadius: 8, color: "var(--ml-danger-accent)", fontSize: 13, marginBottom: 16 }}>
                 {actionError}
               </div>
             )}
 
             <form onSubmit={handleSaveTiered}>
               <div style={{ marginBottom: 12 }}>
-                <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#334155", marginBottom: 6 }}>
+                <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "var(--ml-text-secondary)", marginBottom: 6 }}>
                   Tariff Name *
                 </label>
                 <input
@@ -892,13 +892,13 @@ export default function WaterTariffsPage() {
                   placeholder="e.g. Progressive Conservation Tariff"
                   value={tieredForm.name}
                   onChange={(e) => setTieredForm({ ...tieredForm, name: e.target.value })}
-                  style={{ width: "100%", padding: "9px 12px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 14 }}
+                  style={{ width: "100%", padding: "9px 12px", borderRadius: 8, border: "1px solid var(--ml-input-border)", fontSize: 14 }}
                 />
               </div>
 
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14, marginBottom: 12 }}>
                 <div>
-                  <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#334155", marginBottom: 6 }}>
+                  <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "var(--ml-text-secondary)", marginBottom: 6 }}>
                     Base Charge (KES)
                   </label>
                   <input
@@ -907,17 +907,17 @@ export default function WaterTariffsPage() {
                     min="0"
                     value={tieredForm.baseCharge}
                     onChange={(e) => setTieredForm({ ...tieredForm, baseCharge: Number(e.target.value) })}
-                    style={{ width: "100%", padding: "9px 12px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 14 }}
+                    style={{ width: "100%", padding: "9px 12px", borderRadius: 8, border: "1px solid var(--ml-input-border)", fontSize: 14 }}
                   />
                 </div>
                 <div>
-                  <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#334155", marginBottom: 6 }}>
+                  <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "var(--ml-text-secondary)", marginBottom: 6 }}>
                     Applies To
                   </label>
                   <select
                     value={tieredForm.scope}
                     onChange={(e) => setTieredForm({ ...tieredForm, scope: e.target.value as ScopeMode })}
-                    style={{ width: "100%", padding: "9px 12px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 14, background: "#fff" }}
+                    style={{ width: "100%", padding: "9px 12px", borderRadius: 8, border: "1px solid var(--ml-input-border)", fontSize: 14, background: "var(--ml-surface-card)" }}
                   >
                     <option value="global">Global (All properties)</option>
                     <option value="property">Specific Property</option>
@@ -928,14 +928,14 @@ export default function WaterTariffsPage() {
 
               {tieredForm.scope === "property" && (
                 <div style={{ marginBottom: 12 }}>
-                  <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#334155", marginBottom: 6 }}>
+                  <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "var(--ml-text-secondary)", marginBottom: 6 }}>
                     Select Property *
                   </label>
                   <select
                     required
                     value={tieredForm.propertyId}
                     onChange={(e) => setTieredForm({ ...tieredForm, propertyId: e.target.value })}
-                    style={{ width: "100%", padding: "9px 12px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 14, background: "#fff" }}
+                    style={{ width: "100%", padding: "9px 12px", borderRadius: 8, border: "1px solid var(--ml-input-border)", fontSize: 14, background: "var(--ml-surface-card)" }}
                   >
                     <option value="">-- Choose Property --</option>
                     {properties.map((p) => (
@@ -949,14 +949,14 @@ export default function WaterTariffsPage() {
 
               {tieredForm.scope === "apartment" && (
                 <div style={{ marginBottom: 12 }}>
-                  <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#334155", marginBottom: 6 }}>
+                  <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "var(--ml-text-secondary)", marginBottom: 6 }}>
                     Select Apartment / House Unit *
                   </label>
                   <select
                     required
                     value={tieredForm.apartmentId}
                     onChange={(e) => setTieredForm({ ...tieredForm, apartmentId: e.target.value })}
-                    style={{ width: "100%", padding: "9px 12px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 14, background: "#fff" }}
+                    style={{ width: "100%", padding: "9px 12px", borderRadius: 8, border: "1px solid var(--ml-input-border)", fontSize: 14, background: "var(--ml-surface-card)" }}
                   >
                     <option value="">-- Choose Apartment / House Unit --</option>
                     {apartments.map((a) => (
@@ -970,7 +970,7 @@ export default function WaterTariffsPage() {
 
               <div style={{ marginBottom: 16 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
-                  <label style={{ fontSize: 13, fontWeight: 600, color: "#334155" }}>
+                  <label style={{ fontSize: 13, fontWeight: 600, color: "var(--ml-text-secondary)" }}>
                     Consumption Tiers (KES / m³)
                   </label>
                   <button
@@ -990,7 +990,7 @@ export default function WaterTariffsPage() {
                         ],
                       });
                     }}
-                    style={{ fontSize: 12, fontWeight: 600, color: "#0284c7", background: "none", border: "none", cursor: "pointer" }}
+                    style={{ fontSize: 12, fontWeight: 600, color: "var(--ml-accent-link)", background: "none", border: "none", cursor: "pointer" }}
                   >
                     + Add Tier
                   </button>
@@ -998,7 +998,7 @@ export default function WaterTariffsPage() {
                 <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                   {tieredForm.tiers.map((tier, idx) => (
                     <div key={idx} style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-                      <span style={{ fontSize: 12, fontWeight: 700, width: 32, color: "#64748b" }}>
+                      <span style={{ fontSize: 12, fontWeight: 700, width: 32, color: "var(--ml-text-secondary)" }}>
                         T{idx + 1}
                       </span>
                       <input
@@ -1011,9 +1011,9 @@ export default function WaterTariffsPage() {
                           newTiers[idx].fromUnits = Number(e.target.value);
                           setTieredForm({ ...tieredForm, tiers: newTiers });
                         }}
-                        style={{ width: 90, padding: "6px 10px", borderRadius: 6, border: "1px solid #cbd5e1", fontSize: 13 }}
+                        style={{ width: 90, padding: "6px 10px", borderRadius: 6, border: "1px solid var(--ml-input-border)", fontSize: 13 }}
                       />
-                      <span style={{ fontSize: 12, color: "#94a3b8" }}>to</span>
+                      <span style={{ fontSize: 12, color: "var(--ml-text-dim)" }}>to</span>
                       <input
                         type="number"
                         step="0.01"
@@ -1024,7 +1024,7 @@ export default function WaterTariffsPage() {
                           newTiers[idx].toUnits = Number(e.target.value);
                           setTieredForm({ ...tieredForm, tiers: newTiers });
                         }}
-                        style={{ width: 110, padding: "6px 10px", borderRadius: 6, border: "1px solid #cbd5e1", fontSize: 13 }}
+                        style={{ width: 110, padding: "6px 10px", borderRadius: 6, border: "1px solid var(--ml-input-border)", fontSize: 13 }}
                       />
                       <input
                         type="number"
@@ -1036,9 +1036,9 @@ export default function WaterTariffsPage() {
                           newTiers[idx].ratePerUnit = Number(e.target.value);
                           setTieredForm({ ...tieredForm, tiers: newTiers });
                         }}
-                        style={{ width: 110, padding: "6px 10px", borderRadius: 6, border: "1px solid #cbd5e1", fontSize: 13 }}
+                        style={{ width: 110, padding: "6px 10px", borderRadius: 6, border: "1px solid var(--ml-input-border)", fontSize: 13 }}
                       />
-                      <span style={{ fontSize: 12, color: "#64748b" }}>KES/m³</span>
+                      <span style={{ fontSize: 12, color: "var(--ml-text-secondary)" }}>KES/m³</span>
                       {tieredForm.tiers.length > 1 && (
                         <button
                           type="button"
@@ -1048,7 +1048,7 @@ export default function WaterTariffsPage() {
                               tiers: tieredForm.tiers.filter((_, i) => i !== idx),
                             })
                           }
-                          style={{ border: "none", background: "none", color: "#dc2626", cursor: "pointer", fontSize: 12 }}
+                          style={{ border: "none", background: "none", color: "var(--ml-danger-accent)", cursor: "pointer", fontSize: 12 }}
                         >
                           ×
                         </button>
@@ -1065,14 +1065,14 @@ export default function WaterTariffsPage() {
                     setShowTieredModal(false);
                     setEditingTariff(null);
                   }}
-                  style={{ padding: "9px 16px", background: "#f1f5f9", border: "none", borderRadius: 8, fontWeight: 600, color: "#475569", cursor: "pointer" }}
+                  style={{ padding: "9px 16px", background: "var(--ml-surface-soft)", border: "none", borderRadius: 8, fontWeight: 600, color: "var(--ml-text-secondary)", cursor: "pointer" }}
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  style={{ padding: "9px 20px", background: "#0f172a", border: "none", borderRadius: 8, fontWeight: 600, color: "#fff", cursor: "pointer" }}
+                  style={{ padding: "9px 20px", background: "var(--ml-navy-cta-bg)", border: "none", borderRadius: 8, fontWeight: 600, color: "#fff", cursor: "pointer" }}
                 >
                   {submitting ? "Saving..." : editingTariff ? "Save Changes" : "Create Tiered Tariff"}
                 </button>

@@ -51,7 +51,7 @@ export default function TenantDashboardPage() {
 
   if (loading) {
     return (
-      <div style={{ textAlign: "center", padding: "60px 0", color: "#64748b" }}>
+      <div style={{ textAlign: "center", padding: "60px 0", color: "var(--ml-text-secondary)" }}>
         <div style={{ fontSize: 24, marginBottom: 8 }}>🔄</div>
         <p style={{ margin: 0, fontWeight: 500 }}>Loading tenant resident dashboard...</p>
       </div>
@@ -62,11 +62,11 @@ export default function TenantDashboardPage() {
     return (
       <div
         style={{
-          background: "#fef2f2",
-          border: "1px solid #fecaca",
+          background: "var(--ml-danger-bg)",
+          border: "1px solid var(--ml-danger-border)",
           padding: 24,
           borderRadius: 12,
-          color: "#991b1b",
+          color: "var(--ml-danger)",
           maxWidth: 600,
           margin: "40px auto",
         }}
@@ -91,7 +91,7 @@ export default function TenantDashboardPage() {
       {/* Welcome Banner */}
       <div
         style={{
-          background: "linear-gradient(135deg, #0284c7 0%, #0369a1 100%)",
+          background: "linear-gradient(135deg, #12345C 0%, #0B2545 100%)",
           borderRadius: 16,
           padding: "24px 28px",
           color: "#ffffff",
@@ -100,7 +100,7 @@ export default function TenantDashboardPage() {
           alignItems: "center",
           flexWrap: "wrap",
           gap: 16,
-          boxShadow: "0 4px 14px rgba(2, 132, 199, 0.25)",
+          boxShadow: "0 4px 14px rgba(11,37,69,0.25)",
         }}
       >
         <div>
@@ -110,13 +110,13 @@ export default function TenantDashboardPage() {
               fontWeight: 700,
               textTransform: "uppercase",
               letterSpacing: "0.06em",
-              color: "#bae6fd",
+              color: "#C9D6E5",
             }}
           >
             Welcome Back
           </span>
           <h2 style={{ margin: "4px 0 6px", fontSize: 22, fontWeight: 800 }}>{data.fullName}</h2>
-          <p style={{ margin: 0, fontSize: 13, color: "#e0f2fe" }}>
+          <p style={{ margin: 0, fontSize: 13, color: "var(--ml-surface-soft)" }}>
             {data.propertyName ?? "Assigned Property"} — {data.buildingName ? `${data.buildingName}, ` : ""}Unit {data.unitNumber ?? "N/A"}
           </p>
         </div>
@@ -129,8 +129,8 @@ export default function TenantDashboardPage() {
               alignItems: "center",
               gap: 8,
               padding: "10px 18px",
-              background: "#ffffff",
-              color: "#0369a1",
+              background: "var(--ml-surface-card)",
+              color: "var(--ml-text-primary)",
               borderRadius: 8,
               border: "none",
               fontWeight: 700,
@@ -175,21 +175,21 @@ export default function TenantDashboardPage() {
         {/* Outstanding Rent */}
         <div
           style={{
-            background: "#ffffff",
+            background: "var(--ml-surface-card)",
             borderRadius: 12,
             padding: 20,
-            border: isArrears ? "1px solid #fecaca" : "1px solid #e2e8f0",
+            border: isArrears ? "1px solid var(--ml-danger-border)" : "1px solid var(--ml-border)",
             boxShadow: "0 1px 3px rgba(0,0,0,0.03)",
           }}
         >
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
-            <span style={{ fontSize: 12, fontWeight: 600, color: "#64748b" }}>Outstanding Rent</span>
-            <CreditCard size={18} color={isArrears ? "#ef4444" : "#10b981"} />
+            <span style={{ fontSize: 12, fontWeight: 600, color: "var(--ml-text-secondary)" }}>Outstanding Rent</span>
+            <CreditCard size={18} color={isArrears ? "var(--ml-danger-accent)" : "var(--ml-success)"} />
           </div>
-          <div style={{ fontSize: 24, fontWeight: 800, color: isArrears ? "#dc2626" : "#059669" }}>
+          <div style={{ fontSize: 24, fontWeight: 800, color: isArrears ? "var(--ml-danger-accent)" : "var(--ml-success)" }}>
             KES {data.outstandingBalance.toLocaleString(undefined, { minimumFractionDigits: 2 })}
           </div>
-          <div style={{ marginTop: 6, fontSize: 12, color: "#64748b" }}>
+          <div style={{ marginTop: 6, fontSize: 12, color: "var(--ml-text-secondary)" }}>
             Monthly: KES {data.monthlyRent.toLocaleString()} (Due {data.rentDueDay}th)
           </div>
         </div>
@@ -197,21 +197,21 @@ export default function TenantDashboardPage() {
         {/* Total Rent Paid */}
         <div
           style={{
-            background: "#ffffff",
+            background: "var(--ml-surface-card)",
             borderRadius: 12,
             padding: 20,
-            border: "1px solid #e2e8f0",
+            border: "1px solid var(--ml-border)",
             boxShadow: "0 1px 3px rgba(0,0,0,0.03)",
           }}
         >
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
-            <span style={{ fontSize: 12, fontWeight: 600, color: "#64748b" }}>Total Rent Paid</span>
-            <CheckCircle2 size={18} color="#0284c7" />
+            <span style={{ fontSize: 12, fontWeight: 600, color: "var(--ml-text-secondary)" }}>Total Rent Paid</span>
+            <CheckCircle2 size={18} color="var(--ml-accent-link)" />
           </div>
-          <div style={{ fontSize: 24, fontWeight: 800, color: "#0f172a" }}>
+          <div style={{ fontSize: 24, fontWeight: 800, color: "var(--ml-text-primary)" }}>
             KES {data.totalRentPaid.toLocaleString(undefined, { minimumFractionDigits: 2 })}
           </div>
-          <div style={{ marginTop: 6, fontSize: 12, color: "#64748b" }}>
+          <div style={{ marginTop: 6, fontSize: 12, color: "var(--ml-text-secondary)" }}>
             All-time confirmed payments
           </div>
         </div>
@@ -219,21 +219,21 @@ export default function TenantDashboardPage() {
         {/* Tenancy & Unit Details */}
         <div
           style={{
-            background: "#ffffff",
+            background: "var(--ml-surface-card)",
             borderRadius: 12,
             padding: 20,
-            border: "1px solid #e2e8f0",
+            border: "1px solid var(--ml-border)",
             boxShadow: "0 1px 3px rgba(0,0,0,0.03)",
           }}
         >
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
-            <span style={{ fontSize: 12, fontWeight: 600, color: "#64748b" }}>Lease &amp; Apartment</span>
-            <Home size={18} color="#4f46e5" />
+            <span style={{ fontSize: 12, fontWeight: 600, color: "var(--ml-text-secondary)" }}>Lease &amp; Apartment</span>
+            <Home size={18} color="var(--ml-text-primary)" />
           </div>
-          <div style={{ fontSize: 20, fontWeight: 800, color: "#0f172a" }}>
+          <div style={{ fontSize: 20, fontWeight: 800, color: "var(--ml-text-primary)" }}>
             Unit {data.unitNumber ?? "Assigned Unit"}
           </div>
-          <div style={{ marginTop: 6, fontSize: 12, color: "#64748b" }}>
+          <div style={{ marginTop: 6, fontSize: 12, color: "var(--ml-text-secondary)" }}>
             {data.propertyName ?? "Portfolio Estate"}
           </div>
         </div>
@@ -241,21 +241,21 @@ export default function TenantDashboardPage() {
         {/* Maintenance */}
         <div
           style={{
-            background: "#ffffff",
+            background: "var(--ml-surface-card)",
             borderRadius: 12,
             padding: 20,
-            border: "1px solid #e2e8f0",
+            border: "1px solid var(--ml-border)",
             boxShadow: "0 1px 3px rgba(0,0,0,0.03)",
           }}
         >
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
-            <span style={{ fontSize: 12, fontWeight: 600, color: "#64748b" }}>Open Maintenance</span>
-            <Wrench size={18} color="#eab308" />
+            <span style={{ fontSize: 12, fontWeight: 600, color: "var(--ml-text-secondary)" }}>Open Maintenance</span>
+            <Wrench size={18} color="var(--ml-amber-text)" />
           </div>
-          <div style={{ fontSize: 24, fontWeight: 800, color: "#0f172a" }}>
+          <div style={{ fontSize: 24, fontWeight: 800, color: "var(--ml-text-primary)" }}>
             {data.openMaintenanceCount}
           </div>
-          <div style={{ marginTop: 6, fontSize: 12, color: "#64748b" }}>
+          <div style={{ marginTop: 6, fontSize: 12, color: "var(--ml-text-secondary)" }}>
             Active tickets in progress
           </div>
         </div>
@@ -266,10 +266,10 @@ export default function TenantDashboardPage() {
         {/* Recent Rent Payments */}
         <div
           style={{
-            background: "#ffffff",
+            background: "var(--ml-surface-card)",
             borderRadius: 12,
             padding: 22,
-            border: "1px solid #e2e8f0",
+            border: "1px solid var(--ml-border)",
             boxShadow: "0 1px 3px rgba(0,0,0,0.03)",
           }}
         >
@@ -280,10 +280,10 @@ export default function TenantDashboardPage() {
               alignItems: "center",
               marginBottom: 16,
               paddingBottom: 12,
-              borderBottom: "1px solid #f1f5f9",
+              borderBottom: "1px solid var(--ml-surface-soft)",
             }}
           >
-            <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: "#0f172a" }}>
+            <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: "var(--ml-text-primary)" }}>
               Recent Rent Payments
             </h3>
             <Link
@@ -291,7 +291,7 @@ export default function TenantDashboardPage() {
               style={{
                 fontSize: 12,
                 fontWeight: 600,
-                color: "#0284c7",
+                color: "var(--ml-accent-link)",
                 display: "flex",
                 alignItems: "center",
                 gap: 4,
@@ -303,7 +303,7 @@ export default function TenantDashboardPage() {
           </div>
 
           {data.recentPayments.length === 0 ? (
-            <p style={{ color: "#94a3b8", fontSize: 13, textAlign: "center", padding: "20px 0" }}>
+            <p style={{ color: "var(--ml-text-dim)", fontSize: 13, textAlign: "center", padding: "20px 0" }}>
               No rent payments recorded yet.
             </p>
           ) : (
@@ -316,25 +316,25 @@ export default function TenantDashboardPage() {
                     justifyContent: "space-between",
                     alignItems: "center",
                     padding: "10px 12px",
-                    background: "#f8fafc",
+                    background: "var(--ml-surface-tint)",
                     borderRadius: 8,
-                    border: "1px solid #f1f5f9",
+                    border: "1px solid var(--ml-surface-soft)",
                   }}
                 >
                   <div>
-                    <div style={{ fontWeight: 600, fontSize: 13, color: "#0f172a" }}>
+                    <div style={{ fontWeight: 600, fontSize: 13, color: "var(--ml-text-primary)" }}>
                       {p.reference}
                     </div>
-                    <div style={{ fontSize: 11, color: "#64748b" }}>
+                    <div style={{ fontSize: 11, color: "var(--ml-text-secondary)" }}>
                       {new Date(p.paidAt).toLocaleDateString()} • {p.method}
                     </div>
                   </div>
                   <div style={{ textAlign: "right" }}>
-                    <div style={{ fontWeight: 700, fontSize: 14, color: "#059669" }}>
+                    <div style={{ fontWeight: 700, fontSize: 14, color: "var(--ml-success)" }}>
                       +KES {p.amount.toLocaleString()}
                     </div>
                     {p.receiptNumber && (
-                      <div style={{ fontSize: 11, color: "#64748b" }}>
+                      <div style={{ fontSize: 11, color: "var(--ml-text-secondary)" }}>
                         Rcpt: {p.receiptNumber}
                       </div>
                     )}
@@ -348,10 +348,10 @@ export default function TenantDashboardPage() {
         {/* Tenancy Terms & Support Summary */}
         <div
           style={{
-            background: "#ffffff",
+            background: "var(--ml-surface-card)",
             borderRadius: 12,
             padding: 22,
-            border: "1px solid #e2e8f0",
+            border: "1px solid var(--ml-border)",
             boxShadow: "0 1px 3px rgba(0,0,0,0.03)",
             display: "flex",
             flexDirection: "column",
@@ -366,10 +366,10 @@ export default function TenantDashboardPage() {
                 alignItems: "center",
                 marginBottom: 16,
                 paddingBottom: 12,
-                borderBottom: "1px solid #f1f5f9",
+                borderBottom: "1px solid var(--ml-surface-soft)",
               }}
             >
-              <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: "#0f172a" }}>
+              <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: "var(--ml-text-primary)" }}>
                 Tenancy Terms &amp; Guidelines
               </h3>
               <Link
@@ -377,7 +377,7 @@ export default function TenantDashboardPage() {
                 style={{
                   fontSize: 12,
                   fontWeight: 600,
-                  color: "#4f46e5",
+                  color: "var(--ml-text-primary)",
                   display: "flex",
                   alignItems: "center",
                   gap: 4,
@@ -389,23 +389,23 @@ export default function TenantDashboardPage() {
             </div>
 
             <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-              <div style={{ display: "flex", justifyContent: "space-between", padding: "10px 12px", background: "#f8fafc", borderRadius: 8 }}>
-                <span style={{ fontSize: 13, color: "#64748b" }}>Tenancy Reference</span>
-                <span style={{ fontSize: 13, fontWeight: 700, color: "#0f172a" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", padding: "10px 12px", background: "var(--ml-surface-tint)", borderRadius: 8 }}>
+                <span style={{ fontSize: 13, color: "var(--ml-text-secondary)" }}>Tenancy Reference</span>
+                <span style={{ fontSize: 13, fontWeight: 700, color: "var(--ml-text-primary)" }}>
                   {data.tenancyReference ?? "TEN-ACTIVE"}
                 </span>
               </div>
 
-              <div style={{ display: "flex", justifyContent: "space-between", padding: "10px 12px", background: "#f8fafc", borderRadius: 8 }}>
-                <span style={{ fontSize: 13, color: "#64748b" }}>Monthly Rent Due</span>
-                <span style={{ fontSize: 13, fontWeight: 700, color: "#0f172a" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", padding: "10px 12px", background: "var(--ml-surface-tint)", borderRadius: 8 }}>
+                <span style={{ fontSize: 13, color: "var(--ml-text-secondary)" }}>Monthly Rent Due</span>
+                <span style={{ fontSize: 13, fontWeight: 700, color: "var(--ml-text-primary)" }}>
                   Every {data.rentDueDay}th of the month
                 </span>
               </div>
 
-              <div style={{ display: "flex", justifyContent: "space-between", padding: "10px 12px", background: "#f8fafc", borderRadius: 8 }}>
-                <span style={{ fontSize: 13, color: "#64748b" }}>Open Repairs</span>
-                <span style={{ fontSize: 13, fontWeight: 700, color: data.openMaintenanceCount > 0 ? "#f59e0b" : "#059669" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", padding: "10px 12px", background: "var(--ml-surface-tint)", borderRadius: 8 }}>
+                <span style={{ fontSize: 13, color: "var(--ml-text-secondary)" }}>Open Repairs</span>
+                <span style={{ fontSize: 13, fontWeight: 700, color: data.openMaintenanceCount > 0 ? "var(--ml-amber-text)" : "var(--ml-success)" }}>
                   {data.openMaintenanceCount} active tickets
                 </span>
               </div>
@@ -419,8 +419,8 @@ export default function TenantDashboardPage() {
                 flex: 1,
                 textAlign: "center",
                 padding: "10px 14px",
-                background: "#f1f5f9",
-                color: "#334155",
+                background: "var(--ml-surface-soft)",
+                color: "var(--ml-text-secondary)",
                 borderRadius: 8,
                 fontSize: 13,
                 fontWeight: 600,
@@ -434,7 +434,7 @@ export default function TenantDashboardPage() {
               style={{
                 flex: 1,
                 padding: "10px 14px",
-                background: "#4f46e5",
+                background: "var(--ml-navy-cta-bg)",
                 color: "#ffffff",
                 borderRadius: 8,
                 border: "none",
@@ -465,7 +465,7 @@ export default function TenantDashboardPage() {
         >
           <div
             style={{
-              background: "#ffffff",
+              background: "var(--ml-surface-card)",
               borderRadius: 16,
               padding: 28,
               maxWidth: 480,
@@ -474,7 +474,7 @@ export default function TenantDashboardPage() {
             }}
           >
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-              <h3 style={{ margin: 0, fontSize: 18, fontWeight: 800, color: "#0f172a" }}>
+              <h3 style={{ margin: 0, fontSize: 18, fontWeight: 800, color: "var(--ml-text-primary)" }}>
                 Pay Rent via M-Pesa Paybill
               </h3>
               <button
@@ -484,7 +484,7 @@ export default function TenantDashboardPage() {
                   border: "none",
                   fontSize: 18,
                   cursor: "pointer",
-                  color: "#94a3b8",
+                  color: "var(--ml-text-dim)",
                 }}
               >
                 ✕
@@ -493,25 +493,25 @@ export default function TenantDashboardPage() {
 
             <div
               style={{
-                background: "#f0fdf4",
-                border: "1px solid #bbf7d0",
+                background: "var(--ml-success-bg)",
+                border: "1px solid var(--ml-success-border)",
                 borderRadius: 10,
                 padding: 16,
                 marginBottom: 20,
               }}
             >
-              <div style={{ fontSize: 13, color: "#166534", marginBottom: 6 }}>
+              <div style={{ fontSize: 13, color: "var(--ml-success)", marginBottom: 6 }}>
                 <strong>Business Number (Paybill):</strong> 400200
               </div>
-              <div style={{ fontSize: 13, color: "#166534", marginBottom: 6 }}>
+              <div style={{ fontSize: 13, color: "var(--ml-success)", marginBottom: 6 }}>
                 <strong>Account Number:</strong> {data.tenancyReference ?? data.unitNumber ?? "RENT"}
               </div>
-              <div style={{ fontSize: 13, color: "#166534" }}>
+              <div style={{ fontSize: 13, color: "var(--ml-success)" }}>
                 <strong>Current Due:</strong> KES {data.outstandingBalance.toLocaleString()}
               </div>
             </div>
 
-            <ol style={{ fontSize: 13, color: "#475569", lineHeight: 1.6, paddingLeft: 20, margin: 0 }}>
+            <ol style={{ fontSize: 13, color: "var(--ml-text-secondary)", lineHeight: 1.6, paddingLeft: 20, margin: 0 }}>
               <li>Open Safaricom M-Pesa on your mobile device.</li>
               <li>Select <strong>Lipa na M-Pesa</strong> &gt; <strong>Paybill</strong>.</li>
               <li>Enter Business Number <strong>400200</strong>.</li>
@@ -528,7 +528,7 @@ export default function TenantDashboardPage() {
                 marginTop: 24,
                 width: "100%",
                 padding: "10px",
-                background: "#0284c7",
+                background: "var(--ml-panel-cta-bg)",
                 color: "#ffffff",
                 border: "none",
                 borderRadius: 8,

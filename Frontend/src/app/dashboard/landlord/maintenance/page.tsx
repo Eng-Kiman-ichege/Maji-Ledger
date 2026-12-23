@@ -138,7 +138,7 @@ export default function LandlordMaintenancePage() {
       {/* ── HERO BANNER ── */}
       <div
         style={{
-          background: "linear-gradient(135deg, #1e1b4b 0%, #312e81 35%, #4338ca 70%, #6366f1 100%)",
+          background: "linear-gradient(135deg, #071A33 0%, #0B2545 55%, #12345C 100%)",
           borderRadius: 20,
           padding: "32px 36px",
           position: "relative",
@@ -156,7 +156,7 @@ export default function LandlordMaintenancePage() {
               <div style={{ background: "rgba(255,255,255,0.15)", borderRadius: 8, padding: "5px 12px", fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase" }}>
                 🏢 PropertyLedger
               </div>
-              <div style={{ background: "rgba(99,102,241,0.5)", borderRadius: 6, padding: "4px 10px", fontSize: 11, fontWeight: 800, border: "1px solid rgba(255,255,255,0.2)" }}>
+              <div style={{ background: "rgba(242,169,59,0.22)", borderRadius: 6, padding: "4px 10px", fontSize: 11, fontWeight: 800, border: "1px solid rgba(255,255,255,0.2)" }}>
                 Maintenance Operations
               </div>
             </div>
@@ -180,8 +180,8 @@ export default function LandlordMaintenancePage() {
               alignItems: "center",
               gap: 8,
               padding: "10px 18px",
-              background: "#ffffff",
-              color: "#4f46e5",
+              background: "var(--ml-surface-card)",
+              color: "var(--ml-text-primary)",
               borderRadius: 10,
               fontSize: 13,
               fontWeight: 800,
@@ -228,80 +228,80 @@ export default function LandlordMaintenancePage() {
 
       {/* ── KPI STATUS CARDS ── */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 18 }}>
-        <div style={{ background: "#ffffff", borderRadius: 16, padding: 22, border: "1px solid #e2e8f0", boxShadow: "0 4px 18px -4px rgba(0,0,0,0.06)" }}>
+        <div style={{ background: "var(--ml-surface-card)", borderRadius: 16, padding: 22, border: "1px solid var(--ml-border)", boxShadow: "0 4px 18px -4px rgba(0,0,0,0.06)" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 12 }}>
             <div>
-              <div style={{ fontSize: 11, fontWeight: 700, color: "#d97706", textTransform: "uppercase", letterSpacing: "0.07em" }}>
+              <div style={{ fontSize: 11, fontWeight: 700, color: "var(--ml-amber-text)", textTransform: "uppercase", letterSpacing: "0.07em" }}>
                 Active Maintenance
               </div>
-              <div style={{ fontSize: 32, fontWeight: 900, color: "#0f172a", lineHeight: 1.1, marginTop: 4 }}>
-                {openRequests + inProgressRequests} <span style={{ fontSize: 16, color: "#64748b" }}>Tickets</span>
+              <div style={{ fontSize: 32, fontWeight: 900, color: "var(--ml-text-primary)", lineHeight: 1.1, marginTop: 4 }}>
+                {openRequests + inProgressRequests} <span style={{ fontSize: 16, color: "var(--ml-text-secondary)" }}>Tickets</span>
               </div>
-              <div style={{ fontSize: 12, color: "#64748b", marginTop: 2 }}>
+              <div style={{ fontSize: 12, color: "var(--ml-text-secondary)", marginTop: 2 }}>
                 {openRequests} open, {inProgressRequests} currently being serviced
               </div>
             </div>
-            <div style={{ background: "#fffbeb", borderRadius: 12, padding: "10px 12px", border: "1px solid #fde68a" }}>
-              <Wrench size={22} color="#d97706" />
+            <div style={{ background: "var(--ml-cream)", borderRadius: 12, padding: "10px 12px", border: "1px solid #F2A93B" }}>
+              <Wrench size={22} color="var(--ml-amber-text)" />
             </div>
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
-            <div style={{ background: "#f8fafc", padding: "8px 12px", borderRadius: 8 }}>
-              <div style={{ fontSize: 10, color: "#64748b", fontWeight: 700 }}>OPEN</div>
-              <div style={{ fontSize: 16, fontWeight: 800, color: "#d97706" }}>{openRequests}</div>
+            <div style={{ background: "var(--ml-surface-tint)", padding: "8px 12px", borderRadius: 8 }}>
+              <div style={{ fontSize: 10, color: "var(--ml-text-secondary)", fontWeight: 700 }}>OPEN</div>
+              <div style={{ fontSize: 16, fontWeight: 800, color: "var(--ml-amber-text)" }}>{openRequests}</div>
             </div>
-            <div style={{ background: "#f8fafc", padding: "8px 12px", borderRadius: 8 }}>
-              <div style={{ fontSize: 10, color: "#64748b", fontWeight: 700 }}>IN PROGRESS</div>
-              <div style={{ fontSize: 16, fontWeight: 800, color: "#0284c7" }}>{inProgressRequests}</div>
+            <div style={{ background: "var(--ml-surface-tint)", padding: "8px 12px", borderRadius: 8 }}>
+              <div style={{ fontSize: 10, color: "var(--ml-text-secondary)", fontWeight: 700 }}>IN PROGRESS</div>
+              <div style={{ fontSize: 16, fontWeight: 800, color: "var(--ml-accent-link)" }}>{inProgressRequests}</div>
             </div>
           </div>
         </div>
 
-        <div style={{ background: "#ffffff", borderRadius: 16, padding: 22, border: `1px solid ${criticalRequests > 0 ? "#fecaca" : "#e2e8f0"}`, boxShadow: "0 4px 18px -4px rgba(0,0,0,0.06)" }}>
+        <div style={{ background: "var(--ml-surface-card)", borderRadius: 16, padding: 22, border: `1px solid ${criticalRequests > 0 ? "var(--ml-danger-border)" : "var(--ml-border)"}`, boxShadow: "0 4px 18px -4px rgba(0,0,0,0.06)" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 12 }}>
             <div>
-              <div style={{ fontSize: 11, fontWeight: 700, color: criticalRequests > 0 ? "#dc2626" : "#059669", textTransform: "uppercase", letterSpacing: "0.07em" }}>
+              <div style={{ fontSize: 11, fontWeight: 700, color: criticalRequests > 0 ? "var(--ml-danger-accent)" : "var(--ml-success)", textTransform: "uppercase", letterSpacing: "0.07em" }}>
                 Critical Urgent Issues
               </div>
-              <div style={{ fontSize: 32, fontWeight: 900, color: criticalRequests > 0 ? "#dc2626" : "#0f172a", lineHeight: 1.1, marginTop: 4 }}>
-                {criticalRequests} <span style={{ fontSize: 16, color: "#64748b" }}>Urgent</span>
+              <div style={{ fontSize: 32, fontWeight: 900, color: criticalRequests > 0 ? "var(--ml-danger-accent)" : "var(--ml-text-primary)", lineHeight: 1.1, marginTop: 4 }}>
+                {criticalRequests} <span style={{ fontSize: 16, color: "var(--ml-text-secondary)" }}>Urgent</span>
               </div>
-              <div style={{ fontSize: 12, color: "#64748b", marginTop: 2 }}>
+              <div style={{ fontSize: 12, color: "var(--ml-text-secondary)", marginTop: 2 }}>
                 {criticalRequests > 0 ? "Requires immediate contractor dispatch" : "Zero high-severity emergencies"}
               </div>
             </div>
-            <div style={{ background: criticalRequests > 0 ? "#fef2f2" : "#ecfdf5", borderRadius: 12, padding: "10px 12px", border: `1px solid ${criticalRequests > 0 ? "#fecaca" : "#a7f3d0"}` }}>
-              {criticalRequests > 0 ? <AlertTriangle size={22} color="#dc2626" /> : <CheckCircle2 size={22} color="#059669" />}
+            <div style={{ background: criticalRequests > 0 ? "var(--ml-danger-bg)" : "var(--ml-success-bg)", borderRadius: 12, padding: "10px 12px", border: `1px solid ${criticalRequests > 0 ? "var(--ml-danger-border)" : "var(--ml-success-border)"}` }}>
+              {criticalRequests > 0 ? <AlertTriangle size={22} color="var(--ml-danger-accent)" /> : <CheckCircle2 size={22} color="var(--ml-success)" />}
             </div>
           </div>
-          <div style={{ background: criticalRequests > 0 ? "#fee2e2" : "#f0fdf4", borderRadius: 8, padding: "8px 12px", fontSize: 12, color: criticalRequests > 0 ? "#991b1b" : "#166534", fontWeight: 600 }}>
+          <div style={{ background: criticalRequests > 0 ? "var(--ml-danger-bg)" : "var(--ml-success-bg)", borderRadius: 8, padding: "8px 12px", fontSize: 12, color: criticalRequests > 0 ? "var(--ml-danger)" : "var(--ml-success)", fontWeight: 600 }}>
             {criticalRequests > 0 ? "Immediate inspection necessary" : "All building systems operational"}
           </div>
         </div>
 
-        <div style={{ background: "#ffffff", borderRadius: 16, padding: 22, border: "1px solid #e2e8f0", boxShadow: "0 4px 18px -4px rgba(0,0,0,0.06)" }}>
+        <div style={{ background: "var(--ml-surface-card)", borderRadius: 16, padding: 22, border: "1px solid var(--ml-border)", boxShadow: "0 4px 18px -4px rgba(0,0,0,0.06)" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 12 }}>
             <div>
-              <div style={{ fontSize: 11, fontWeight: 700, color: "#059669", textTransform: "uppercase", letterSpacing: "0.07em" }}>
+              <div style={{ fontSize: 11, fontWeight: 700, color: "var(--ml-success)", textTransform: "uppercase", letterSpacing: "0.07em" }}>
                 Resolution Rate
               </div>
-              <div style={{ fontSize: 32, fontWeight: 900, color: "#0f172a", lineHeight: 1.1, marginTop: 4 }}>
+              <div style={{ fontSize: 32, fontWeight: 900, color: "var(--ml-text-primary)", lineHeight: 1.1, marginTop: 4 }}>
                 {totalRequests > 0 ? Math.round((completedRequests / totalRequests) * 100) : 100}%
               </div>
-              <div style={{ fontSize: 12, color: "#64748b", marginTop: 2 }}>
+              <div style={{ fontSize: 12, color: "var(--ml-text-secondary)", marginTop: 2 }}>
                 {completedRequests} tickets successfully resolved
               </div>
             </div>
-            <div style={{ background: "#ecfdf5", borderRadius: 12, padding: "10px 12px", border: "1px solid #a7f3d0" }}>
-              <CheckCircle2 size={22} color="#059669" />
+            <div style={{ background: "var(--ml-success-bg)", borderRadius: 12, padding: "10px 12px", border: "1px solid var(--ml-success-border)" }}>
+              <CheckCircle2 size={22} color="var(--ml-success)" />
             </div>
           </div>
-          <div style={{ background: "#f1f5f9", borderRadius: 8, height: 6, overflow: "hidden" }}>
+          <div style={{ background: "var(--ml-surface-soft)", borderRadius: 8, height: 6, overflow: "hidden" }}>
             <div
               style={{
                 width: `${totalRequests > 0 ? Math.round((completedRequests / totalRequests) * 100) : 100}%`,
                 height: "100%",
-                background: "#059669",
+                background: "var(--ml-success)",
                 borderRadius: 8,
               }}
             />
@@ -312,10 +312,10 @@ export default function LandlordMaintenancePage() {
       {/* ── FILTER & SEARCH BAR ── */}
       <div
         style={{
-          background: "#ffffff",
+          background: "var(--ml-surface-card)",
           borderRadius: 14,
           padding: "16px 20px",
-          border: "1px solid #e2e8f0",
+          border: "1px solid var(--ml-border)",
           boxShadow: "0 2px 10px -2px rgba(0,0,0,0.04)",
           display: "flex",
           justifyContent: "space-between",
@@ -326,7 +326,7 @@ export default function LandlordMaintenancePage() {
       >
         <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", flex: 1 }}>
           <div style={{ position: "relative", minWidth: 260, flex: 1 }}>
-            <Search size={15} color="#94a3b8" style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)" }} />
+            <Search size={15} color="var(--ml-text-dim)" style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)" }} />
             <input
               type="text"
               placeholder="Search by title, description, property, or unit..."
@@ -336,28 +336,28 @@ export default function LandlordMaintenancePage() {
                 width: "100%",
                 padding: "9px 14px 9px 36px",
                 borderRadius: 8,
-                border: "1.5px solid #e2e8f0",
+                border: "1.5px solid var(--ml-border)",
                 fontSize: 13,
                 outline: "none",
-                background: "#f8fafc",
-                color: "#0f172a",
+                background: "var(--ml-surface-tint)",
+                color: "var(--ml-text-primary)",
                 boxSizing: "border-box",
               }}
             />
           </div>
 
           <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-            <Building2 size={15} color="#6366f1" />
+            <Building2 size={15} color="var(--ml-accent-link)" />
             <select
               value={selectedPropertyId}
               onChange={(e) => setSelectedPropertyId(e.target.value)}
               style={{
                 padding: "8px 12px",
                 borderRadius: 8,
-                border: "1.5px solid #e2e8f0",
+                border: "1.5px solid var(--ml-border)",
                 fontSize: 13,
-                background: "#f8fafc",
-                color: "#0f172a",
+                background: "var(--ml-surface-tint)",
+                color: "var(--ml-text-primary)",
                 outline: "none",
                 cursor: "pointer",
               }}
@@ -372,17 +372,17 @@ export default function LandlordMaintenancePage() {
           </div>
 
           <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-            <Filter size={15} color="#6366f1" />
+            <Filter size={15} color="var(--ml-accent-link)" />
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
               style={{
                 padding: "8px 12px",
                 borderRadius: 8,
-                border: "1.5px solid #e2e8f0",
+                border: "1.5px solid var(--ml-border)",
                 fontSize: 13,
-                background: "#f8fafc",
-                color: "#0f172a",
+                background: "var(--ml-surface-tint)",
+                color: "var(--ml-text-primary)",
                 outline: "none",
                 cursor: "pointer",
               }}
@@ -396,52 +396,52 @@ export default function LandlordMaintenancePage() {
           </div>
         </div>
 
-        <div style={{ fontSize: 13, color: "#64748b", fontWeight: 600 }}>
-          Showing <span style={{ color: "#0f172a", fontWeight: 800 }}>{filtered.length}</span> tickets
+        <div style={{ fontSize: 13, color: "var(--ml-text-secondary)", fontWeight: 600 }}>
+          Showing <span style={{ color: "var(--ml-text-primary)", fontWeight: 800 }}>{filtered.length}</span> tickets
         </div>
       </div>
 
       {/* ── MAINTENANCE TICKETS TABLE ── */}
       {loading ? (
-        <div style={{ padding: 60, textAlign: "center", background: "#ffffff", borderRadius: 16, border: "1px solid #e2e8f0" }}>
-          <div style={{ width: 44, height: 44, borderRadius: "50%", border: "3px solid #e0e7ff", borderTopColor: "#6366f1", animation: "spin 0.8s linear infinite", margin: "0 auto 14px" }} />
-          <p style={{ color: "#6366f1", fontWeight: 700, margin: 0 }}>Loading maintenance requests...</p>
+        <div style={{ padding: 60, textAlign: "center", background: "var(--ml-surface-card)", borderRadius: 16, border: "1px solid var(--ml-border)" }}>
+          <div style={{ width: 44, height: 44, borderRadius: "50%", border: "3px solid var(--ml-surface-soft)", borderTopColor: "var(--ml-accent-link)", animation: "spin 0.8s linear infinite", margin: "0 auto 14px" }} />
+          <p style={{ color: "var(--ml-accent-link)", fontWeight: 700, margin: 0 }}>Loading maintenance requests...</p>
           <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
         </div>
       ) : filtered.length === 0 ? (
-        <div style={{ padding: 60, textAlign: "center", background: "#ffffff", borderRadius: 16, border: "1px solid #e2e8f0" }}>
-          <div style={{ width: 64, height: 64, borderRadius: 16, background: "#f0f0ff", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 16px" }}>
-            <Wrench size={32} color="#6366f1" />
+        <div style={{ padding: 60, textAlign: "center", background: "var(--ml-surface-card)", borderRadius: 16, border: "1px solid var(--ml-border)" }}>
+          <div style={{ width: 64, height: 64, borderRadius: 16, background: "var(--ml-surface-soft)", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 16px" }}>
+            <Wrench size={32} color="var(--ml-accent-link)" />
           </div>
-          <h3 style={{ fontSize: 18, fontWeight: 800, color: "#0f172a", marginBottom: 6 }}>No Work Orders Found</h3>
-          <p style={{ fontSize: 13, color: "#64748b", maxWidth: 420, margin: "0 auto" }}>
+          <h3 style={{ fontSize: 18, fontWeight: 800, color: "var(--ml-text-primary)", marginBottom: 6 }}>No Work Orders Found</h3>
+          <p style={{ fontSize: 13, color: "var(--ml-text-secondary)", maxWidth: 420, margin: "0 auto" }}>
             No repair tickets match the active filters or need attention.
           </p>
         </div>
       ) : (
-        <div style={{ background: "#ffffff", borderRadius: 16, border: "1px solid #e2e8f0", overflow: "hidden", boxShadow: "0 4px 20px -4px rgba(0,0,0,0.05)" }}>
+        <div style={{ background: "var(--ml-surface-card)", borderRadius: 16, border: "1px solid var(--ml-border)", overflow: "hidden", boxShadow: "0 4px 20px -4px rgba(0,0,0,0.05)" }}>
           <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left", fontSize: 13 }}>
             <thead>
-              <tr style={{ background: "#f8fafc", borderBottom: "1.5px solid #e2e8f0" }}>
-                <th style={{ padding: "14px 18px", fontSize: 11, fontWeight: 800, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.06em" }}>
+              <tr style={{ background: "var(--ml-surface-tint)", borderBottom: "1.5px solid var(--ml-border)" }}>
+                <th style={{ padding: "14px 18px", fontSize: 11, fontWeight: 800, color: "var(--ml-text-secondary)", textTransform: "uppercase", letterSpacing: "0.06em" }}>
                   Issue & Property
                 </th>
-                <th style={{ padding: "14px 18px", fontSize: 11, fontWeight: 800, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.06em" }}>
+                <th style={{ padding: "14px 18px", fontSize: 11, fontWeight: 800, color: "var(--ml-text-secondary)", textTransform: "uppercase", letterSpacing: "0.06em" }}>
                   Category
                 </th>
-                <th style={{ padding: "14px 18px", fontSize: 11, fontWeight: 800, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.06em" }}>
+                <th style={{ padding: "14px 18px", fontSize: 11, fontWeight: 800, color: "var(--ml-text-secondary)", textTransform: "uppercase", letterSpacing: "0.06em" }}>
                   Priority
                 </th>
-                <th style={{ padding: "14px 18px", fontSize: 11, fontWeight: 800, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.06em" }}>
+                <th style={{ padding: "14px 18px", fontSize: 11, fontWeight: 800, color: "var(--ml-text-secondary)", textTransform: "uppercase", letterSpacing: "0.06em" }}>
                   Est. Cost
                 </th>
-                <th style={{ padding: "14px 18px", fontSize: 11, fontWeight: 800, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.06em" }}>
+                <th style={{ padding: "14px 18px", fontSize: 11, fontWeight: 800, color: "var(--ml-text-secondary)", textTransform: "uppercase", letterSpacing: "0.06em" }}>
                   Reported Date
                 </th>
-                <th style={{ padding: "14px 18px", fontSize: 11, fontWeight: 800, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.06em" }}>
+                <th style={{ padding: "14px 18px", fontSize: 11, fontWeight: 800, color: "var(--ml-text-secondary)", textTransform: "uppercase", letterSpacing: "0.06em" }}>
                   Status
                 </th>
-                <th style={{ padding: "14px 18px", fontSize: 11, fontWeight: 800, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.06em" }}>
+                <th style={{ padding: "14px 18px", fontSize: 11, fontWeight: 800, color: "var(--ml-text-secondary)", textTransform: "uppercase", letterSpacing: "0.06em" }}>
                   Action
                 </th>
               </tr>
@@ -449,29 +449,29 @@ export default function LandlordMaintenancePage() {
             <tbody>
               {filtered.map((r) => {
                 const priorityStyles: Record<string, { bg: string; color: string; border: string }> = {
-                  Critical: { bg: "#fef2f2", color: "#dc2626", border: "#fecaca" },
-                  High: { bg: "#fff7ed", color: "#ea580c", border: "#fed7aa" },
-                  Medium: { bg: "#fffbeb", color: "#d97706", border: "#fde68a" },
-                  Low: { bg: "#f0fdf4", color: "#16a34a", border: "#bbf7d0" },
+                  Critical: { bg: "var(--ml-danger-bg)", color: "var(--ml-danger-accent)", border: "var(--ml-danger-border)" },
+                  High: { bg: "var(--ml-cream)", color: "var(--ml-amber-text)", border: "#F2A93B" },
+                  Medium: { bg: "var(--ml-cream)", color: "var(--ml-amber-text)", border: "#F2A93B" },
+                  Low: { bg: "var(--ml-success-bg)", color: "var(--ml-success)", border: "var(--ml-success-border)" },
                 };
-                const pr = priorityStyles[r.priority] || { bg: "#f8fafc", color: "#64748b", border: "#e2e8f0" };
+                const pr = priorityStyles[r.priority] || { bg: "var(--ml-surface-tint)", color: "var(--ml-text-secondary)", border: "var(--ml-border)" };
 
                 return (
                   <tr
                     key={r.id}
-                    style={{ borderBottom: "1px solid #f1f5f9", transition: "background 0.15s ease" }}
-                    onMouseEnter={(e) => (e.currentTarget.style.background = "#f8fafc")}
+                    style={{ borderBottom: "1px solid var(--ml-surface-soft)", transition: "background 0.15s ease" }}
+                    onMouseEnter={(e) => (e.currentTarget.style.background = "var(--ml-surface-tint)")}
                     onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
                   >
                     <td style={{ padding: "14px 18px" }}>
-                      <div style={{ fontWeight: 800, color: "#0f172a" }}>{r.title}</div>
-                      <div style={{ fontSize: 12, color: "#64748b", marginTop: 2 }}>
+                      <div style={{ fontWeight: 800, color: "var(--ml-text-primary)" }}>{r.title}</div>
+                      <div style={{ fontSize: 12, color: "var(--ml-text-secondary)", marginTop: 2 }}>
                         {r.propertyName} {r.unitNumber ? `• Unit ${r.unitNumber}` : ""}
                       </div>
-                      <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 2 }}>{r.description.slice(0, 60)}...</div>
+                      <div style={{ fontSize: 11, color: "var(--ml-text-dim)", marginTop: 2 }}>{r.description.slice(0, 60)}...</div>
                     </td>
                     <td style={{ padding: "14px 18px" }}>
-                      <span style={{ background: "#f1f5f9", color: "#475569", padding: "4px 8px", borderRadius: 6, fontSize: 12, fontWeight: 600 }}>
+                      <span style={{ background: "var(--ml-surface-soft)", color: "var(--ml-text-secondary)", padding: "4px 8px", borderRadius: 6, fontSize: 12, fontWeight: 600 }}>
                         {r.category}
                       </span>
                     </td>
@@ -494,10 +494,10 @@ export default function LandlordMaintenancePage() {
                         {r.priority}
                       </span>
                     </td>
-                    <td style={{ padding: "14px 18px", fontWeight: 700, color: "#0f172a" }}>
+                    <td style={{ padding: "14px 18px", fontWeight: 700, color: "var(--ml-text-primary)" }}>
                       {r.estimatedCost ? formatKes(r.estimatedCost) : "—"}
                     </td>
-                    <td style={{ padding: "14px 18px", color: "#64748b", fontSize: 12 }}>
+                    <td style={{ padding: "14px 18px", color: "var(--ml-text-secondary)", fontSize: 12 }}>
                       {new Date(r.submittedAt || r.createdAt).toLocaleDateString("en-KE", { month: "short", day: "numeric" })}
                     </td>
                     <td style={{ padding: "14px 18px" }}>
@@ -510,9 +510,9 @@ export default function LandlordMaintenancePage() {
                           borderRadius: 20,
                           fontSize: 12,
                           fontWeight: 700,
-                          background: r.status === "Completed" ? "#ecfdf5" : r.status === "InProgress" ? "#f0f9ff" : "#fffbeb",
-                          color: r.status === "Completed" ? "#059669" : r.status === "InProgress" ? "#0284c7" : "#d97706",
-                          border: r.status === "Completed" ? "1px solid #a7f3d0" : r.status === "InProgress" ? "1px solid #bae6fd" : "1px solid #fde68a",
+                          background: r.status === "Completed" ? "var(--ml-success-bg)" : r.status === "InProgress" ? "var(--ml-surface-soft)" : "var(--ml-cream)",
+                          color: r.status === "Completed" ? "var(--ml-success)" : r.status === "InProgress" ? "var(--ml-accent-link)" : "var(--ml-amber-text)",
+                          border: r.status === "Completed" ? "1px solid var(--ml-success-border)" : r.status === "InProgress" ? "1px solid var(--ml-input-border)" : "1px solid #F2A93B",
                         }}
                       >
                         {r.status === "Completed" ? <CheckCircle2 size={11} /> : <Clock size={11} />}
@@ -526,9 +526,9 @@ export default function LandlordMaintenancePage() {
                           style={{
                             padding: "6px 12px",
                             borderRadius: 8,
-                            background: "#f0fdf4",
-                            color: "#16a34a",
-                            border: "1px solid #bbf7d0",
+                            background: "var(--ml-success-bg)",
+                            color: "var(--ml-success)",
+                            border: "1px solid var(--ml-success-border)",
                             fontSize: 12,
                             fontWeight: 700,
                             cursor: "pointer",
@@ -537,7 +537,7 @@ export default function LandlordMaintenancePage() {
                           Dispatch
                         </button>
                       ) : (
-                        <span style={{ fontSize: 11, color: "#64748b", fontWeight: 600 }}>{r.status}</span>
+                        <span style={{ fontSize: 11, color: "var(--ml-text-secondary)", fontWeight: 600 }}>{r.status}</span>
                       )}
                     </td>
                   </tr>
@@ -551,37 +551,37 @@ export default function LandlordMaintenancePage() {
       {/* ── CREATE MODAL ── */}
       {showModal && (
         <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.5)", zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center", padding: 16, backdropFilter: "blur(4px)" }}>
-          <div style={{ background: "#ffffff", borderRadius: 16, width: "100%", maxWidth: 520, padding: 28, boxShadow: "0 24px 60px -8px rgba(0,0,0,0.3)" }}>
+          <div style={{ background: "var(--ml-surface-card)", borderRadius: 16, width: "100%", maxWidth: 520, padding: 28, boxShadow: "0 24px 60px -8px rgba(0,0,0,0.3)" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 20 }}>
               <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                <div style={{ width: 40, height: 40, borderRadius: 10, background: "#f0f0ff", display: "flex", alignItems: "center", justifyContent: "center", color: "#4f46e5" }}>
+                <div style={{ width: 40, height: 40, borderRadius: 10, background: "var(--ml-surface-soft)", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--ml-text-primary)" }}>
                   <Wrench size={20} />
                 </div>
                 <div>
-                  <h2 style={{ fontSize: 18, fontWeight: 800, color: "#0f172a", margin: 0 }}>Create Maintenance Work Order</h2>
-                  <p style={{ fontSize: 12, color: "#64748b", margin: "2px 0 0" }}>Report an issue or schedule building maintenance</p>
+                  <h2 style={{ fontSize: 18, fontWeight: 800, color: "var(--ml-text-primary)", margin: 0 }}>Create Maintenance Work Order</h2>
+                  <p style={{ fontSize: 12, color: "var(--ml-text-secondary)", margin: "2px 0 0" }}>Report an issue or schedule building maintenance</p>
                 </div>
               </div>
-              <button onClick={() => setShowModal(false)} style={{ background: "#f1f5f9", border: "none", borderRadius: 8, padding: 8, cursor: "pointer", color: "#64748b" }}>
+              <button onClick={() => setShowModal(false)} style={{ background: "var(--ml-surface-soft)", border: "none", borderRadius: 8, padding: 8, cursor: "pointer", color: "var(--ml-text-secondary)" }}>
                 <X size={18} />
               </button>
             </div>
 
             {errorMsg && (
-              <div style={{ padding: "10px 14px", background: "#fef2f2", color: "#b91c1c", borderRadius: 8, marginBottom: 14, fontSize: 13, border: "1px solid #fecaca" }}>
+              <div style={{ padding: "10px 14px", background: "var(--ml-danger-bg)", color: "var(--ml-danger)", borderRadius: 8, marginBottom: 14, fontSize: 13, border: "1px solid var(--ml-danger-border)" }}>
                 {errorMsg}
               </div>
             )}
 
             <form onSubmit={handleCreate} style={{ display: "flex", flexDirection: "column", gap: 14 }}>
               <div>
-                <label style={{ fontSize: 12, fontWeight: 700, color: "#374151", display: "block", marginBottom: 4 }}>
+                <label style={{ fontSize: 12, fontWeight: 700, color: "var(--ml-text-secondary)", display: "block", marginBottom: 4 }}>
                   Target Property *
                 </label>
                 <select
                   value={formPropertyId}
                   onChange={(e) => setFormPropertyId(e.target.value)}
-                  style={{ width: "100%", padding: "10px 12px", borderRadius: 8, border: "1.5px solid #e2e8f0", fontSize: 13, outline: "none", background: "#f8fafc" }}
+                  style={{ width: "100%", padding: "10px 12px", borderRadius: 8, border: "1.5px solid var(--ml-border)", fontSize: 13, outline: "none", background: "var(--ml-surface-tint)" }}
                   required
                 >
                   {properties.map((p) => (
@@ -593,7 +593,7 @@ export default function LandlordMaintenancePage() {
               </div>
 
               <div>
-                <label style={{ fontSize: 12, fontWeight: 700, color: "#374151", display: "block", marginBottom: 4 }}>
+                <label style={{ fontSize: 12, fontWeight: 700, color: "var(--ml-text-secondary)", display: "block", marginBottom: 4 }}>
                   Work Order Title *
                 </label>
                 <input
@@ -601,20 +601,20 @@ export default function LandlordMaintenancePage() {
                   placeholder="e.g. Main water booster pump repair"
                   value={formTitle}
                   onChange={(e) => setFormTitle(e.target.value)}
-                  style={{ width: "100%", padding: "10px 12px", borderRadius: 8, border: "1.5px solid #e2e8f0", fontSize: 13, outline: "none", background: "#f8fafc" }}
+                  style={{ width: "100%", padding: "10px 12px", borderRadius: 8, border: "1.5px solid var(--ml-border)", fontSize: 13, outline: "none", background: "var(--ml-surface-tint)" }}
                   required
                 />
               </div>
 
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
                 <div>
-                  <label style={{ fontSize: 12, fontWeight: 700, color: "#374151", display: "block", marginBottom: 4 }}>
+                  <label style={{ fontSize: 12, fontWeight: 700, color: "var(--ml-text-secondary)", display: "block", marginBottom: 4 }}>
                     Category
                   </label>
                   <select
                     value={formCategory}
                     onChange={(e) => setFormCategory(e.target.value as MaintenanceCategory)}
-                    style={{ width: "100%", padding: "10px 12px", borderRadius: 8, border: "1.5px solid #e2e8f0", fontSize: 13, outline: "none", background: "#f8fafc" }}
+                    style={{ width: "100%", padding: "10px 12px", borderRadius: 8, border: "1.5px solid var(--ml-border)", fontSize: 13, outline: "none", background: "var(--ml-surface-tint)" }}
                   >
                     <option value="Plumbing">Plumbing</option>
                     <option value="Electrical">Electrical</option>
@@ -625,13 +625,13 @@ export default function LandlordMaintenancePage() {
                   </select>
                 </div>
                 <div>
-                  <label style={{ fontSize: 12, fontWeight: 700, color: "#374151", display: "block", marginBottom: 4 }}>
+                  <label style={{ fontSize: 12, fontWeight: 700, color: "var(--ml-text-secondary)", display: "block", marginBottom: 4 }}>
                     Priority
                   </label>
                   <select
                     value={formPriority}
                     onChange={(e) => setFormPriority(e.target.value as MaintenancePriority)}
-                    style={{ width: "100%", padding: "10px 12px", borderRadius: 8, border: "1.5px solid #e2e8f0", fontSize: 13, outline: "none", background: "#f8fafc" }}
+                    style={{ width: "100%", padding: "10px 12px", borderRadius: 8, border: "1.5px solid var(--ml-border)", fontSize: 13, outline: "none", background: "var(--ml-surface-tint)" }}
                   >
                     <option value="Low">Low</option>
                     <option value="Medium">Medium</option>
@@ -642,7 +642,7 @@ export default function LandlordMaintenancePage() {
               </div>
 
               <div>
-                <label style={{ fontSize: 12, fontWeight: 700, color: "#374151", display: "block", marginBottom: 4 }}>
+                <label style={{ fontSize: 12, fontWeight: 700, color: "var(--ml-text-secondary)", display: "block", marginBottom: 4 }}>
                   Estimated Cost (KES)
                 </label>
                 <input
@@ -650,12 +650,12 @@ export default function LandlordMaintenancePage() {
                   placeholder="e.g. 7500"
                   value={formEstimatedCost}
                   onChange={(e) => setFormEstimatedCost(e.target.value)}
-                  style={{ width: "100%", padding: "10px 12px", borderRadius: 8, border: "1.5px solid #e2e8f0", fontSize: 13, outline: "none", background: "#f8fafc" }}
+                  style={{ width: "100%", padding: "10px 12px", borderRadius: 8, border: "1.5px solid var(--ml-border)", fontSize: 13, outline: "none", background: "var(--ml-surface-tint)" }}
                 />
               </div>
 
               <div>
-                <label style={{ fontSize: 12, fontWeight: 700, color: "#374151", display: "block", marginBottom: 4 }}>
+                <label style={{ fontSize: 12, fontWeight: 700, color: "var(--ml-text-secondary)", display: "block", marginBottom: 4 }}>
                   Detailed Description *
                 </label>
                 <textarea
@@ -663,7 +663,7 @@ export default function LandlordMaintenancePage() {
                   placeholder="Detailed breakdown of required parts and labor..."
                   value={formDescription}
                   onChange={(e) => setFormDescription(e.target.value)}
-                  style={{ width: "100%", padding: "10px 12px", borderRadius: 8, border: "1.5px solid #e2e8f0", fontSize: 13, outline: "none", background: "#f8fafc", fontFamily: "inherit" }}
+                  style={{ width: "100%", padding: "10px 12px", borderRadius: 8, border: "1.5px solid var(--ml-border)", fontSize: 13, outline: "none", background: "var(--ml-surface-tint)", fontFamily: "inherit" }}
                   required
                 />
               </div>
@@ -672,14 +672,14 @@ export default function LandlordMaintenancePage() {
                 <button
                   type="button"
                   onClick={() => setShowModal(false)}
-                  style={{ padding: "9px 18px", borderRadius: 8, border: "1.5px solid #e2e8f0", background: "#f8fafc", cursor: "pointer", fontSize: 13, fontWeight: 600, color: "#64748b" }}
+                  style={{ padding: "9px 18px", borderRadius: 8, border: "1.5px solid var(--ml-border)", background: "var(--ml-surface-tint)", cursor: "pointer", fontSize: 13, fontWeight: 600, color: "var(--ml-text-secondary)" }}
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  style={{ padding: "9px 20px", borderRadius: 8, border: "none", background: "#4f46e5", color: "#ffffff", fontWeight: 700, cursor: "pointer", fontSize: 13, boxShadow: "0 4px 12px rgba(79, 70, 229, 0.3)" }}
+                  style={{ padding: "9px 20px", borderRadius: 8, border: "none", background: "var(--ml-navy-cta-bg)", color: "#ffffff", fontWeight: 700, cursor: "pointer", fontSize: 13, boxShadow: "0 4px 12px rgba(11,37,69,0.3)" }}
                 >
                   {submitting ? "Dispatching..." : "Submit Ticket"}
                 </button>

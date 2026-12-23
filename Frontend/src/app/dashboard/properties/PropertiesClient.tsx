@@ -18,9 +18,9 @@ import {
 } from "lucide-react";
 
 const TYPE_BADGE: Record<PropertyType, { color: string; bg: string; border: string }> = {
-  Residential: { color: "#0369a1", bg: "#f0f9ff", border: "#bae6fd" },
-  Commercial: { color: "#7c3aed", bg: "#f5f3ff", border: "#ddd6fe" },
-  Mixed: { color: "#0d9488", bg: "#f0fdfa", border: "#99f6e4" },
+  Residential: { color: "var(--ml-text-primary)", bg: "var(--ml-surface-soft)", border: "var(--ml-input-border)" },
+  Commercial: { color: "var(--ml-amber-text)", bg: "var(--ml-cream)", border: "#F2A93B" },
+  Mixed: { color: "var(--ml-success)", bg: "var(--ml-success-bg)", border: "var(--ml-success-border)" },
 };
 
 function PropertyCard({
@@ -84,11 +84,11 @@ function PropertyCard({
     <div
       className="glass-card"
       style={{
-        background: "#ffffff",
-        border: "1px solid #e2e8f0",
+        background: "var(--ml-surface-card)",
+        border: "1px solid var(--ml-border)",
         borderRadius: 16,
         overflow: "hidden",
-        borderColor: expanded ? "#bae6fd" : "#e2e8f0",
+        borderColor: expanded ? "var(--ml-input-border)" : "var(--ml-border)",
         boxShadow: expanded ? "var(--shadow-card-hover)" : "var(--shadow-card)",
       }}
     >
@@ -112,14 +112,14 @@ function PropertyCard({
             width: 44,
             height: 44,
             borderRadius: 12,
-            background: "#f0f9ff",
-            color: "#0284c7",
+            background: "var(--ml-surface-soft)",
+            color: "var(--ml-accent-link)",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
             fontSize: 22,
             flexShrink: 0,
-            border: "1px solid #bae6fd",
+            border: "1px solid var(--ml-input-border)",
           }}
         >
           <Building2 size={22} />
@@ -129,10 +129,10 @@ function PropertyCard({
           <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 4 }}>
             <span
               style={{
-                fontFamily: "'Plus Jakarta Sans', sans-serif",
+                fontFamily: "var(--font-serif), 'Source Serif 4', Georgia, serif",
                 fontSize: 16,
                 fontWeight: 800,
-                color: "#0f172a",
+                color: "var(--ml-text-primary)",
               }}
             >
               {property.name}
@@ -156,20 +156,20 @@ function PropertyCard({
                 fontWeight: 700,
                 padding: "2px 8px",
                 borderRadius: 9999,
-                background: property.isActive ? "#ecfdf5" : "#f1f5f9",
-                color: property.isActive ? "#059669" : "#64748b",
-                border: `1px solid ${property.isActive ? "#a7f3d0" : "#cbd5e1"}`,
+                background: property.isActive ? "var(--ml-success-bg)" : "var(--ml-surface-soft)",
+                color: property.isActive ? "var(--ml-success)" : "var(--ml-text-secondary)",
+                border: `1px solid ${property.isActive ? "var(--ml-success-border)" : "var(--ml-input-border)"}`,
               }}
             >
               {property.isActive ? "Active" : "Inactive"}
             </span>
           </div>
 
-          <div style={{ fontSize: 13, color: "#64748b", display: "flex", alignItems: "center", gap: 6 }}>
-            <MapPin size={13} color="#94a3b8" />
+          <div style={{ fontSize: 13, color: "var(--ml-text-secondary)", display: "flex", alignItems: "center", gap: 6 }}>
+            <MapPin size={13} color="var(--ml-text-dim)" />
             <span>{[property.town, property.county].filter(Boolean).join(", ") || "Kenya"}</span>
             <span>•</span>
-            <span style={{ fontWeight: 600, color: "#334155" }}>
+            <span style={{ fontWeight: 600, color: "var(--ml-text-secondary)" }}>
               {property.buildingCount} registered building{property.buildingCount !== 1 ? "s" : ""}
             </span>
             {property.address && <span>• {property.address}</span>}
@@ -181,11 +181,11 @@ function PropertyCard({
             width: 32,
             height: 32,
             borderRadius: 8,
-            background: "#f1f5f9",
+            background: "var(--ml-surface-soft)",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            color: "#64748b",
+            color: "var(--ml-text-secondary)",
           }}
         >
           {expanded ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
@@ -196,8 +196,8 @@ function PropertyCard({
       {expanded && (
         <div
           style={{
-            borderTop: "1px solid #f1f5f9",
-            background: "#f8fafc",
+            borderTop: "1px solid var(--ml-surface-soft)",
+            background: "var(--ml-surface-tint)",
             padding: "20px 24px 24px",
           }}
         >
@@ -209,7 +209,7 @@ function PropertyCard({
               marginBottom: 16,
             }}
           >
-            <div style={{ fontSize: 12, fontWeight: 700, color: "#475569", textTransform: "uppercase" }}>
+            <div style={{ fontSize: 12, fontWeight: 700, color: "var(--ml-text-secondary)", textTransform: "uppercase" }}>
               Registered Buildings & Blocks
             </div>
 
@@ -228,20 +228,20 @@ function PropertyCard({
             <form
               onSubmit={handleCreateBuilding}
               style={{
-                background: "#ffffff",
+                background: "var(--ml-surface-card)",
                 padding: "16px",
                 borderRadius: 12,
-                border: "1px solid #bae6fd",
+                border: "1px solid var(--ml-input-border)",
                 marginBottom: 16,
                 boxShadow: "var(--shadow-sm)",
               }}
             >
-              <div style={{ fontSize: 13, fontWeight: 700, color: "#0f172a", marginBottom: 12 }}>
+              <div style={{ fontSize: 13, fontWeight: 700, color: "var(--ml-text-primary)", marginBottom: 12 }}>
                 Add New Building to {property.name}
               </div>
 
               {buildingError && (
-                <div style={{ color: "#be123c", fontSize: 12, marginBottom: 10 }}>{buildingError}</div>
+                <div style={{ color: "var(--ml-danger)", fontSize: 12, marginBottom: 10 }}>{buildingError}</div>
               )}
 
               <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr auto", gap: 10 }}>
@@ -268,16 +268,16 @@ function PropertyCard({
           )}
 
           {loadingBuildings ? (
-            <div style={{ fontSize: 13, color: "#64748b" }}>Loading buildings...</div>
+            <div style={{ fontSize: 13, color: "var(--ml-text-secondary)" }}>Loading buildings...</div>
           ) : buildings.length === 0 ? (
             <div
               style={{
                 padding: "24px",
                 textAlign: "center",
-                background: "#ffffff",
+                background: "var(--ml-surface-card)",
                 borderRadius: 10,
-                border: "1px dashed #cbd5e1",
-                color: "#64748b",
+                border: "1px dashed var(--ml-input-border)",
+                color: "var(--ml-text-secondary)",
               }}
             >
               No buildings registered yet for this property. Click &quot;Add Building&quot; to begin.
@@ -296,8 +296,8 @@ function PropertyCard({
                   style={{
                     padding: "14px 16px",
                     borderRadius: 10,
-                    background: "#ffffff",
-                    border: "1px solid #e2e8f0",
+                    background: "var(--ml-surface-card)",
+                    border: "1px solid var(--ml-border)",
                     boxShadow: "var(--shadow-sm)",
                   }}
                 >
@@ -306,12 +306,12 @@ function PropertyCard({
                       fontSize: 14,
                       fontWeight: 700,
                       marginBottom: 4,
-                      color: "#0f172a",
+                      color: "var(--ml-text-primary)",
                     }}
                   >
                     {b.name}
                   </div>
-                  <div style={{ fontSize: 12, color: "#64748b" }}>
+                  <div style={{ fontSize: 12, color: "var(--ml-text-secondary)" }}>
                     {b.apartmentCount} rental unit{b.apartmentCount !== 1 ? "s" : ""}
                     {b.floorCount ? ` • ${b.floorCount} floors` : ""}
                   </div>
@@ -409,17 +409,17 @@ export default function PropertiesClient() {
         <div>
           <h1
             style={{
-              fontFamily: "'Plus Jakarta Sans', sans-serif",
+              fontFamily: "var(--font-serif), 'Source Serif 4', Georgia, serif",
               fontSize: 28,
               fontWeight: 800,
               letterSpacing: "-0.5px",
-              color: "#0f172a",
+              color: "var(--ml-text-primary)",
               marginBottom: 6,
             }}
           >
             Properties & Real Estate Portfolio
           </h1>
-          <p style={{ fontSize: 14, color: "#64748b", margin: 0 }}>
+          <p style={{ fontSize: 14, color: "var(--ml-text-secondary)", margin: 0 }}>
             Manage registered estates, residential buildings, and rental water billing meters.
           </p>
         </div>
@@ -433,9 +433,9 @@ export default function PropertiesClient() {
       {error && (
         <div
           style={{
-            background: "#fff1f2",
-            border: "1px solid #fecdd3",
-            color: "#be123c",
+            background: "var(--ml-danger-bg)",
+            border: "1px solid var(--ml-danger-border)",
+            color: "var(--ml-danger)",
             borderRadius: 10,
             padding: "12px 16px",
             fontSize: 13,
@@ -459,7 +459,7 @@ export default function PropertiesClient() {
         <div style={{ position: "relative", flex: 1, minWidth: 260, maxWidth: 440 }}>
           <Search
             size={16}
-            color="#94a3b8"
+            color="var(--ml-text-dim)"
             style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)" }}
           />
           <input
@@ -487,7 +487,7 @@ export default function PropertiesClient() {
 
       {/* Summary */}
       {!loading && (
-        <div style={{ fontSize: 13, color: "#64748b", marginBottom: 16 }}>
+        <div style={{ fontSize: 13, color: "var(--ml-text-secondary)", marginBottom: 16 }}>
           {filtered.length} propert{filtered.length !== 1 ? "ies" : "y"} found
           {search && ` matching "${search}"`}
         </div>
@@ -500,17 +500,17 @@ export default function PropertiesClient() {
             <div
               key={i}
               className="glass-card"
-              style={{ height: 84, opacity: 0.5, background: "#ffffff" }}
+              style={{ height: 84, opacity: 0.5, background: "var(--ml-surface-card)" }}
             />
           ))}
         </div>
       ) : filtered.length === 0 ? (
         <div className="glass-card" style={{ padding: "48px 24px", textAlign: "center" }}>
           <div style={{ fontSize: 36, marginBottom: 10 }}>🏘️</div>
-          <p style={{ color: "#334155", fontWeight: 700, fontSize: 15, margin: 0 }}>
+          <p style={{ color: "var(--ml-text-secondary)", fontWeight: 700, fontSize: 15, margin: 0 }}>
             {search ? `No properties match "${search}".` : "No properties registered yet."}
           </p>
-          <p style={{ color: "#94a3b8", fontSize: 13, marginTop: 4 }}>
+          <p style={{ color: "var(--ml-text-dim)", fontSize: 13, marginTop: 4 }}>
             Click &quot;Add New Property&quot; to register your first estate or apartment complex.
           </p>
         </div>
@@ -558,20 +558,20 @@ export default function PropertiesClient() {
                 justifyContent: "space-between",
                 alignItems: "center",
                 marginBottom: 20,
-                borderBottom: "1px solid #e2e8f0",
+                borderBottom: "1px solid var(--ml-border)",
                 paddingBottom: 16,
               }}
             >
               <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                <Building2 size={20} color="#0284c7" />
-                <h2 style={{ fontSize: 18, fontWeight: 800, color: "#0f172a", margin: 0 }}>
+                <Building2 size={20} color="var(--ml-accent-link)" />
+                <h2 style={{ fontSize: 18, fontWeight: 800, color: "var(--ml-text-primary)", margin: 0 }}>
                   Register New Property
                 </h2>
               </div>
               <button
                 onClick={() => setIsAddOpen(false)}
                 style={{
-                  background: "#f1f5f9",
+                  background: "var(--ml-surface-soft)",
                   border: "none",
                   borderRadius: 8,
                   width: 30,
@@ -582,20 +582,20 @@ export default function PropertiesClient() {
                   cursor: "pointer",
                 }}
               >
-                <X size={16} color="#64748b" />
+                <X size={16} color="var(--ml-text-secondary)" />
               </button>
             </div>
 
             <form onSubmit={handleCreateProperty}>
               {createError && (
-                <div style={{ background: "#fff1f2", color: "#be123c", padding: "10px", borderRadius: 8, marginBottom: 14 }}>
+                <div style={{ background: "var(--ml-danger-bg)", color: "var(--ml-danger)", padding: "10px", borderRadius: 8, marginBottom: 14 }}>
                   {createError}
                 </div>
               )}
 
               <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
                 <div>
-                  <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#334155", marginBottom: 6 }}>
+                  <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "var(--ml-text-secondary)", marginBottom: 6 }}>
                     Property Name *
                   </label>
                   <input
@@ -609,7 +609,7 @@ export default function PropertiesClient() {
                 </div>
 
                 <div>
-                  <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#334155", marginBottom: 6 }}>
+                  <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "var(--ml-text-secondary)", marginBottom: 6 }}>
                     Property Type
                   </label>
                   <select
@@ -625,7 +625,7 @@ export default function PropertiesClient() {
 
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
                   <div>
-                    <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#334155", marginBottom: 6 }}>
+                    <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "var(--ml-text-secondary)", marginBottom: 6 }}>
                       Town
                     </label>
                     <input
@@ -637,7 +637,7 @@ export default function PropertiesClient() {
                     />
                   </div>
                   <div>
-                    <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#334155", marginBottom: 6 }}>
+                    <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "var(--ml-text-secondary)", marginBottom: 6 }}>
                       County
                     </label>
                     <input
@@ -651,7 +651,7 @@ export default function PropertiesClient() {
                 </div>
 
                 <div>
-                  <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#334155", marginBottom: 6 }}>
+                  <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "var(--ml-text-secondary)", marginBottom: 6 }}>
                     Physical Address
                   </label>
                   <input
@@ -670,7 +670,7 @@ export default function PropertiesClient() {
                   justifyContent: "flex-end",
                   gap: 10,
                   marginTop: 24,
-                  borderTop: "1px solid #e2e8f0",
+                  borderTop: "1px solid var(--ml-border)",
                   paddingTop: 16,
                 }}
               >

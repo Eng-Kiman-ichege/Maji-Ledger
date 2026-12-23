@@ -66,5 +66,9 @@ public interface IApplicationDbContext
     DbSet<ReconciliationDiscrepancy> ReconciliationDiscrepancies { get; }
     DbSet<SystemSetting> SystemSettings { get; }
 
+    // ── Public Onboarding & OTP ──────────────────────────────────────────────
+    DbSet<PhoneOtpChallenge> PhoneOtpChallenges { get; }
+    DbSet<OnboardingSubmission> OnboardingSubmissions { get; }
+
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

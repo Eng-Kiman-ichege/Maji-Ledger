@@ -51,8 +51,8 @@ export default function LandlordBuildingsPage() {
     <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 16 }}>
         <div>
-          <h1 style={{ fontSize: 22, fontWeight: 800, color: "#0f172a", margin: 0 }}>Buildings & Blocks</h1>
-          <p style={{ fontSize: 13, color: "#64748b", margin: "4px 0 0" }}>
+          <h1 style={{ fontSize: 22, fontWeight: 800, color: "var(--ml-text-primary)", margin: 0 }}>Buildings & Blocks</h1>
+          <p style={{ fontSize: 13, color: "var(--ml-text-secondary)", margin: "4px 0 0" }}>
             Overview of all residential and commercial building blocks across your portfolio.
           </p>
         </div>
@@ -64,10 +64,10 @@ export default function LandlordBuildingsPage() {
             style={{
               padding: "8px 12px",
               borderRadius: 8,
-              border: "1px solid #cbd5e1",
+              border: "1px solid var(--ml-input-border)",
               fontSize: 13,
-              background: "#ffffff",
-              color: "#0f172a",
+              background: "var(--ml-surface-card)",
+              color: "var(--ml-text-primary)",
               outline: "none",
             }}
           >
@@ -80,7 +80,7 @@ export default function LandlordBuildingsPage() {
           </select>
 
           <div style={{ position: "relative", minWidth: 220 }}>
-            <Search size={16} color="#94a3b8" style={{ position: "absolute", left: 12, top: 12 }} />
+            <Search size={16} color="var(--ml-text-dim)" style={{ position: "absolute", left: 12, top: 12 }} />
             <input
               type="text"
               placeholder="Search buildings..."
@@ -90,7 +90,7 @@ export default function LandlordBuildingsPage() {
                 width: "100%",
                 padding: "10px 14px 10px 36px",
                 borderRadius: 8,
-                border: "1px solid #cbd5e1",
+                border: "1px solid var(--ml-input-border)",
                 fontSize: 13,
                 outline: "none",
               }}
@@ -100,12 +100,12 @@ export default function LandlordBuildingsPage() {
       </div>
 
       {loading ? (
-        <div style={{ padding: 48, textAlign: "center", color: "#64748b" }}>Loading buildings...</div>
+        <div style={{ padding: 48, textAlign: "center", color: "var(--ml-text-secondary)" }}>Loading buildings...</div>
       ) : filtered.length === 0 ? (
-        <div style={{ padding: 48, textAlign: "center", background: "#ffffff", borderRadius: 12, border: "1px solid #e2e8f0" }}>
-          <Layers size={40} color="#94a3b8" style={{ margin: "0 auto 12px" }} />
-          <h3 style={{ fontSize: 16, fontWeight: 700, color: "#0f172a", marginBottom: 4 }}>No Buildings Found</h3>
-          <p style={{ fontSize: 13, color: "#64748b" }}>No buildings match your filter criteria.</p>
+        <div style={{ padding: 48, textAlign: "center", background: "var(--ml-surface-card)", borderRadius: 12, border: "1px solid var(--ml-border)" }}>
+          <Layers size={40} color="var(--ml-text-dim)" style={{ margin: "0 auto 12px" }} />
+          <h3 style={{ fontSize: 16, fontWeight: 700, color: "var(--ml-text-primary)", marginBottom: 4 }}>No Buildings Found</h3>
+          <p style={{ fontSize: 13, color: "var(--ml-text-secondary)" }}>No buildings match your filter criteria.</p>
         </div>
       ) : (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 260px), 1fr))", gap: 16 }}>
@@ -113,9 +113,9 @@ export default function LandlordBuildingsPage() {
             <div
               key={b.id}
               style={{
-                background: "#ffffff",
+                background: "var(--ml-surface-card)",
                 borderRadius: 12,
-                border: "1px solid #e2e8f0",
+                border: "1px solid var(--ml-border)",
                 padding: 18,
                 display: "flex",
                 flexDirection: "column",
@@ -125,26 +125,26 @@ export default function LandlordBuildingsPage() {
               <div>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
                   <div>
-                    <h2 style={{ fontSize: 16, fontWeight: 700, color: "#0f172a", margin: 0 }}>{b.name}</h2>
-                    <div style={{ fontSize: 12, color: "#0284c7", fontWeight: 600, marginTop: 2 }}>
+                    <h2 style={{ fontSize: 16, fontWeight: 700, color: "var(--ml-text-primary)", margin: 0 }}>{b.name}</h2>
+                    <div style={{ fontSize: 12, color: "var(--ml-accent-link)", fontWeight: 600, marginTop: 2 }}>
                       {b.propertyName}
                     </div>
                   </div>
                   {b.buildingCode && (
-                    <span style={{ fontSize: 11, fontWeight: 700, background: "#f1f5f9", padding: "4px 8px", borderRadius: 6, color: "#475569" }}>
+                    <span style={{ fontSize: 11, fontWeight: 700, background: "var(--ml-surface-soft)", padding: "4px 8px", borderRadius: 6, color: "var(--ml-text-secondary)" }}>
                       {b.buildingCode}
                     </span>
                   )}
                 </div>
 
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginTop: 16, background: "#f8fafc", padding: 12, borderRadius: 8 }}>
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginTop: 16, background: "var(--ml-surface-tint)", padding: 12, borderRadius: 8 }}>
                   <div>
-                    <div style={{ fontSize: 11, color: "#64748b" }}>Total Floors</div>
-                    <div style={{ fontSize: 15, fontWeight: 700, color: "#0f172a" }}>{b.totalFloors || 1} Floors</div>
+                    <div style={{ fontSize: 11, color: "var(--ml-text-secondary)" }}>Total Floors</div>
+                    <div style={{ fontSize: 15, fontWeight: 700, color: "var(--ml-text-primary)" }}>{b.totalFloors || 1} Floors</div>
                   </div>
                   <div>
-                    <div style={{ fontSize: 11, color: "#64748b" }}>Apartment Units</div>
-                    <div style={{ fontSize: 15, fontWeight: 700, color: "#0f172a" }}>{b.apartmentCount || 0} Units</div>
+                    <div style={{ fontSize: 11, color: "var(--ml-text-secondary)" }}>Apartment Units</div>
+                    <div style={{ fontSize: 15, fontWeight: 700, color: "var(--ml-text-primary)" }}>{b.apartmentCount || 0} Units</div>
                   </div>
                 </div>
               </div>
@@ -157,13 +157,13 @@ export default function LandlordBuildingsPage() {
                   justifyContent: "space-between",
                   padding: "10px 14px",
                   borderRadius: 8,
-                  background: "#f0f9ff",
-                  color: "#0284c7",
+                  background: "var(--ml-surface-soft)",
+                  color: "var(--ml-accent-link)",
                   fontSize: 13,
                   fontWeight: 600,
                   textDecoration: "none",
                   marginTop: 16,
-                  border: "1px solid #bae6fd",
+                  border: "1px solid var(--ml-input-border)",
                 }}
               >
                 <span>View Apartments</span>

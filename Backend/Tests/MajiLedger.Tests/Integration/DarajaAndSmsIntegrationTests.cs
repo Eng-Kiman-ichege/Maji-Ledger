@@ -378,4 +378,71 @@ public class DarajaAndSmsIntegrationTests
 
         await act.Should().ThrowAsync<ValidationException>().WithMessage("*public HTTPS URL*");
     }
+
+    [Fact]
+    public async Task AdvantaAfricaSms_SendSmsAsync_PostsJsonWithPartnerIdAndParsesSuccessResponse()
+    {
+        var handler = new StubHttpMessageHandler((req, body) =>
+        {
+            req.RequestUri!.ToString().Should().Be("https://quicksms.advantasms.com/api/services/sendsms/");
+            using var doc = JsonDocument.Parse(body!);
+            doc.RootElement.GetProperty("apikey").GetString().Should().Be("adv_secret_key");
+            doc.RootElement.GetProperty("partnerID").GetString().Should().Be("18082");
+            doc.RootElement.GetProperty("shortcode").GetString().Should().Be("SpaceKC");
+            doc.RootElement.GetProperty("mobile").GetString().Should().Be("254712345678");
+            doc.RootElement.GetProperty("message").GetString().Should().Contain("1234 5678");
+
+            // Advanta sometimes returns "respose-code" without 'n'
+            return new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent(
+                    """{"responses":[{"respose-code":200,"response-description":"Success","mobile":254712345678,"messageid":8290842,"networkid":"1"}]}""",
+                    Encoding.UTF8, "application/json")
+            };
+        });
+
+        var options = Options.Create(new SmsGatewayOptions
+        {
+            Enabled = true,
+            Provider = "AdvantaAfrica",
+            Environment = "Production",
+            PartnerId = "18082",
+            SenderId = "SpaceKC",
+            ApiKey = "adv_secret_key"
+        });
+
+        var client = new HttpClient(handler);
+        var sms = new AdvantaAfricaSmsGatewayService(client, options, NullLogger<AdvantaAfricaSmsGatewayService>.Instance);
+
+        var messageId = await sms.SendSmsAsync("0712345678", "MajiLedger: Token 1234 5678");
+        messageId.Should().Be("8290842");
+    }
+
+    [Fact]
+    public async Task AdvantaAfricaSms_SendSmsDetailedAsync_ReturnsFailureOnErrorCode()
+    {
+        var handler = new StubHttpMessageHandler((_, _) => new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            Content = new StringContent(
+                """{"response-code":1004,"response-description":"Low bulk credits"}""",
+                Encoding.UTF8, "application/json")
+        });
+
+        var options = Options.Create(new SmsGatewayOptions
+        {
+            Enabled = true,
+            Provider = "AdvantaAfrica",
+            Environment = "Production",
+            PartnerId = "18082",
+            SenderId = "AdvantaSMS",
+            ApiKey = "adv_secret_key"
+        });
+
+        var client = new HttpClient(handler);
+        var sms = new AdvantaAfricaSmsGatewayService(client, options, NullLogger<AdvantaAfricaSmsGatewayService>.Instance);
+
+        var detail = await sms.SendSmsDetailedAsync("+254712345678", "Test SMS");
+        detail.Success.Should().BeFalse();
+        detail.ErrorMessage.Should().Contain("1004").And.Contain("Low bulk credits");
+    }
 }

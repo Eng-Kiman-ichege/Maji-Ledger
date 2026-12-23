@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { AuthProvider } from "@/contexts/AuthContext";
+import { ThemeProvider } from "@/contexts/ThemeContext";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -10,15 +11,15 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   title: {
-    default: "PropertyLedger & MajiLedger — Utility Management & Property Operations",
+    default: "MajiLedger by SpaceKC — Rent, Utilities and Tenants in One Place",
     template: "%s | MajiLedger",
   },
   description:
-    "MajiLedger & PropertyLedger enable tenants to buy prepaid water tokens via mobile payment, while giving property owners full visibility into their portfolio and utility management.",
-  keywords: ["prepaid water", "water token", "utility management", "property management", "M-Pesa"],
+    "MajiLedger by SpaceKC: prepaid water meters with M-Pesa top-ups, rent collection and tenant management, and bulk SMS & airtime in one place.",
+  keywords: ["prepaid water", "water token", "utility billing", "property management", "bulk SMS", "M-Pesa"],
   openGraph: {
-    title: "PropertyLedger & MajiLedger",
-    description: "Smart utility management and property operations platform by Space KC.",
+    title: "MajiLedger by SpaceKC",
+    description: "Rent, utilities and tenants in one place.",
     type: "website",
   },
 };
@@ -29,9 +30,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" data-scroll-behavior="smooth">
+    <html lang="en" data-theme="light" style={{ colorScheme: "light" }} data-scroll-behavior="smooth" suppressHydrationWarning>
       <body className="antialiased" suppressHydrationWarning>
-        <AuthProvider>{children}</AuthProvider>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var r=document.documentElement;var t=localStorage.getItem("majiledger_theme");if(t==="dark"){r.dataset.theme="dark";r.classList.add("dark");r.style.colorScheme="dark";}else{r.dataset.theme="light";r.classList.remove("dark");r.style.colorScheme="light";}}catch(e){}})();`,
+          }}
+        />
+        <ThemeProvider>
+          <AuthProvider>{children}</AuthProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

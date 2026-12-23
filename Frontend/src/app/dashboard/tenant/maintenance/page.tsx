@@ -67,10 +67,10 @@ export default function TenantMaintenancePage() {
     <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12 }}>
         <div>
-          <h2 style={{ margin: "0 0 6px", fontSize: 20, fontWeight: 700, color: "#0f172a" }}>
+          <h2 style={{ margin: "0 0 6px", fontSize: 20, fontWeight: 700, color: "var(--ml-text-primary)" }}>
             Maintenance & Repairs
           </h2>
-          <p style={{ margin: 0, fontSize: 13, color: "#64748b" }}>
+          <p style={{ margin: 0, fontSize: 13, color: "var(--ml-text-secondary)" }}>
             Log repair tickets, track technician resolution status, and report unit issues.
           </p>
         </div>
@@ -81,7 +81,7 @@ export default function TenantMaintenancePage() {
             alignItems: "center",
             gap: 8,
             padding: "9px 16px",
-            background: "#0284c7",
+            background: "var(--ml-panel-cta-bg)",
             color: "#ffffff",
             borderRadius: 8,
             border: "none",
@@ -95,23 +95,23 @@ export default function TenantMaintenancePage() {
       </div>
 
       {msg && (
-        <div style={{ padding: "12px 16px", background: "#f0fdf4", color: "#166534", border: "1px solid #bbf7d0", borderRadius: 8, fontSize: 13 }}>
+        <div style={{ padding: "12px 16px", background: "var(--ml-success-bg)", color: "var(--ml-success)", border: "1px solid var(--ml-success-border)", borderRadius: 8, fontSize: 13 }}>
           {msg}
         </div>
       )}
 
       {/* Tickets List */}
-      <div style={{ background: "#ffffff", borderRadius: 12, border: "1px solid #e2e8f0", overflow: "hidden" }}>
-        <div style={{ padding: "16px 20px", borderBottom: "1px solid #f1f5f9" }}>
-          <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: "#0f172a" }}>Your Support & Repair Tickets</h3>
+      <div style={{ background: "var(--ml-surface-card)", borderRadius: 12, border: "1px solid var(--ml-border)", overflow: "hidden" }}>
+        <div style={{ padding: "16px 20px", borderBottom: "1px solid var(--ml-surface-soft)" }}>
+          <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: "var(--ml-text-primary)" }}>Your Support & Repair Tickets</h3>
         </div>
 
         {loading ? (
-          <div style={{ padding: 40, textAlign: "center", color: "#64748b" }}>Loading tickets...</div>
+          <div style={{ padding: 40, textAlign: "center", color: "var(--ml-text-secondary)" }}>Loading tickets...</div>
         ) : requests.length === 0 ? (
-          <div style={{ padding: 40, textAlign: "center", color: "#94a3b8" }}>
+          <div style={{ padding: 40, textAlign: "center", color: "var(--ml-text-dim)" }}>
             <Wrench size={32} style={{ margin: "0 auto 12px", opacity: 0.5 }} />
-            <div style={{ fontSize: 14, fontWeight: 600, color: "#475569" }}>No active maintenance tickets</div>
+            <div style={{ fontSize: 14, fontWeight: 600, color: "var(--ml-text-secondary)" }}>No active maintenance tickets</div>
             <p style={{ fontSize: 13, margin: "4px 0 0" }}>All repairs in your unit are currently up to date.</p>
           </div>
         ) : (
@@ -121,7 +121,7 @@ export default function TenantMaintenancePage() {
                 key={r.id}
                 style={{
                   padding: "16px 20px",
-                  borderBottom: i < requests.length - 1 ? "1px solid #f1f5f9" : "none",
+                  borderBottom: i < requests.length - 1 ? "1px solid var(--ml-surface-soft)" : "none",
                   display: "flex",
                   justifyContent: "space-between",
                   alignItems: "center",
@@ -131,22 +131,22 @@ export default function TenantMaintenancePage() {
               >
                 <div>
                   <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                    <span style={{ fontWeight: 700, fontSize: 14, color: "#0f172a" }}>{r.category}</span>
+                    <span style={{ fontWeight: 700, fontSize: 14, color: "var(--ml-text-primary)" }}>{r.category}</span>
                     <span
                       style={{
                         fontSize: 11,
                         fontWeight: 600,
                         padding: "2px 8px",
                         borderRadius: 4,
-                        background: r.priority === "Urgent" ? "#fee2e2" : "#f1f5f9",
-                        color: r.priority === "Urgent" ? "#b91c1c" : "#475569",
+                        background: r.priority === "Urgent" ? "var(--ml-danger-bg)" : "var(--ml-surface-soft)",
+                        color: r.priority === "Urgent" ? "var(--ml-danger)" : "var(--ml-text-secondary)",
                       }}
                     >
                       {r.priority}
                     </span>
                   </div>
-                  <p style={{ margin: "6px 0 4px", fontSize: 13, color: "#475569" }}>{r.description}</p>
-                  <div style={{ fontSize: 11, color: "#94a3b8" }}>
+                  <p style={{ margin: "6px 0 4px", fontSize: 13, color: "var(--ml-text-secondary)" }}>{r.description}</p>
+                  <div style={{ fontSize: 11, color: "var(--ml-text-dim)" }}>
                     Logged on {new Date(r.createdAt).toLocaleDateString()}
                   </div>
                 </div>
@@ -158,8 +158,8 @@ export default function TenantMaintenancePage() {
                       fontWeight: 600,
                       padding: "4px 10px",
                       borderRadius: 12,
-                      background: r.status === "Completed" ? "#dcfce7" : r.status === "InProgress" ? "#fef3c7" : "#e0f2fe",
-                      color: r.status === "Completed" ? "#166534" : r.status === "InProgress" ? "#92400e" : "#0369a1",
+                      background: r.status === "Completed" ? "var(--ml-success-bg)" : r.status === "InProgress" ? "var(--ml-cream)" : "var(--ml-surface-soft)",
+                      color: r.status === "Completed" ? "var(--ml-success)" : r.status === "InProgress" ? "var(--ml-amber-text)" : "var(--ml-text-primary)",
                     }}
                   >
                     {r.status}
@@ -187,7 +187,7 @@ export default function TenantMaintenancePage() {
         >
           <div
             style={{
-              background: "#ffffff",
+              background: "var(--ml-surface-card)",
               borderRadius: 14,
               padding: 24,
               maxWidth: 500,
@@ -196,23 +196,23 @@ export default function TenantMaintenancePage() {
             }}
           >
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-              <h3 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: "#0f172a" }}>
+              <h3 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: "var(--ml-text-primary)" }}>
                 Submit New Repair Request
               </h3>
-              <button onClick={() => setShowModal(false)} style={{ background: "transparent", border: "none", cursor: "pointer", color: "#94a3b8", fontSize: 16 }}>
+              <button onClick={() => setShowModal(false)} style={{ background: "transparent", border: "none", cursor: "pointer", color: "var(--ml-text-dim)", fontSize: 16 }}>
                 ✕
               </button>
             </div>
 
             <form onSubmit={handleCreateRequest} style={{ display: "flex", flexDirection: "column", gap: 14 }}>
               <div>
-                <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "#475569", marginBottom: 6 }}>
+                <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "var(--ml-text-secondary)", marginBottom: 6 }}>
                   Category
                 </label>
                 <select
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
-                  style={{ width: "100%", padding: "8px 12px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 13 }}
+                  style={{ width: "100%", padding: "8px 12px", borderRadius: 8, border: "1px solid var(--ml-input-border)", fontSize: 13 }}
                 >
                   <option value="Plumbing">Plumbing & Water</option>
                   <option value="Electrical">Electrical & Lighting</option>
@@ -223,13 +223,13 @@ export default function TenantMaintenancePage() {
               </div>
 
               <div>
-                <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "#475569", marginBottom: 6 }}>
+                <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "var(--ml-text-secondary)", marginBottom: 6 }}>
                   Priority
                 </label>
                 <select
                   value={priority}
                   onChange={(e) => setPriority(e.target.value)}
-                  style={{ width: "100%", padding: "8px 12px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 13 }}
+                  style={{ width: "100%", padding: "8px 12px", borderRadius: 8, border: "1px solid var(--ml-input-border)", fontSize: 13 }}
                 >
                   <option value="Low">Low</option>
                   <option value="Normal">Normal</option>
@@ -238,7 +238,7 @@ export default function TenantMaintenancePage() {
               </div>
 
               <div>
-                <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "#475569", marginBottom: 6 }}>
+                <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "var(--ml-text-secondary)", marginBottom: 6 }}>
                   Description of Issue
                 </label>
                 <textarea
@@ -247,7 +247,7 @@ export default function TenantMaintenancePage() {
                   placeholder="Please describe the issue, location in the unit, and when it started..."
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  style={{ width: "100%", padding: "8px 12px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 13 }}
+                  style={{ width: "100%", padding: "8px 12px", borderRadius: 8, border: "1px solid var(--ml-input-border)", fontSize: 13 }}
                 />
               </div>
 
@@ -255,14 +255,14 @@ export default function TenantMaintenancePage() {
                 <button
                   type="button"
                   onClick={() => setShowModal(false)}
-                  style={{ padding: "8px 16px", borderRadius: 8, border: "1px solid #cbd5e1", background: "#f8fafc", fontSize: 13, cursor: "pointer" }}
+                  style={{ padding: "8px 16px", borderRadius: 8, border: "1px solid var(--ml-input-border)", background: "var(--ml-surface-tint)", fontSize: 13, cursor: "pointer" }}
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  style={{ padding: "8px 18px", borderRadius: 8, border: "none", background: "#0284c7", color: "#ffffff", fontWeight: 600, fontSize: 13, cursor: "pointer" }}
+                  style={{ padding: "8px 18px", borderRadius: 8, border: "none", background: "var(--ml-panel-cta-bg)", color: "#ffffff", fontWeight: 600, fontSize: 13, cursor: "pointer" }}
                 >
                   {submitting ? "Submitting..." : "Submit Ticket"}
                 </button>

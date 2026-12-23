@@ -17,11 +17,11 @@ export function FeatureCard({ icon, title, desc }: FeatureCard) {
       }}
       onMouseEnter={(e) => {
         (e.currentTarget as HTMLDivElement).style.transform = "translateY(-4px)";
-        (e.currentTarget as HTMLDivElement).style.borderColor = "rgba(14,165,233,0.3)";
+        (e.currentTarget as HTMLDivElement).style.borderColor = "rgba(242,169,59,0.35)";
       }}
       onMouseLeave={(e) => {
         (e.currentTarget as HTMLDivElement).style.transform = "translateY(0)";
-        (e.currentTarget as HTMLDivElement).style.borderColor = "rgba(148,163,184,0.1)";
+        (e.currentTarget as HTMLDivElement).style.borderColor = "rgba(201,214,229,0.6)";
       }}
     >
       <div style={{ fontSize: 32, marginBottom: 14 }}>{icon}</div>
@@ -30,7 +30,7 @@ export function FeatureCard({ icon, title, desc }: FeatureCard) {
           fontSize: 17,
           fontWeight: 700,
           marginBottom: 10,
-          fontFamily: "'Plus Jakarta Sans', sans-serif",
+          fontFamily: "var(--font-serif), 'Source Serif 4', Georgia, serif",
         }}
       >
         {title}

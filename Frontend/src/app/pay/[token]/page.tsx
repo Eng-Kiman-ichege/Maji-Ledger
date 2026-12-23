@@ -71,7 +71,7 @@ export default function ScanToPayPage({ params }: PageProps) {
               style={{
                 width: 36,
                 height: 36,
-                border: "3px solid rgba(14,165,233,0.2)",
+                border: "3px solid rgba(11,37,69,0.14)",
                 borderTopColor: "var(--color-primary)",
                 borderRadius: "50%",
                 animation: "spin 1s linear infinite",
@@ -86,7 +86,7 @@ export default function ScanToPayPage({ params }: PageProps) {
       </Suspense>
 
       <footer style={{ marginTop: 24, textAlign: "center", fontSize: 12, color: "var(--color-text-dim)", zIndex: 10 }}>
-        🔒 256-Bit SSL Encrypted &bull; Authoritative STS Token Dispenser &bull; MajiLedger &bull; Space KC
+        🔒 256-Bit SSL Encrypted &bull; Authoritative STS Token Dispenser &bull; MajiLedger &bull; SpaceKC
       </footer>
     </main>
   );

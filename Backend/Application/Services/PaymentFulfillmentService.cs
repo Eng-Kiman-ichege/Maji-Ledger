@@ -177,7 +177,7 @@ public class PaymentFulfillmentService(
             // 7. SMS Delivery
             if (!string.IsNullOrWhiteSpace(attempt.CustomerPhone))
             {
-                var message = $"Maji Ledger: Token for meter {meter.MeterNumber} is {stsToken}. Units: {unitsCalculated:F2} m3. Paid: KES {amountConfirmed:F2}.";
+                var message = $"MajiLedger: Token for meter {meter.MeterNumber} is {stsToken}. Units: {unitsCalculated:F2} m3. Paid: KES {amountConfirmed:F2}.";
                 var smsRecord = SmsDeliveryRecord.Queue(waterToken.Id, attempt.CustomerPhone, message);
                 db.SmsDeliveryRecords.Add(smsRecord);
                 await db.SaveChangesAsync(ct);

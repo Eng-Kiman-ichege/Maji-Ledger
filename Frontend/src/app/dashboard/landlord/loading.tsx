@@ -10,8 +10,8 @@ export default function LandlordLoading() {
           display: "flex",
           alignItems: "center",
           gap: 12,
-          background: "#ffffff",
-          border: "1px solid #e2e8f0",
+          background: "var(--ml-surface-card)",
+          border: "1px solid var(--ml-border)",
           borderRadius: 12,
           padding: "14px 18px",
         }}
@@ -21,13 +21,13 @@ export default function LandlordLoading() {
             width: 26,
             height: 26,
             borderRadius: "50%",
-            border: "3px solid #e0e7ff",
-            borderTopColor: "#4f46e5",
+            border: "3px solid var(--ml-surface-soft)",
+            borderTopColor: "var(--ml-text-primary)",
             animation: "majiSpin 0.75s linear infinite",
             flexShrink: 0,
           }}
         />
-        <span style={{ fontSize: 13, fontWeight: 700, color: "#334155" }}>Loading portfolio data…</span>
+        <span style={{ fontSize: 13, fontWeight: 700, color: "var(--ml-text-secondary)" }}>Loading portfolio data…</span>
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 16 }}>
         {[1, 2, 3].map((i) => (
@@ -36,7 +36,7 @@ export default function LandlordLoading() {
             style={{
               height: 120,
               borderRadius: 14,
-              background: "#e2e8f0",
+              background: "var(--ml-border)",
               animation: "majiPulse 1.4s ease-in-out infinite",
             }}
           />

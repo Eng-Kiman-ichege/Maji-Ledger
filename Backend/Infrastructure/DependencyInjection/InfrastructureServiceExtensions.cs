@@ -122,7 +122,7 @@ public static class InfrastructureServiceExtensions
             services.AddScoped<IPaymentGatewayService, Services.PlaceholderPaymentGatewayService>();
         }
 
-        // ── 3. SMS Gateway (Africa's Talking) ──
+        // ── 3. SMS Gateway (Advanta Africa / Africa's Talking) ──
         var smsSection = configuration.GetSection(Services.SmsGatewayOptions.SectionName);
         var smsEnabled = bool.TryParse(smsSection["Enabled"], out var sEnabled) && sEnabled;
         var smsOptions = new Services.SmsGatewayOptions
@@ -131,6 +131,7 @@ public static class InfrastructureServiceExtensions
             Provider = smsSection["Provider"] ?? "AfricasTalking",
             Environment = smsSection["Environment"] ?? "Sandbox",
             BaseUrl = smsSection["BaseUrl"] ?? string.Empty,
+            PartnerId = smsSection["PartnerId"] ?? string.Empty,
             Username = smsSection["Username"] ?? "sandbox",
             ApiKey = smsSection["ApiKey"] ?? string.Empty,
             SenderId = smsSection["SenderId"] ?? string.Empty,
@@ -144,12 +145,24 @@ public static class InfrastructureServiceExtensions
             {
                 Timeout = TimeSpan.FromSeconds(Math.Max(5, smsOptions.TimeoutSeconds))
             };
-            services.AddSingleton(sp => new Services.AfricasTalkingSmsGatewayService(
-                smsHttp,
-                sp.GetRequiredService<IOptions<Services.SmsGatewayOptions>>(),
-                sp.GetRequiredService<ILogger<Services.AfricasTalkingSmsGatewayService>>()));
-            services.AddScoped<ISmsGatewayService>(sp => sp.GetRequiredService<Services.AfricasTalkingSmsGatewayService>());
-            services.AddScoped<ISmsGatewayAdminService>(sp => sp.GetRequiredService<Services.AfricasTalkingSmsGatewayService>());
+            if (smsOptions.Provider.Contains("Advanta", StringComparison.OrdinalIgnoreCase))
+            {
+                services.AddSingleton(sp => new Services.AdvantaAfricaSmsGatewayService(
+                    smsHttp,
+                    sp.GetRequiredService<IOptions<Services.SmsGatewayOptions>>(),
+                    sp.GetRequiredService<ILogger<Services.AdvantaAfricaSmsGatewayService>>()));
+                services.AddScoped<ISmsGatewayService>(sp => sp.GetRequiredService<Services.AdvantaAfricaSmsGatewayService>());
+                services.AddScoped<ISmsGatewayAdminService>(sp => sp.GetRequiredService<Services.AdvantaAfricaSmsGatewayService>());
+            }
+            else
+            {
+                services.AddSingleton(sp => new Services.AfricasTalkingSmsGatewayService(
+                    smsHttp,
+                    sp.GetRequiredService<IOptions<Services.SmsGatewayOptions>>(),
+                    sp.GetRequiredService<ILogger<Services.AfricasTalkingSmsGatewayService>>()));
+                services.AddScoped<ISmsGatewayService>(sp => sp.GetRequiredService<Services.AfricasTalkingSmsGatewayService>());
+                services.AddScoped<ISmsGatewayAdminService>(sp => sp.GetRequiredService<Services.AfricasTalkingSmsGatewayService>());
+            }
         }
         else
         {

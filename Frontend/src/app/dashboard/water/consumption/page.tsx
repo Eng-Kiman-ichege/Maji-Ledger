@@ -140,21 +140,21 @@ export default function WaterConsumptionPage() {
               style={{
                 fontSize: 12,
                 fontWeight: 700,
-                color: "#0284c7",
-                background: "#f0f9ff",
+                color: "var(--ml-accent-link)",
+                background: "var(--ml-surface-soft)",
                 padding: "3px 8px",
                 borderRadius: 4,
-                border: "1px solid #bae6fd",
+                border: "1px solid var(--ml-input-border)",
                 textTransform: "uppercase",
               }}
             >
               Water Ledger
             </span>
           </div>
-          <h1 style={{ fontSize: 24, fontWeight: 800, color: "#0f172a", margin: 0 }}>
+          <h1 style={{ fontSize: 24, fontWeight: 800, color: "var(--ml-text-primary)", margin: 0 }}>
             Meter Readings & Consumption
           </h1>
-          <p style={{ fontSize: 14, color: "#64748b", margin: "4px 0 0" }}>
+          <p style={{ fontSize: 14, color: "var(--ml-text-secondary)", margin: "4px 0 0" }}>
             Track physical and automatic meter readings with automated delta consumption calculations
           </p>
         </div>
@@ -169,14 +169,14 @@ export default function WaterConsumptionPage() {
             alignItems: "center",
             gap: 8,
             padding: "10px 18px",
-            background: "#0284c7",
+            background: "var(--ml-panel-cta-bg)",
             color: "#fff",
             borderRadius: 8,
             fontWeight: 600,
             fontSize: 14,
             border: "none",
             cursor: "pointer",
-            boxShadow: "0 1px 2px rgba(2, 132, 199, 0.2)",
+            boxShadow: "0 1px 2px rgba(11,37,69,0.2)",
           }}
         >
           <Plus size={16} /> Record Reading
@@ -192,21 +192,21 @@ export default function WaterConsumptionPage() {
           marginBottom: 24,
         }}
       >
-        <div style={{ background: "#fff", padding: "16px 20px", borderRadius: 12, border: "1px solid #e2e8f0" }}>
-          <div style={{ fontSize: 12, fontWeight: 600, color: "#64748b" }}>Total Recorded Consumption</div>
-          <div style={{ fontSize: 22, fontWeight: 800, color: "#0284c7", marginTop: 4 }}>
+        <div style={{ background: "var(--ml-surface-card)", padding: "16px 20px", borderRadius: 12, border: "1px solid var(--ml-border)" }}>
+          <div style={{ fontSize: 12, fontWeight: 600, color: "var(--ml-text-secondary)" }}>Total Recorded Consumption</div>
+          <div style={{ fontSize: 22, fontWeight: 800, color: "var(--ml-accent-link)", marginTop: 4 }}>
             {totalConsumption.toFixed(2)} m³
           </div>
         </div>
-        <div style={{ background: "#fff", padding: "16px 20px", borderRadius: 12, border: "1px solid #e2e8f0" }}>
-          <div style={{ fontSize: 12, fontWeight: 600, color: "#64748b" }}>Total Readings Logs</div>
-          <div style={{ fontSize: 22, fontWeight: 800, color: "#0f172a", marginTop: 4 }}>
+        <div style={{ background: "var(--ml-surface-card)", padding: "16px 20px", borderRadius: 12, border: "1px solid var(--ml-border)" }}>
+          <div style={{ fontSize: 12, fontWeight: 600, color: "var(--ml-text-secondary)" }}>Total Readings Logs</div>
+          <div style={{ fontSize: 22, fontWeight: 800, color: "var(--ml-text-primary)", marginTop: 4 }}>
             {readings.length}
           </div>
         </div>
-        <div style={{ background: "#fff", padding: "16px 20px", borderRadius: 12, border: "1px solid #e2e8f0" }}>
-          <div style={{ fontSize: 12, fontWeight: 600, color: "#64748b" }}>Monitored Meters</div>
-          <div style={{ fontSize: 22, fontWeight: 800, color: "#059669", marginTop: 4 }}>
+        <div style={{ background: "var(--ml-surface-card)", padding: "16px 20px", borderRadius: 12, border: "1px solid var(--ml-border)" }}>
+          <div style={{ fontSize: 12, fontWeight: 600, color: "var(--ml-text-secondary)" }}>Monitored Meters</div>
+          <div style={{ fontSize: 22, fontWeight: 800, color: "var(--ml-success)", marginTop: 4 }}>
             {meters.length}
           </div>
         </div>
@@ -215,10 +215,10 @@ export default function WaterConsumptionPage() {
       {/* Filter / Search Bar */}
       <div
         style={{
-          background: "#fff",
+          background: "var(--ml-surface-card)",
           padding: 16,
           borderRadius: 12,
-          border: "1px solid #e2e8f0",
+          border: "1px solid var(--ml-border)",
           marginBottom: 20,
           display: "flex",
           gap: 12,
@@ -229,7 +229,7 @@ export default function WaterConsumptionPage() {
         <div style={{ position: "relative", flex: 1, minWidth: 260 }}>
           <Search
             size={16}
-            style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: "#94a3b8" }}
+            style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: "var(--ml-text-dim)" }}
           />
           <input
             type="text"
@@ -240,7 +240,7 @@ export default function WaterConsumptionPage() {
               width: "100%",
               padding: "9px 12px 9px 36px",
               borderRadius: 8,
-              border: "1px solid #cbd5e1",
+              border: "1px solid var(--ml-input-border)",
               fontSize: 14,
               outline: "none",
             }}
@@ -253,11 +253,11 @@ export default function WaterConsumptionPage() {
           style={{
             padding: "9px 12px",
             borderRadius: 8,
-            border: "1px solid #cbd5e1",
+            border: "1px solid var(--ml-input-border)",
             fontSize: 14,
             outline: "none",
-            background: "#fff",
-            color: "#334155",
+            background: "var(--ml-surface-card)",
+            color: "var(--ml-text-secondary)",
           }}
         >
           <option value="">All Properties</option>
@@ -274,11 +274,11 @@ export default function WaterConsumptionPage() {
           style={{
             padding: "9px 12px",
             borderRadius: 8,
-            border: "1px solid #cbd5e1",
+            border: "1px solid var(--ml-input-border)",
             fontSize: 14,
             outline: "none",
-            background: "#fff",
-            color: "#334155",
+            background: "var(--ml-surface-card)",
+            color: "var(--ml-text-secondary)",
           }}
         >
           <option value="">All Meters</option>
@@ -296,13 +296,13 @@ export default function WaterConsumptionPage() {
             alignItems: "center",
             gap: 6,
             padding: "9px 14px",
-            background: "#f8fafc",
-            border: "1px solid #cbd5e1",
+            background: "var(--ml-surface-tint)",
+            border: "1px solid var(--ml-input-border)",
             borderRadius: 8,
             fontSize: 14,
             fontWeight: 500,
             cursor: "pointer",
-            color: "#475569",
+            color: "var(--ml-text-secondary)",
           }}
         >
           <RefreshCw size={14} /> Refresh
@@ -312,19 +312,19 @@ export default function WaterConsumptionPage() {
       {/* Table */}
       <div
         style={{
-          background: "#fff",
+          background: "var(--ml-surface-card)",
           borderRadius: 12,
-          border: "1px solid #e2e8f0",
+          border: "1px solid var(--ml-border)",
           overflow: "hidden",
         }}
       >
         {loading ? (
-          <div style={{ padding: 48, textAlign: "center", color: "#64748b" }}>Loading meter readings...</div>
+          <div style={{ padding: 48, textAlign: "center", color: "var(--ml-text-secondary)" }}>Loading meter readings...</div>
         ) : filtered.length === 0 ? (
           <div style={{ padding: 48, textAlign: "center" }}>
-            <Droplets size={40} style={{ color: "#cbd5e1", margin: "0 auto 12px" }} />
-            <div style={{ fontSize: 16, fontWeight: 600, color: "#334155" }}>No readings recorded yet</div>
-            <div style={{ fontSize: 14, color: "#64748b", marginTop: 4 }}>
+            <Droplets size={40} style={{ color: "#C9D6E5", margin: "0 auto 12px" }} />
+            <div style={{ fontSize: 16, fontWeight: 600, color: "var(--ml-text-secondary)" }}>No readings recorded yet</div>
+            <div style={{ fontSize: 14, color: "var(--ml-text-secondary)", marginTop: 4 }}>
               Click "Record Reading" to log a meter reading and compute consumption.
             </div>
           </div>
@@ -332,25 +332,25 @@ export default function WaterConsumptionPage() {
           <div style={{ overflowX: "auto" }}>
             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14 }}>
               <thead>
-                <tr style={{ background: "#f8fafc", borderBottom: "1px solid #e2e8f0", textAlign: "left" }}>
-                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "#475569" }}>Reading Date</th>
-                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "#475569" }}>Meter #</th>
-                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "#475569" }}>Property & Unit</th>
-                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "#475569" }}>Previous (m³)</th>
-                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "#475569" }}>Current (m³)</th>
-                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "#475569" }}>Consumption (m³)</th>
-                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "#475569" }}>Source</th>
-                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "#475569" }}>Notes</th>
+                <tr style={{ background: "var(--ml-surface-tint)", borderBottom: "1px solid var(--ml-border)", textAlign: "left" }}>
+                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "var(--ml-text-secondary)" }}>Reading Date</th>
+                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "var(--ml-text-secondary)" }}>Meter #</th>
+                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "var(--ml-text-secondary)" }}>Property & Unit</th>
+                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "var(--ml-text-secondary)" }}>Previous (m³)</th>
+                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "var(--ml-text-secondary)" }}>Current (m³)</th>
+                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "var(--ml-text-secondary)" }}>Consumption (m³)</th>
+                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "var(--ml-text-secondary)" }}>Source</th>
+                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "var(--ml-text-secondary)" }}>Notes</th>
                 </tr>
               </thead>
               <tbody>
                 {filtered.map((r) => (
-                  <tr key={r.id} style={{ borderBottom: "1px solid #f1f5f9" }}>
+                  <tr key={r.id} style={{ borderBottom: "1px solid var(--ml-surface-soft)" }}>
                     <td style={{ padding: "14px 16px" }}>
-                      <div style={{ fontWeight: 600, color: "#0f172a" }}>
+                      <div style={{ fontWeight: 600, color: "var(--ml-text-primary)" }}>
                         {new Date(r.readingDate).toLocaleDateString()}
                       </div>
-                      <div style={{ fontSize: 11, color: "#94a3b8" }}>
+                      <div style={{ fontSize: 11, color: "var(--ml-text-dim)" }}>
                         {new Date(r.readingDate).toLocaleTimeString()}
                       </div>
                     </td>
@@ -358,38 +358,38 @@ export default function WaterConsumptionPage() {
                       <span
                         style={{
                           fontWeight: 700,
-                          color: "#0284c7",
+                          color: "var(--ml-accent-link)",
                           fontFamily: "monospace",
-                          background: "#f0f9ff",
+                          background: "var(--ml-surface-soft)",
                           padding: "2px 6px",
                           borderRadius: 4,
-                          border: "1px solid #bae6fd",
+                          border: "1px solid var(--ml-input-border)",
                         }}
                       >
                         {r.meterNumber}
                       </span>
                     </td>
                     <td style={{ padding: "14px 16px" }}>
-                      <div style={{ fontWeight: 500, color: "#334155" }}>{r.propertyName || "—"}</div>
-                      <div style={{ fontSize: 12, color: "#64748b" }}>
+                      <div style={{ fontWeight: 500, color: "var(--ml-text-secondary)" }}>{r.propertyName || "—"}</div>
+                      <div style={{ fontSize: 12, color: "var(--ml-text-secondary)" }}>
                         {r.unitNumber ? `Unit ${r.unitNumber}` : ""}
                       </div>
                     </td>
-                    <td style={{ padding: "14px 16px", color: "#64748b" }}>
+                    <td style={{ padding: "14px 16px", color: "var(--ml-text-secondary)" }}>
                       {Number(r.previousReading).toFixed(2)}
                     </td>
-                    <td style={{ padding: "14px 16px", fontWeight: 600, color: "#0f172a" }}>
+                    <td style={{ padding: "14px 16px", fontWeight: 600, color: "var(--ml-text-primary)" }}>
                       {Number(r.currentReading).toFixed(2)}
                     </td>
                     <td style={{ padding: "14px 16px" }}>
                       <span
                         style={{
                           fontWeight: 800,
-                          color: "#059669",
-                          background: "#ecfdf5",
+                          color: "var(--ml-success)",
+                          background: "var(--ml-success-bg)",
                           padding: "3px 8px",
                           borderRadius: 6,
-                          border: "1px solid #a7f3d0",
+                          border: "1px solid var(--ml-success-border)",
                         }}
                       >
                         +{Number(r.consumption).toFixed(2)} m³
@@ -399,8 +399,8 @@ export default function WaterConsumptionPage() {
                       <span
                         style={{
                           fontSize: 12,
-                          color: "#475569",
-                          background: "#f1f5f9",
+                          color: "var(--ml-text-secondary)",
+                          background: "var(--ml-surface-soft)",
                           padding: "2px 8px",
                           borderRadius: 4,
                         }}
@@ -408,7 +408,7 @@ export default function WaterConsumptionPage() {
                         {r.readingSource}
                       </span>
                     </td>
-                    <td style={{ padding: "14px 16px", fontSize: 12, color: "#64748b" }}>
+                    <td style={{ padding: "14px 16px", fontSize: 12, color: "var(--ml-text-secondary)" }}>
                       {r.notes || "—"}
                     </td>
                   </tr>
@@ -435,7 +435,7 @@ export default function WaterConsumptionPage() {
         >
           <div
             style={{
-              background: "#fff",
+              background: "var(--ml-surface-card)",
               borderRadius: 16,
               maxWidth: 480,
               width: "100%",
@@ -443,12 +443,12 @@ export default function WaterConsumptionPage() {
             }}
           >
             <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 16 }}>
-              <h2 style={{ fontSize: 18, fontWeight: 700, margin: 0, color: "#0f172a" }}>
+              <h2 style={{ fontSize: 18, fontWeight: 700, margin: 0, color: "var(--ml-text-primary)" }}>
                 Record Meter Reading
               </h2>
               <button
                 onClick={() => setShowRecordModal(false)}
-                style={{ background: "none", border: "none", cursor: "pointer", color: "#64748b" }}
+                style={{ background: "none", border: "none", cursor: "pointer", color: "var(--ml-text-secondary)" }}
               >
                 <X size={20} />
               </button>
@@ -458,10 +458,10 @@ export default function WaterConsumptionPage() {
               <div
                 style={{
                   padding: "10px 14px",
-                  background: "#fef2f2",
-                  border: "1px solid #fecaca",
+                  background: "var(--ml-danger-bg)",
+                  border: "1px solid var(--ml-danger-border)",
                   borderRadius: 8,
-                  color: "#dc2626",
+                  color: "var(--ml-danger-accent)",
                   fontSize: 13,
                   marginBottom: 16,
                 }}
@@ -472,7 +472,7 @@ export default function WaterConsumptionPage() {
 
             <form onSubmit={handleRecordReading}>
               <div style={{ marginBottom: 14 }}>
-                <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#334155", marginBottom: 6 }}>
+                <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "var(--ml-text-secondary)", marginBottom: 6 }}>
                   Select Meter *
                 </label>
                 <select
@@ -483,9 +483,9 @@ export default function WaterConsumptionPage() {
                     width: "100%",
                     padding: "9px 12px",
                     borderRadius: 8,
-                    border: "1px solid #cbd5e1",
+                    border: "1px solid var(--ml-input-border)",
                     fontSize: 14,
-                    background: "#fff",
+                    background: "var(--ml-surface-card)",
                   }}
                 >
                   <option value="">-- Choose Meter --</option>
@@ -501,22 +501,22 @@ export default function WaterConsumptionPage() {
                 <div
                   style={{
                     padding: "10px 14px",
-                    background: "#f8fafc",
+                    background: "var(--ml-surface-tint)",
                     borderRadius: 8,
-                    border: "1px solid #e2e8f0",
+                    border: "1px solid var(--ml-border)",
                     marginBottom: 14,
                     display: "flex",
                     justifyContent: "space-between",
                     fontSize: 13,
                   }}
                 >
-                  <span style={{ color: "#64748b" }}>Previous Reading:</span>
-                  <strong style={{ color: "#0f172a" }}>{Number(prevReading).toFixed(2)} m³</strong>
+                  <span style={{ color: "var(--ml-text-secondary)" }}>Previous Reading:</span>
+                  <strong style={{ color: "var(--ml-text-primary)", background: "var(--ml-surface-card)" }}>{Number(prevReading).toFixed(2)} m³</strong>
                 </div>
               )}
 
               <div style={{ marginBottom: 14 }}>
-                <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#334155", marginBottom: 6 }}>
+                <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "var(--ml-text-secondary)", marginBottom: 6 }}>
                   Current Reading (m³) *
                 </label>
                 <input
@@ -532,17 +532,17 @@ export default function WaterConsumptionPage() {
                     width: "100%",
                     padding: "9px 12px",
                     borderRadius: 8,
-                    border: isNegativeConsumption ? "1px solid #ef4444" : "1px solid #cbd5e1",
+                    border: isNegativeConsumption ? "1px solid var(--ml-danger-accent)" : "1px solid var(--ml-input-border)",
                     fontSize: 14,
                   }}
                 />
                 {isNegativeConsumption && (
-                  <div style={{ color: "#dc2626", fontSize: 12, marginTop: 4 }}>
+                  <div style={{ color: "var(--ml-danger-accent)", fontSize: 12, marginTop: 4 }}>
                     Warning: Current reading is lower than previous reading ({prevReading} m³)!
                   </div>
                 )}
                 {currentReadingInput !== "" && !isNegativeConsumption && selectedMeter && (
-                  <div style={{ color: "#059669", fontSize: 12, marginTop: 4, fontWeight: 600 }}>
+                  <div style={{ color: "var(--ml-success)", fontSize: 12, marginTop: 4, fontWeight: 600 }}>
                     Computed Consumption: +{(Number(currentReadingInput) - prevReading).toFixed(2)} m³
                   </div>
                 )}
@@ -550,7 +550,7 @@ export default function WaterConsumptionPage() {
 
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14, marginBottom: 14 }}>
                 <div>
-                  <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#334155", marginBottom: 6 }}>
+                  <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "var(--ml-text-secondary)", marginBottom: 6 }}>
                     Reading Date
                   </label>
                   <input
@@ -562,13 +562,13 @@ export default function WaterConsumptionPage() {
                       width: "100%",
                       padding: "9px 12px",
                       borderRadius: 8,
-                      border: "1px solid #cbd5e1",
+                      border: "1px solid var(--ml-input-border)",
                       fontSize: 14,
                     }}
                   />
                 </div>
                 <div>
-                  <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#334155", marginBottom: 6 }}>
+                  <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "var(--ml-text-secondary)", marginBottom: 6 }}>
                     Source
                   </label>
                   <select
@@ -578,9 +578,9 @@ export default function WaterConsumptionPage() {
                       width: "100%",
                       padding: "9px 12px",
                       borderRadius: 8,
-                      border: "1px solid #cbd5e1",
+                      border: "1px solid var(--ml-input-border)",
                       fontSize: 14,
-                      background: "#fff",
+                      background: "var(--ml-surface-card)",
                     }}
                   >
                     <option value="Physical">Physical Meter Reader</option>
@@ -591,7 +591,7 @@ export default function WaterConsumptionPage() {
               </div>
 
               <div style={{ marginBottom: 16 }}>
-                <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#334155", marginBottom: 6 }}>
+                <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "var(--ml-text-secondary)", marginBottom: 6 }}>
                   Notes (optional)
                 </label>
                 <textarea
@@ -603,7 +603,7 @@ export default function WaterConsumptionPage() {
                     width: "100%",
                     padding: "9px 12px",
                     borderRadius: 8,
-                    border: "1px solid #cbd5e1",
+                    border: "1px solid var(--ml-input-border)",
                     fontSize: 14,
                   }}
                 />
@@ -615,11 +615,11 @@ export default function WaterConsumptionPage() {
                   onClick={() => setShowRecordModal(false)}
                   style={{
                     padding: "9px 16px",
-                    background: "#f1f5f9",
+                    background: "var(--ml-surface-soft)",
                     border: "none",
                     borderRadius: 8,
                     fontWeight: 600,
-                    color: "#475569",
+                    color: "var(--ml-text-secondary)",
                     cursor: "pointer",
                   }}
                 >
@@ -630,7 +630,7 @@ export default function WaterConsumptionPage() {
                   disabled={submitting || isNegativeConsumption}
                   style={{
                     padding: "9px 20px",
-                    background: "#0284c7",
+                    background: "var(--ml-panel-cta-bg)",
                     border: "none",
                     borderRadius: 8,
                     fontWeight: 600,

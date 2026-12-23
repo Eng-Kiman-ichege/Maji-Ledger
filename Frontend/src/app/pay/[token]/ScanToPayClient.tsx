@@ -4,6 +4,7 @@ import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { api, ApiError } from "@/lib/api/client";
 import type { ScanToPayLandingDto, PaymentInitiationDto, PaymentAttemptDto } from "@/types/domain";
+import ThemeSwitcher from "@/components/ui/ThemeSwitcher";
 
 interface Props {
   token: string;
@@ -180,34 +181,43 @@ export default function ScanToPayClient({ token }: Props) {
 
   return (
     <div style={{ position: "relative", zIndex: 10, width: "100%", maxWidth: 440 }}>
+      {/* Top right theme switcher */}
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
+        <Link href="/" style={{ fontSize: 12, fontWeight: 600, color: "var(--ml-text-secondary)", textDecoration: "none" }}>
+          &larr; Home
+        </Link>
+        <ThemeSwitcher variant="on-surface" compact />
+      </div>
+
       {/* Brand Header */}
-      <div style={{ textAlign: "center", marginBottom: 28 }}>
+      <div style={{ textAlign: "center", marginBottom: 24 }}>
         <div
           style={{
             width: 48,
             height: 48,
-            borderRadius: 14,
-            background: "var(--gradient-brand)",
+            borderRadius: "50%",
+            background: "#F2A93B",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            fontSize: 24,
             margin: "0 auto 12px",
-            boxShadow: "0 8px 24px rgba(14,165,233,0.3)",
+            boxShadow: "0 8px 24px rgba(242,169,59,0.28)",
           }}
         >
-          💧
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 2.5C12 2.5 6 10 6 14.5C6 17.8 8.7 20.5 12 20.5C15.3 20.5 18 17.8 18 14.5C18 10 12 2.5 12 2.5Z" fill="#0B2545" />
+          </svg>
         </div>
         <span
+          className="ml-serif"
           style={{
-            fontFamily: "'Plus Jakarta Sans', sans-serif",
-            fontWeight: 800,
+            fontWeight: 700,
             fontSize: 24,
-            letterSpacing: "-0.5px",
+            letterSpacing: "-0.02em",
+            color: "var(--ml-text-primary)",
           }}
         >
-          <span className="gradient-text">Maji</span>{" "}
-          <span style={{ color: "var(--color-text-primary)" }}>Ledger</span>
+          Maji<span style={{ color: "var(--ml-amber-text)" }}>Ledger</span>
         </span>
       </div>
 
@@ -220,15 +230,15 @@ export default function ScanToPayClient({ token }: Props) {
               style={{
                 width: 44,
                 height: 44,
-                border: "3px solid rgba(14,165,233,0.2)",
-                borderTopColor: "var(--color-primary)",
+                border: "3px solid var(--ml-border)",
+                borderTopColor: "#F2A93B",
                 borderRadius: "50%",
                 animation: "spin 1s linear infinite",
                 margin: "0 auto 20px",
               }}
             />
-            <h2 style={{ fontSize: 18, fontWeight: 700, marginBottom: 8 }}>Validating QR Code...</h2>
-            <p style={{ fontSize: 13, color: "var(--color-text-muted)" }}>
+            <h2 className="ml-serif" style={{ fontSize: 20, fontWeight: 700, color: "var(--ml-text-primary)", marginBottom: 8 }}>Validating QR Code...</h2>
+            <p style={{ fontSize: 13, color: "var(--ml-text-secondary)" }}>
               Resolving property, meter, and tariff information securely.
             </p>
           </div>
@@ -239,8 +249,8 @@ export default function ScanToPayClient({ token }: Props) {
           <div>
             <div
               style={{
-                background: "rgba(239, 68, 68, 0.12)",
-                border: "1px solid rgba(239, 68, 68, 0.3)",
+                background: "var(--ml-danger-bg)",
+                border: "1px solid var(--ml-danger-border)",
                 borderRadius: 12,
                 padding: "20px",
                 marginBottom: 24,
@@ -248,15 +258,15 @@ export default function ScanToPayClient({ token }: Props) {
               }}
             >
               <div style={{ fontSize: 32, marginBottom: 12 }}>⚠️</div>
-              <h2 style={{ fontSize: 17, fontWeight: 700, color: "#f87171", marginBottom: 8 }}>
+              <h2 className="ml-serif" style={{ fontSize: 19, fontWeight: 700, color: "var(--ml-danger)", marginBottom: 8 }}>
                 Cannot Complete Payment
               </h2>
-              <p style={{ fontSize: 13, color: "var(--color-text-muted)", lineHeight: 1.6 }}>
+              <p style={{ fontSize: 13, color: "var(--ml-text-secondary)", lineHeight: 1.6 }}>
                 {errorMessage}
               </p>
             </div>
 
-            <p style={{ fontSize: 12, color: "var(--color-text-dim)", textAlign: "center", marginBottom: 20 }}>
+            <p style={{ fontSize: 12, color: "var(--ml-text-secondary)", textAlign: "center", marginBottom: 20 }}>
               If this sticker is located on your meter, please report this issue to your property manager or caretaker.
             </p>
 
@@ -277,11 +287,11 @@ export default function ScanToPayClient({ token }: Props) {
                 gap: 6,
                 padding: "4px 12px",
                 borderRadius: 100,
-                background: "rgba(6,214,160,0.12)",
-                border: "1px solid rgba(6,214,160,0.25)",
+                background: "var(--ml-success-bg)",
+                border: "1px solid rgba(31,122,77,0.28)",
                 fontSize: 12,
                 fontWeight: 600,
-                color: "var(--color-accent)",
+                color: "var(--ml-success)",
                 marginBottom: 16,
               }}
             >
@@ -290,7 +300,7 @@ export default function ScanToPayClient({ token }: Props) {
                   width: 6,
                   height: 6,
                   borderRadius: "50%",
-                  background: "var(--color-accent)",
+                  background: "var(--ml-success)",
                   display: "inline-block",
                 }}
               />
@@ -298,26 +308,27 @@ export default function ScanToPayClient({ token }: Props) {
             </div>
 
             <h1
+              className="ml-serif"
               style={{
-                fontFamily: "'Plus Jakarta Sans', sans-serif",
-                fontSize: 22,
+                fontSize: 26,
                 fontWeight: 700,
+                color: "var(--ml-text-primary)",
                 marginBottom: 4,
               }}
             >
               Buy Water Units
             </h1>
-            <p style={{ fontSize: 13, color: "var(--color-text-muted)", marginBottom: 20 }}>
+            <p style={{ fontSize: 13, color: "var(--ml-text-secondary)", marginBottom: 20 }}>
               Verify destination details carefully before approving payment.
             </p>
 
             {/* Authoritative Destination Details Box */}
             <div
               style={{
-                background: "#f8fafc",
+                background: "var(--ml-surface-tint)",
                 borderRadius: 12,
                 padding: "16px",
-                border: "1px solid #e2e8f0",
+                border: "1px solid var(--ml-border)",
                 marginBottom: 20,
               }}
             >
@@ -327,14 +338,14 @@ export default function ScanToPayClient({ token }: Props) {
                   fontWeight: 700,
                   textTransform: "uppercase",
                   letterSpacing: "0.06em",
-                  color: "var(--color-text-muted)",
+                  color: "var(--ml-text-secondary)",
                   marginBottom: 10,
                   display: "flex",
                   justifyContent: "space-between",
                 }}
               >
                 <span>Meter Details</span>
-                <span style={{ color: "var(--color-accent)" }}>Authoritative</span>
+                <span style={{ color: "var(--ml-amber-text)" }}>Authoritative</span>
               </div>
 
               {[
@@ -356,12 +367,12 @@ export default function ScanToPayClient({ token }: Props) {
                     display: "flex",
                     justifyContent: "space-between",
                     padding: "6px 0",
-                    borderBottom: "1px solid rgba(148, 163, 184, 0.06)",
+                    borderBottom: "1px solid var(--ml-border)",
                     fontSize: 13,
                   }}
                 >
-                  <span style={{ color: "var(--color-text-muted)" }}>{row.label}</span>
-                  <span style={{ fontWeight: 600, color: "var(--color-text-primary)" }}>{row.value}</span>
+                  <span style={{ color: "var(--ml-text-secondary)" }}>{row.label}</span>
+                  <span style={{ fontWeight: 600, color: "var(--ml-text-primary)" }}>{row.value}</span>
                 </div>
               ))}
             </div>
@@ -372,8 +383,8 @@ export default function ScanToPayClient({ token }: Props) {
                 display: "flex",
                 alignItems: "flex-start",
                 gap: 10,
-                background: confirmedDestination ? "#ecfdf5" : "#f8fafc",
-                border: `1px solid ${confirmedDestination ? "#a7f3d0" : "#e2e8f0"}`,
+                background: confirmedDestination ? "var(--ml-success-bg)" : "var(--ml-surface-tint)",
+                border: `1px solid ${confirmedDestination ? "rgba(31,122,77,0.35)" : "var(--ml-border)"}`,
                 borderRadius: 10,
                 padding: "12px",
                 marginBottom: 20,
@@ -386,16 +397,16 @@ export default function ScanToPayClient({ token }: Props) {
                 id="confirm-destination"
                 checked={confirmedDestination}
                 onChange={(e) => setConfirmedDestination(e.target.checked)}
-                style={{ marginTop: 2, cursor: "pointer", accentColor: "var(--color-accent)" }}
+                style={{ marginTop: 2, cursor: "pointer", accentColor: "var(--ml-text-primary)" }}
               />
-              <span style={{ fontSize: 13, lineHeight: 1.4, color: "var(--color-text-primary)" }}>
+              <span style={{ fontSize: 13, lineHeight: 1.4, color: "var(--ml-text-primary)" }}>
                 I confirm that this meter corresponds to my house (<strong>{landingData.unitNumber || landingData.propertyName}</strong>).
               </span>
             </label>
 
             {/* Amount Selection */}
             <div style={{ marginBottom: 16 }}>
-              <label style={{ display: "block", fontSize: 13, fontWeight: 600, marginBottom: 8 }}>
+              <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "var(--ml-text-primary)", marginBottom: 8 }}>
                 Amount to Spend (KES)
               </label>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 6, marginBottom: 10 }}>
@@ -407,10 +418,10 @@ export default function ScanToPayClient({ token }: Props) {
                     style={{
                       padding: "8px 0",
                       borderRadius: 8,
-                      border: `1px solid ${amount === preset ? "#0284c7" : "#e2e8f0"}`,
-                      background: amount === preset ? "#f0f9ff" : "#ffffff",
-                      color: amount === preset ? "#0284c7" : "#334155",
-                      fontWeight: 600,
+                      border: `1px solid ${amount === preset ? "#F2A93B" : "var(--ml-border)"}`,
+                      background: amount === preset ? "var(--ml-cream)" : "var(--ml-surface-card)",
+                      color: amount === preset ? "var(--ml-text-primary)" : "var(--ml-text-secondary)",
+                      fontWeight: amount === preset ? 700 : 600,
                       fontSize: 13,
                       cursor: "pointer",
                       boxShadow: "var(--shadow-sm)",
@@ -432,9 +443,9 @@ export default function ScanToPayClient({ token }: Props) {
                   width: "100%",
                   padding: "12px 14px",
                   borderRadius: 10,
-                  background: "#ffffff",
-                  border: "1px solid #cbd5e1",
-                  color: "#0f172a",
+                  background: "var(--ml-surface-card)",
+                  border: "1px solid var(--ml-input-border)",
+                  color: "var(--ml-text-primary)",
                   fontSize: 15,
                   fontWeight: 600,
                   outline: "none",
@@ -448,8 +459,8 @@ export default function ScanToPayClient({ token }: Props) {
                   justifyContent: "space-between",
                   marginTop: 6,
                   fontSize: 12,
-                  color: "var(--color-accent)",
-                  fontWeight: 500,
+                  color: "var(--ml-success)",
+                  fontWeight: 600,
                 }}
               >
                 <span>Estimated Water Units:</span>
@@ -459,7 +470,7 @@ export default function ScanToPayClient({ token }: Props) {
 
             {/* Mobile Money Phone Input */}
             <div style={{ marginBottom: 20 }}>
-              <label style={{ display: "block", fontSize: 13, fontWeight: 600, marginBottom: 8 }}>
+              <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "var(--ml-text-primary)", marginBottom: 8 }}>
                 Mobile Money Phone Number (M-Pesa / Airtel)
               </label>
               <input
@@ -471,14 +482,14 @@ export default function ScanToPayClient({ token }: Props) {
                   width: "100%",
                   padding: "12px 14px",
                   borderRadius: 10,
-                  background: "#ffffff",
-                  border: "1px solid #cbd5e1",
-                  color: "#0f172a",
+                  background: "var(--ml-surface-card)",
+                  border: "1px solid var(--ml-input-border)",
+                  color: "var(--ml-text-primary)",
                   fontSize: 15,
                   outline: "none",
                 }}
               />
-              <span style={{ fontSize: 11, color: "var(--color-text-muted)", marginTop: 4, display: "block" }}>
+              <span style={{ fontSize: 11, color: "var(--ml-text-secondary)", marginTop: 4, display: "block" }}>
                 You will receive a mobile payment prompt and SMS token confirmation on this number.
               </span>
             </div>
@@ -486,9 +497,9 @@ export default function ScanToPayClient({ token }: Props) {
             {formError && (
               <div
                 style={{
-                  background: "rgba(239,68,68,0.12)",
-                  border: "1px solid rgba(239,68,68,0.25)",
-                  color: "#f87171",
+                  background: "var(--ml-danger-bg)",
+                  border: "1px solid var(--ml-danger-border)",
+                  color: "var(--ml-danger)",
                   fontSize: 13,
                   padding: "10px 14px",
                   borderRadius: 8,
@@ -523,44 +534,44 @@ export default function ScanToPayClient({ token }: Props) {
                 width: 64,
                 height: 64,
                 borderRadius: "50%",
-                background: "rgba(14,165,233,0.15)",
+                background: "var(--ml-cream)",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
                 fontSize: 28,
                 margin: "0 auto 16px",
-                border: "2px solid var(--color-primary)",
+                border: "2px solid #F2A93B",
                 animation: "pulse 2s infinite",
               }}
             >
               📲
             </div>
 
-            <h2 style={{ fontSize: 20, fontWeight: 700, marginBottom: 8 }}>Check Your Phone</h2>
-            <p style={{ fontSize: 14, color: "var(--color-text-muted)", lineHeight: 1.5, marginBottom: 20 }}>
-              An authorization prompt has been sent to <strong>{phone}</strong>. Enter your M-Pesa or mobile money PIN to complete payment.
+            <h2 className="ml-serif" style={{ fontSize: 22, fontWeight: 700, color: "var(--ml-text-primary)", marginBottom: 8 }}>Check Your Phone</h2>
+            <p style={{ fontSize: 14, color: "var(--ml-text-secondary)", lineHeight: 1.5, marginBottom: 20 }}>
+              An authorization prompt has been sent to <strong style={{ color: "var(--ml-text-primary)", background: "var(--ml-surface-card)" }}>{phone}</strong>. Enter your M-Pesa or mobile money PIN to complete payment.
             </p>
 
             <div
               style={{
-                background: "#f8fafc",
+                background: "var(--ml-surface-tint)",
                 padding: "14px",
                 borderRadius: 10,
-                border: "1px solid #e2e8f0",
+                border: "1px solid var(--ml-border)",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
                 gap: 10,
                 fontSize: 13,
-                color: "#64748b",
+                color: "var(--ml-text-secondary)",
               }}
             >
               <span
                 style={{
                   width: 14,
                   height: 14,
-                  border: "2px solid rgba(14,165,233,0.2)",
-                  borderTopColor: "var(--color-primary)",
+                  border: "2px solid var(--ml-input-border)",
+                  borderTopColor: "var(--ml-text-primary)",
                   borderRadius: "50%",
                   display: "inline-block",
                   animation: "spin 1s linear infinite",
@@ -597,10 +608,10 @@ export default function ScanToPayClient({ token }: Props) {
         {step === "failed" && (
           <div style={{ textAlign: "center", padding: "10px 0" }}>
             <div style={{ fontSize: 40, marginBottom: 12 }}>❌</div>
-            <h2 style={{ fontSize: 18, fontWeight: 700, color: "#f87171", marginBottom: 8 }}>
+            <h2 className="ml-serif" style={{ fontSize: 20, fontWeight: 700, color: "var(--ml-danger)", marginBottom: 8 }}>
               Payment Failed or Declined
             </h2>
-            <p style={{ fontSize: 13, color: "var(--color-text-muted)", marginBottom: 20, lineHeight: 1.5 }}>
+            <p style={{ fontSize: 13, color: "var(--ml-text-secondary)", marginBottom: 20, lineHeight: 1.5 }}>
               {errorMessage}
             </p>
             <button
@@ -624,30 +635,32 @@ export default function ScanToPayClient({ token }: Props) {
                 width: 56,
                 height: 56,
                 borderRadius: "50%",
-                background: "rgba(6,214,160,0.15)",
+                background: "var(--ml-success-bg)",
+                color: "var(--ml-success)",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
                 fontSize: 28,
+                fontWeight: 700,
                 margin: "0 auto 16px",
-                border: "2px solid var(--color-accent)",
+                border: "2px solid var(--ml-success)",
               }}
             >
               ✓
             </div>
 
-            <h2 style={{ fontSize: 22, fontWeight: 800, marginBottom: 4, letterSpacing: "-0.5px" }}>
+            <h2 className="ml-serif" style={{ fontSize: 24, fontWeight: 700, color: "var(--ml-text-primary)", marginBottom: 4 }}>
               Payment Successful!
             </h2>
-            <p style={{ fontSize: 13, color: "var(--color-text-muted)", marginBottom: 20 }}>
+            <p style={{ fontSize: 13, color: "var(--ml-text-secondary)", marginBottom: 20 }}>
               Your 20-digit STS token has been generated below.
             </p>
 
             {/* Token Display Box */}
             <div
               style={{
-                background: "#ecfdf5",
-                border: "2px solid #a7f3d0",
+                background: "var(--ml-success-bg)",
+                border: "2px solid var(--ml-success-border)",
                 borderRadius: 14,
                 padding: "20px 16px",
                 marginBottom: 20,
@@ -658,7 +671,7 @@ export default function ScanToPayClient({ token }: Props) {
                   fontSize: 11,
                   fontWeight: 700,
                   textTransform: "uppercase",
-                  color: "#047857",
+                  color: "var(--ml-success)",
                   letterSpacing: "0.08em",
                   marginBottom: 8,
                 }}
@@ -671,7 +684,7 @@ export default function ScanToPayClient({ token }: Props) {
                   fontFamily: "monospace",
                   fontSize: 22,
                   fontWeight: 800,
-                  color: "#065f46",
+                  color: "var(--ml-text-primary)",
                   letterSpacing: "2px",
                   wordBreak: "break-all",
                   marginBottom: 12,
@@ -685,9 +698,9 @@ export default function ScanToPayClient({ token }: Props) {
                   type="button"
                   onClick={copyTokenToClipboard}
                   style={{
-                    background: copied ? "#059669" : "#ffffff",
-                    color: copied ? "#ffffff" : "#0f172a",
-                    border: "1px solid #cbd5e1",
+                    background: copied ? "var(--ml-success)" : "var(--ml-surface-card)",
+                    color: copied ? "#ffffff" : "var(--ml-text-primary)",
+                    border: `1px solid ${copied ? "var(--ml-success)" : "var(--ml-input-border)"}`,
                     borderRadius: 8,
                     padding: "8px 18px",
                     fontSize: 12,
@@ -708,8 +721,8 @@ export default function ScanToPayClient({ token }: Props) {
             {/* Summary Details */}
             <div
               style={{
-                background: "#f8fafc",
-                border: "1px solid #e2e8f0",
+                background: "var(--ml-surface-tint)",
+                border: "1px solid var(--ml-border)",
                 borderRadius: 10,
                 padding: "14px",
                 fontSize: 13,
@@ -718,36 +731,36 @@ export default function ScanToPayClient({ token }: Props) {
               }}
             >
               <div style={{ display: "flex", justifyContent: "space-between", padding: "4px 0" }}>
-                <span style={{ color: "var(--color-text-muted)" }}>Units Issued:</span>
-                <span style={{ fontWeight: 700, color: "var(--color-accent)" }}>
+                <span style={{ color: "var(--ml-text-secondary)" }}>Units Issued:</span>
+                <span style={{ fontWeight: 700, color: "var(--ml-success)" }}>
                   {paymentResult.unitsIssued ?? "—"} m³
                 </span>
               </div>
               <div style={{ display: "flex", justifyContent: "space-between", padding: "4px 0" }}>
-                <span style={{ color: "var(--color-text-muted)" }}>Amount Paid:</span>
-                <span style={{ fontWeight: 600 }}>KES {paymentResult.requestedAmount.toFixed(2)}</span>
+                <span style={{ color: "var(--ml-text-secondary)" }}>Amount Paid:</span>
+                <span style={{ fontWeight: 600, color: "var(--ml-text-primary)" }}>KES {paymentResult.requestedAmount.toFixed(2)}</span>
               </div>
               <div style={{ display: "flex", justifyContent: "space-between", padding: "4px 0" }}>
-                <span style={{ color: "var(--color-text-muted)" }}>Meter Number:</span>
-                <span style={{ fontWeight: 600 }}>{paymentResult.meterNumber}</span>
+                <span style={{ color: "var(--ml-text-secondary)" }}>Meter Number:</span>
+                <span style={{ fontWeight: 600, color: "var(--ml-text-primary)" }}>{paymentResult.meterNumber}</span>
               </div>
             </div>
 
             {/* Keypad entry guide */}
             <div
               style={{
-                background: "rgba(14,165,233,0.08)",
-                border: "1px solid rgba(14,165,233,0.2)",
+                background: "var(--ml-cream)",
+                border: "1px solid rgba(242,169,59,0.45)",
                 borderRadius: 10,
                 padding: "12px 14px",
                 fontSize: 12,
-                color: "var(--color-text-muted)",
+                color: "var(--ml-text-secondary)",
                 textAlign: "left",
                 lineHeight: 1.5,
                 marginBottom: 20,
               }}
             >
-              <strong style={{ color: "var(--color-primary)", display: "block", marginBottom: 4 }}>
+              <strong style={{ color: "var(--ml-text-primary)", display: "block", marginBottom: 4 }}>
                 How to punch this into your meter CIU:
               </strong>
               1. Type the 20 digits above on your keypad.<br />

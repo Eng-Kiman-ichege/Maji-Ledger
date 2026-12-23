@@ -38,12 +38,12 @@ export default function RevenueFlowChart({
     <div
       className="glass-card"
       style={{
-        background: "#ffffff",
-        border: "1px solid #e2e8f0",
+        background: "var(--ml-surface-card)",
+        border: "1px solid var(--ml-border)",
         borderRadius: 16,
         padding: "24px",
         position: "relative",
-        boxShadow: "0 2px 12px -2px rgba(15, 23, 42, 0.06)",
+        boxShadow: "0 2px 12px -2px rgba(11, 37, 69, 0.06)",
       }}
     >
       {/* Header */}
@@ -64,30 +64,30 @@ export default function RevenueFlowChart({
                 width: 10,
                 height: 10,
                 borderRadius: "50%",
-                background: "#059669",
+                background: "var(--ml-success)",
               }}
             />
             <h3
+              className="ml-serif"
               style={{
-                fontSize: 16,
-                fontWeight: 800,
-                color: "#0f172a",
+                fontSize: 18,
+                fontWeight: 700,
+                color: "var(--ml-text-primary)",
                 margin: 0,
-                fontFamily: "'Plus Jakarta Sans', sans-serif",
               }}
             >
               Revenue Settlement & Platform Deductions
             </h3>
           </div>
-          <p style={{ fontSize: 13, color: "#475569", margin: 0 }}>
+          <p style={{ fontSize: 13, color: "var(--ml-text-secondary)", margin: 0 }}>
             Automated waterfall: Gross collections minus platform deductions and owner disbursements
           </p>
         </div>
 
         <div
           style={{
-            background: "#ecfdf5",
-            border: "1px solid #a7f3d0",
+            background: "var(--ml-success-bg)",
+            border: "1px solid rgba(31,122,77,0.3)",
             padding: "6px 14px",
             borderRadius: 8,
             display: "flex",
@@ -95,13 +95,13 @@ export default function RevenueFlowChart({
             gap: 8,
           }}
         >
-          <span style={{ fontSize: 12, fontWeight: 700, color: "#047857" }}>Platform Margin:</span>
+          <span style={{ fontSize: 12, fontWeight: 700, color: "var(--ml-success)" }}>Platform Margin:</span>
           <span
+            className="ml-serif"
             style={{
-              fontSize: 15,
-              fontWeight: 800,
-              color: "#059669",
-              fontFamily: "'Plus Jakarta Sans', sans-serif",
+              fontSize: 16,
+              fontWeight: 700,
+              color: "var(--ml-success)",
             }}
           >
             {formatKes(majiLedgerNetProfit)}
@@ -115,17 +115,17 @@ export default function RevenueFlowChart({
           style={{
             height: 18,
             borderRadius: 9999,
-            background: "#f1f5f9",
+            background: "var(--ml-surface-tint)",
             overflow: "hidden",
             display: "flex",
-            boxShadow: "inset 0 1px 3px rgba(0,0,0,0.06)",
+            boxShadow: "inset 0 1px 3px rgba(11,37,69,0.06)",
           }}
         >
           {/* Owner Payout */}
           <div
             style={{
               width: `${ownerPercent}%`,
-              background: "linear-gradient(90deg, #0284c7 0%, #38bdf8 100%)",
+              background: "linear-gradient(90deg, #071A33 0%, #0B2545 100%)",
               transition: "width 0.6s ease",
             }}
             title={`Owner Payouts: ${ownerPercent}%`}
@@ -134,7 +134,7 @@ export default function RevenueFlowChart({
           <div
             style={{
               width: `${platformPercent}%`,
-              background: "linear-gradient(90deg, #059669 0%, #34d399 100%)",
+              background: "linear-gradient(90deg, #1F7A4D 0%, #7FD1A8 100%)",
               transition: "width 0.6s ease",
             }}
             title={`MajiLedger Platform Fee: ${platformPercent}%`}
@@ -143,7 +143,7 @@ export default function RevenueFlowChart({
           <div
             style={{
               width: `${gatewayPercent}%`,
-              background: "linear-gradient(90deg, #f59e0b 0%, #fbbf24 100%)",
+              background: "linear-gradient(90deg, #9A5A0B 0%, #F2A93B 100%)",
               transition: "width 0.6s ease",
             }}
             title={`Gateway & SMS Expenses: ${gatewayPercent}%`}
@@ -156,21 +156,21 @@ export default function RevenueFlowChart({
             justifyContent: "space-between",
             marginTop: 8,
             fontSize: 12,
-            color: "#64748b",
+            color: "var(--ml-text-secondary)",
             flexWrap: "wrap",
             gap: 8,
           }}
         >
           <span style={{ display: "flex", alignItems: "center", gap: 5 }}>
-            <span style={{ width: 8, height: 8, borderRadius: "50%", background: "#0284c7" }} />
+            <span style={{ width: 8, height: 8, borderRadius: "50%", background: "var(--ml-navy-cta-bg)" }} />
             Property Owner Payouts ({ownerPercent}%)
           </span>
           <span style={{ display: "flex", alignItems: "center", gap: 5 }}>
-            <span style={{ width: 8, height: 8, borderRadius: "50%", background: "#059669" }} />
+            <span style={{ width: 8, height: 8, borderRadius: "50%", background: "var(--ml-success)" }} />
             MajiLedger Fee ({platformPercent}%)
           </span>
           <span style={{ display: "flex", alignItems: "center", gap: 5 }}>
-            <span style={{ width: 8, height: 8, borderRadius: "50%", background: "#f59e0b" }} />
+            <span style={{ width: 8, height: 8, borderRadius: "50%", background: "#F2A93B" }} />
             Gateway & SMS Costs ({gatewayPercent}%)
           </span>
         </div>
@@ -188,26 +188,26 @@ export default function RevenueFlowChart({
         <div
           style={{
             padding: "14px 16px",
-            background: "#f8fafc",
+            background: "var(--ml-surface-tint)",
             borderRadius: 10,
-            border: "1px solid #e2e8f0",
+            border: "1px solid var(--ml-border)",
           }}
         >
-          <div style={{ fontSize: 11, fontWeight: 700, color: "#64748b", textTransform: "uppercase" }}>
+          <div style={{ fontSize: 11, fontWeight: 700, color: "var(--ml-text-secondary)", textTransform: "uppercase" }}>
             Total Collections
           </div>
           <div
+            className="ml-serif"
             style={{
-              fontSize: 18,
-              fontWeight: 800,
-              color: "#0f172a",
+              fontSize: 19,
+              fontWeight: 700,
+              color: "var(--ml-text-primary)",
               marginTop: 4,
-              fontFamily: "'Plus Jakarta Sans', sans-serif",
             }}
           >
             {formatKes(gross)}
           </div>
-          <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 4 }}>
+          <div style={{ fontSize: 11, color: "var(--ml-text-dim)", marginTop: 4 }}>
             From {confirmedCount.toLocaleString()} confirmed payments
           </div>
         </div>
@@ -216,26 +216,26 @@ export default function RevenueFlowChart({
         <div
           style={{
             padding: "14px 16px",
-            background: "#f0f9ff",
+            background: "var(--ml-surface-soft)",
             borderRadius: 10,
-            border: "1px solid #bae6fd",
+            border: "1px solid var(--ml-input-border)",
           }}
         >
-          <div style={{ fontSize: 11, fontWeight: 700, color: "#0369a1", textTransform: "uppercase" }}>
+          <div style={{ fontSize: 11, fontWeight: 700, color: "var(--ml-accent-link)", textTransform: "uppercase" }}>
             Owner Payouts (Payable)
           </div>
           <div
+            className="ml-serif"
             style={{
-              fontSize: 18,
-              fontWeight: 800,
-              color: "#0284c7",
+              fontSize: 19,
+              fontWeight: 700,
+              color: "var(--ml-text-primary)",
               marginTop: 4,
-              fontFamily: "'Plus Jakarta Sans', sans-serif",
             }}
           >
             {formatKes(ownerPayoutPool)}
           </div>
-          <div style={{ fontSize: 11, color: "#0284c7", marginTop: 4 }}>
+          <div style={{ fontSize: 11, color: "var(--ml-text-secondary)", marginTop: 4 }}>
             Net disbursed to landlords
           </div>
         </div>
@@ -244,26 +244,26 @@ export default function RevenueFlowChart({
         <div
           style={{
             padding: "14px 16px",
-            background: "#fffbeb",
+            background: "var(--ml-cream)",
             borderRadius: 10,
-            border: "1px solid #fde68a",
+            border: "1px solid rgba(242,169,59,0.45)",
           }}
         >
-          <div style={{ fontSize: 11, fontWeight: 700, color: "#b45309", textTransform: "uppercase" }}>
+          <div style={{ fontSize: 11, fontWeight: 700, color: "var(--ml-amber-text)", textTransform: "uppercase" }}>
             Direct Deductions
           </div>
           <div
+            className="ml-serif"
             style={{
-              fontSize: 18,
-              fontWeight: 800,
-              color: "#d97706",
+              fontSize: 19,
+              fontWeight: 700,
+              color: "var(--ml-text-primary)",
               marginTop: 4,
-              fontFamily: "'Plus Jakarta Sans', sans-serif",
             }}
           >
             {formatKes(smsExpenses + paymentGatewayFee)}
           </div>
-          <div style={{ fontSize: 11, color: "#b45309", marginTop: 4 }}>
+          <div style={{ fontSize: 11, color: "var(--ml-amber-text)", marginTop: 4 }}>
             SMS ({smsDeliveredCount} sent) + Gateway
           </div>
         </div>
@@ -272,26 +272,26 @@ export default function RevenueFlowChart({
         <div
           style={{
             padding: "14px 16px",
-            background: "#ecfdf5",
+            background: "var(--ml-success-bg)",
             borderRadius: 10,
-            border: "1px solid #a7f3d0",
+            border: "1px solid rgba(31,122,77,0.3)",
           }}
         >
-          <div style={{ fontSize: 11, fontWeight: 700, color: "#047857", textTransform: "uppercase" }}>
+          <div style={{ fontSize: 11, fontWeight: 700, color: "var(--ml-success)", textTransform: "uppercase" }}>
             MajiLedger Net Profit
           </div>
           <div
+            className="ml-serif"
             style={{
-              fontSize: 18,
-              fontWeight: 800,
-              color: "#059669",
+              fontSize: 19,
+              fontWeight: 700,
+              color: "var(--ml-success)",
               marginTop: 4,
-              fontFamily: "'Plus Jakarta Sans', sans-serif",
             }}
           >
             {formatKes(majiLedgerNetProfit)}
           </div>
-          <div style={{ fontSize: 11, color: "#047857", marginTop: 4 }}>
+          <div style={{ fontSize: 11, color: "var(--ml-success)", marginTop: 4 }}>
             Retained system revenue
           </div>
         </div>

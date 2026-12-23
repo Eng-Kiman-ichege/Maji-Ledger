@@ -96,11 +96,8 @@ export default function DashboardSidebar({ mobileOpen = false, onClose }: Dashbo
     : user?.email?.[0]?.toUpperCase() || "U";
 
   // ── Colors ──
-  const brandPrimary = isProperty ? "#6366f1" : "#0284c7";
-  const brandDark = isProperty ? "#4f46e5" : "#0369a1";
-  const brandBg = isProperty
-    ? "linear-gradient(180deg, #1e1b4b 0%, #2d2a7a 40%, #3730a3 100%)"
-    : "linear-gradient(180deg, #082f49 0%, #0c4a6e 40%, #075985 100%)";
+  const brandPrimary = "#F2A93B";
+  const brandBg = "linear-gradient(180deg, var(--ml-deep-navy) 0%, var(--ml-navy) 55%, var(--ml-panel-navy) 100%)";
 
   // ── Nav groups ──
   const propertyGeneralItems = [
@@ -226,7 +223,7 @@ export default function DashboardSidebar({ mobileOpen = false, onClose }: Dashbo
   const renderNavSection = (title: string, items: { href: string; label: string; icon: React.ComponentType<{ size?: number }> }[]) => (
     <div style={{ marginBottom: 20 }}>
       <div style={{
-        fontSize: 9, fontWeight: 800, color: "rgba(255,255,255,0.3)",
+        fontSize: 9, fontWeight: 800, color: "rgba(201, 214, 229, 0.55)",
         textTransform: "uppercase", letterSpacing: "0.12em",
         padding: "0 14px", marginBottom: 6
       }}>
@@ -241,6 +238,7 @@ export default function DashboardSidebar({ mobileOpen = false, onClose }: Dashbo
       className={`dashboard-sidebar ${mobileOpen ? "mobile-open" : ""}`}
       style={{
         background: brandBg,
+        borderRight: "1px solid var(--ml-border)",
         overflowY: "auto",
         overflowX: "hidden",
         boxShadow: "2px 0 20px rgba(0,0,0,0.25)",
@@ -261,25 +259,24 @@ export default function DashboardSidebar({ mobileOpen = false, onClose }: Dashbo
             style={{ textDecoration: "none", display: "flex", alignItems: "center", gap: 10, minWidth: 0, flex: 1 }}
           >
             <div style={{
-              width: 36, height: 36, borderRadius: 10,
-              background: isProperty
-                ? "linear-gradient(135deg, #818cf8 0%, #6366f1 100%)"
-                : "linear-gradient(135deg, #38bdf8 0%, #0284c7 100%)",
+              width: 36, height: 36, borderRadius: "50%",
+              background: "#F2A93B",
+              color: "#0B2545",
               display: "flex", alignItems: "center", justifyContent: "center",
-              fontSize: 18, boxShadow: `0 4px 12px rgba(0,0,0,0.3)`,
+              fontSize: 18, boxShadow: "0 4px 12px rgba(0,0,0,0.28)",
               flexShrink: 0,
             }}>
               {isProperty ? "🏢" : "💧"}
             </div>
             <div style={{ minWidth: 0, flex: 1 }}>
-              <div style={{ fontSize: 15, fontWeight: 900, color: "#fff", lineHeight: 1.1, letterSpacing: "-0.3px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+              <div className="ml-serif" style={{ fontSize: 17, fontWeight: 700, color: "#fff", lineHeight: 1.1, letterSpacing: "-0.02em", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                 {isProperty ? (
-                  <>Property<span style={{ color: "#a5b4fc" }}>Ledger</span></>
+                  <>Property<span style={{ color: "#F2A93B" }}>Ledger</span></>
                 ) : (
-                  <><span style={{ color: "#7dd3fc" }}>Maji</span>Ledger</>
+                  <>Maji<span style={{ color: "#F2A93B" }}>Ledger</span></>
                 )}
               </div>
-              <div style={{ fontSize: 9, color: "rgba(255,255,255,0.4)", fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+              <div style={{ fontSize: 9, color: "#9FB3C8", fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                 {isProperty ? "Property Management" : "Utility Management"}
               </div>
             </div>
@@ -311,15 +308,15 @@ export default function DashboardSidebar({ mobileOpen = false, onClose }: Dashbo
         </div>
 
         {/* Suite Switcher */}
-        <div style={{ background: "rgba(0,0,0,0.25)", borderRadius: 10, padding: 4, display: "flex", gap: 4, border: "1px solid rgba(255,255,255,0.08)" }}>
+        <div style={{ background: "rgba(7, 26, 51, 0.7)", borderRadius: 10, padding: 4, display: "flex", gap: 4, border: "1px solid rgba(255,255,255,0.1)" }}>
           <button
             onClick={() => handleSwitchSuite("property")}
             style={{
               flex: 1, padding: "7px 0", borderRadius: 7, border: "none", cursor: "pointer",
               fontSize: 11, fontWeight: 700, transition: "all 0.2s ease",
-              background: isProperty ? "linear-gradient(135deg, #4f46e5, #6366f1)" : "transparent",
-              color: isProperty ? "#fff" : "rgba(255,255,255,0.4)",
-              boxShadow: isProperty ? "0 2px 8px rgba(79,70,229,0.4)" : "none",
+              background: isProperty ? "#F2A93B" : "transparent",
+              color: isProperty ? "#0B2545" : "#C9D6E5",
+              boxShadow: isProperty ? "0 2px 8px rgba(242,169,59,0.3)" : "none",
             }}
           >
             🏢 Property
@@ -329,9 +326,9 @@ export default function DashboardSidebar({ mobileOpen = false, onClose }: Dashbo
             style={{
               flex: 1, padding: "7px 0", borderRadius: 7, border: "none", cursor: "pointer",
               fontSize: 11, fontWeight: 700, transition: "all 0.2s ease",
-              background: !isProperty ? "linear-gradient(135deg, #0369a1, #0284c7)" : "transparent",
-              color: !isProperty ? "#fff" : "rgba(255,255,255,0.4)",
-              boxShadow: !isProperty ? "0 2px 8px rgba(2,132,199,0.4)" : "none",
+              background: !isProperty ? "#F2A93B" : "transparent",
+              color: !isProperty ? "#0B2545" : "#C9D6E5",
+              boxShadow: !isProperty ? "0 2px 8px rgba(242,169,59,0.3)" : "none",
             }}
           >
             💧 Maji
@@ -342,9 +339,9 @@ export default function DashboardSidebar({ mobileOpen = false, onClose }: Dashbo
         <div style={{ marginTop: 10, display: "flex", alignItems: "center", gap: 8 }}>
           <div style={{
             fontSize: 9, fontWeight: 800, padding: "3px 8px", borderRadius: 5,
-            background: isAdmin ? "rgba(239,68,68,0.2)" : isOwner ? "rgba(99,102,241,0.25)" : "rgba(255,255,255,0.1)",
-            color: isAdmin ? "#fca5a5" : isOwner ? "#c7d2fe" : "rgba(255,255,255,0.5)",
-            border: `1px solid ${isAdmin ? "rgba(239,68,68,0.3)" : isOwner ? "rgba(99,102,241,0.3)" : "rgba(255,255,255,0.1)"}`,
+            background: isAdmin ? "rgba(242,169,59,0.22)" : isOwner ? "rgba(127,209,168,0.18)" : "rgba(255,255,255,0.1)",
+            color: isAdmin ? "#F2A93B" : isOwner ? "#7FD1A8" : "#C9D6E5",
+            border: `1px solid ${isAdmin ? "rgba(242,169,59,0.35)" : isOwner ? "rgba(127,209,168,0.35)" : "rgba(255,255,255,0.14)"}`,
             textTransform: "uppercase", letterSpacing: "0.08em",
           }}>
             {isAdmin ? "ADMIN" : isOwner ? "OWNER" : isTenant ? "TENANT" : "USER"}
@@ -415,9 +412,9 @@ export default function DashboardSidebar({ mobileOpen = false, onClose }: Dashbo
         }}>
           <div style={{
             width: 34, height: 34, borderRadius: "50%",
-            background: `linear-gradient(135deg, ${isProperty ? "#818cf8" : "#38bdf8"}, ${brandPrimary})`,
+            background: "#F2A93B",
             display: "flex", alignItems: "center", justifyContent: "center",
-            fontSize: 13, fontWeight: 800, color: "#fff", flexShrink: 0,
+            fontSize: 13, fontWeight: 800, color: "#0B2545", flexShrink: 0,
             boxShadow: `0 2px 8px rgba(0,0,0,0.3)`,
           }}>
             {userInitials}

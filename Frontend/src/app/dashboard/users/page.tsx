@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function UsersPage() {
   return (
-    <Suspense fallback={<div style={{ padding: "32px 36px", color: "#64748b" }}>Loading user management...</div>}>
+    <Suspense fallback={<div style={{ padding: "32px 36px", color: "var(--ml-text-secondary)" }}>Loading user management...</div>}>
       <UsersClient />
     </Suspense>
   );

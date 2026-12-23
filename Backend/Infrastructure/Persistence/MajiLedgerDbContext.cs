@@ -71,6 +71,10 @@ public class MajiLedgerDbContext : DbContext, IApplicationDbContext
     public DbSet<ReconciliationDiscrepancy> ReconciliationDiscrepancies => Set<ReconciliationDiscrepancy>();
     public DbSet<SystemSetting>         SystemSettings         => Set<SystemSetting>();
 
+    // ── Public Onboarding & OTP ──────────────────────────────────────────────
+    public DbSet<PhoneOtpChallenge>     PhoneOtpChallenges     => Set<PhoneOtpChallenge>();
+    public DbSet<OnboardingSubmission>  OnboardingSubmissions  => Set<OnboardingSubmission>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);

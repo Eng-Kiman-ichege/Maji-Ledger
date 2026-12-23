@@ -30,7 +30,7 @@ export default function WaterConsumptionChart({
   title = "Water Dispensed & Consumption Trend",
   subtitle = "Daily volume of prepaid water purchased across smart meters",
   data = DEFAULT_DAYS,
-  color = "#0284c7",
+  color = "#F2A93B",
   unitLabel = "m³",
 }: WaterConsumptionChartProps) {
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
@@ -71,11 +71,11 @@ export default function WaterConsumptionChart({
     <div
       className="glass-card"
       style={{
-        background: "#ffffff",
-        border: "1px solid #e2e8f0",
+        background: "var(--ml-surface-card)",
+        border: "1px solid var(--ml-border)",
         borderRadius: 16,
         padding: "24px 24px 20px",
-        boxShadow: "0 2px 12px -2px rgba(15, 23, 42, 0.06)",
+        boxShadow: "var(--shadow-card)",
       }}
     >
       <div
@@ -90,17 +90,17 @@ export default function WaterConsumptionChart({
       >
         <div>
           <h3
+            className="ml-serif"
             style={{
-              fontSize: 16,
-              fontWeight: 800,
-              color: "#0f172a",
+              fontSize: 17,
+              fontWeight: 700,
+              color: "var(--ml-text-primary)",
               margin: 0,
-              fontFamily: "'Plus Jakarta Sans', sans-serif",
             }}
           >
             {title}
           </h3>
-          <p style={{ fontSize: 13, color: "#475569", margin: "4px 0 0" }}>
+          <p style={{ fontSize: 13, color: "var(--ml-text-secondary)", margin: "4px 0 0" }}>
             {subtitle}
           </p>
         </div>
@@ -109,28 +109,28 @@ export default function WaterConsumptionChart({
           <div
             style={{
               textAlign: "right",
-              background: "#f0f9ff",
+              background: "var(--ml-cream)",
               padding: "6px 12px",
               borderRadius: 8,
-              border: "1px solid #bae6fd",
+              border: "1px solid var(--ml-cream-border)",
             }}
           >
-            <div style={{ fontSize: 11, color: "#0369a1", fontWeight: 600 }}>7-Day Total</div>
-            <div style={{ fontSize: 15, fontWeight: 800, color: "#0284c7" }}>
+            <div style={{ fontSize: 11, color: "var(--ml-amber-text)", fontWeight: 600 }}>7-Day Total</div>
+            <div style={{ fontSize: 15, fontWeight: 800, color: "var(--ml-text-primary)" }}>
               {totalUnits.toFixed(1)} {unitLabel}
             </div>
           </div>
           <div
             style={{
               textAlign: "right",
-              background: "#ecfdf5",
+              background: "var(--ml-success-bg)",
               padding: "6px 12px",
               borderRadius: 8,
-              border: "1px solid #a7f3d0",
+              border: "1px solid var(--ml-success-border)",
             }}
           >
-            <div style={{ fontSize: 11, color: "#047857", fontWeight: 600 }}>Daily Avg</div>
-            <div style={{ fontSize: 15, fontWeight: 800, color: "#059669" }}>
+            <div style={{ fontSize: 11, color: "var(--ml-success)", fontWeight: 600 }}>Daily Avg</div>
+            <div style={{ fontSize: 15, fontWeight: 800, color: "var(--ml-success)" }}>
               {avgUnits} {unitLabel}/day
             </div>
           </div>
@@ -160,7 +160,7 @@ export default function WaterConsumptionChart({
                   y1={y}
                   x2={chartWidth - padRight}
                   y2={y}
-                  stroke="#e2e8f0"
+                  stroke="var(--ml-border)"
                   strokeDasharray="4 4"
                   strokeWidth="1"
                 />
@@ -168,7 +168,7 @@ export default function WaterConsumptionChart({
                   x={padLeft - 8}
                   y={y + 3}
                   textAnchor="end"
-                  fill="#94a3b8"
+                  fill="var(--ml-text-dim)"
                   fontSize="10"
                   fontWeight="500"
                 >
@@ -207,7 +207,7 @@ export default function WaterConsumptionChart({
                 cx={p.x}
                 cy={p.y}
                 r={hoveredIdx === idx ? 6 : 4}
-                fill="#ffffff"
+                fill="var(--ml-surface-card)"
                 stroke={color}
                 strokeWidth={hoveredIdx === idx ? 3 : 2}
                 style={{ transition: "all 0.15s ease" }}
@@ -218,7 +218,7 @@ export default function WaterConsumptionChart({
                 x={p.x}
                 y={chartHeight - 8}
                 textAnchor="middle"
-                fill={hoveredIdx === idx ? "var(--color-primary)" : "#64748b"}
+                fill={hoveredIdx === idx ? "var(--ml-text-primary)" : "var(--ml-text-secondary)"}
                 fontSize="11"
                 fontWeight={hoveredIdx === idx ? "700" : "500"}
               >
@@ -236,13 +236,13 @@ export default function WaterConsumptionChart({
                 width="110"
                 height="44"
                 rx="8"
-                fill="#0f172a"
+                fill="#0B2545"
                 filter="drop-shadow(0 4px 6px rgba(0,0,0,0.2))"
               />
-              <text x="45" y="12" fill="#94a3b8" fontSize="10" fontWeight="600" textAnchor="middle">
+              <text x="45" y="12" fill="#C9D6E5" fontSize="10" fontWeight="600" textAnchor="middle">
                 {points[hoveredIdx].day} Consumption
               </text>
-              <text x="45" y="28" fill="#38bdf8" fontSize="13" fontWeight="800" textAnchor="middle">
+              <text x="45" y="28" fill="#F2A93B" fontSize="13" fontWeight="800" textAnchor="middle">
                 {points[hoveredIdx].units.toFixed(1)} {unitLabel} (KES {points[hoveredIdx].amount.toLocaleString()})
               </text>
             </g>

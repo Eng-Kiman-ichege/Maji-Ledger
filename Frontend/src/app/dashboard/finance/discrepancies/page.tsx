@@ -63,13 +63,13 @@ export default function DiscrepanciesPage() {
   return (
     <div style={{ padding: "28px 36px", maxWidth: 1300, margin: "0 auto", display: "flex", flexDirection: "column", gap: 24 }}>
       <div>
-        <span style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.08em", color: "#b45309", background: "#fef3c7", padding: "3px 8px", borderRadius: 6 }}>
+        <span style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.08em", color: "var(--ml-amber-text)", background: "var(--ml-cream)", padding: "3px 8px", borderRadius: 6 }}>
           Variance Resolution
         </span>
-        <h1 style={{ margin: "6px 0 2px", fontSize: 24, fontWeight: 800, color: "#0f172a" }}>
+        <h1 style={{ margin: "6px 0 2px", fontSize: 24, fontWeight: 800, color: "var(--ml-text-primary)" }}>
           Reconciliation Discrepancy Queue
         </h1>
-        <p style={{ margin: 0, fontSize: 13, color: "#64748b" }}>
+        <p style={{ margin: 0, fontSize: 13, color: "var(--ml-text-secondary)" }}>
           Audit exceptions, missing external bank credits, and ledger amount variances.
         </p>
       </div>
@@ -83,9 +83,9 @@ export default function DiscrepanciesPage() {
             style={{
               padding: "7px 14px",
               borderRadius: 8,
-              border: statusFilter === st ? "1px solid #0284c7" : "1px solid #e2e8f0",
-              background: statusFilter === st ? "#0284c7" : "#ffffff",
-              color: statusFilter === st ? "#ffffff" : "#475569",
+              border: statusFilter === st ? "1px solid var(--ml-accent-link)" : "1px solid var(--ml-border)",
+              background: statusFilter === st ? "var(--ml-panel-cta-bg)" : "var(--ml-surface-card)",
+              color: statusFilter === st ? "#ffffff" : "var(--ml-text-secondary)",
               fontSize: 13,
               fontWeight: statusFilter === st ? 600 : 500,
               cursor: "pointer",
@@ -97,19 +97,19 @@ export default function DiscrepanciesPage() {
       </div>
 
       {/* Table */}
-      <div style={{ background: "#ffffff", borderRadius: 12, border: "1px solid #e2e8f0", overflow: "hidden" }}>
+      <div style={{ background: "var(--ml-surface-card)", borderRadius: 12, border: "1px solid var(--ml-border)", overflow: "hidden" }}>
         {loading ? (
-          <div style={{ padding: 40, textAlign: "center", color: "#64748b" }}>Loading discrepancies...</div>
+          <div style={{ padding: 40, textAlign: "center", color: "var(--ml-text-secondary)" }}>Loading discrepancies...</div>
         ) : discrepancies.length === 0 ? (
-          <div style={{ padding: 40, textAlign: "center", color: "#94a3b8" }}>
-            <CheckCircle size={32} color="#059669" style={{ margin: "0 auto 12px" }} />
-            <div style={{ fontSize: 14, fontWeight: 600, color: "#475569" }}>No discrepancies found</div>
+          <div style={{ padding: 40, textAlign: "center", color: "var(--ml-text-dim)" }}>
+            <CheckCircle size={32} color="var(--ml-success)" style={{ margin: "0 auto 12px" }} />
+            <div style={{ fontSize: 14, fontWeight: 600, color: "var(--ml-text-secondary)" }}>No discrepancies found</div>
             <p style={{ fontSize: 13, margin: "4px 0 0" }}>All transactions in this scope are fully balanced.</p>
           </div>
         ) : (
           <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
             <thead>
-              <tr style={{ background: "#f8fafc", textAlign: "left", color: "#64748b", borderBottom: "1px solid #e2e8f0" }}>
+              <tr style={{ background: "var(--ml-surface-tint)", textAlign: "left", color: "var(--ml-text-secondary)", borderBottom: "1px solid var(--ml-border)" }}>
                 <th style={{ padding: "12px 16px" }}>Reference</th>
                 <th style={{ padding: "12px 16px" }}>Internal Amount</th>
                 <th style={{ padding: "12px 16px" }}>External Amount</th>
@@ -121,20 +121,20 @@ export default function DiscrepanciesPage() {
             </thead>
             <tbody>
               {discrepancies.map((d) => (
-                <tr key={d.id} style={{ borderBottom: "1px solid #f1f5f9" }}>
-                  <td style={{ padding: "14px 16px", fontWeight: 700, color: "#0f172a" }}>
+                <tr key={d.id} style={{ borderBottom: "1px solid var(--ml-surface-soft)" }}>
+                  <td style={{ padding: "14px 16px", fontWeight: 700, color: "var(--ml-text-primary)" }}>
                     {d.transactionReference}
                   </td>
-                  <td style={{ padding: "14px 16px", color: "#475569" }}>
+                  <td style={{ padding: "14px 16px", color: "var(--ml-text-secondary)" }}>
                     KES {d.internalAmount.toLocaleString()}
                   </td>
-                  <td style={{ padding: "14px 16px", color: "#475569" }}>
+                  <td style={{ padding: "14px 16px", color: "var(--ml-text-secondary)" }}>
                     KES {d.externalAmount.toLocaleString()}
                   </td>
-                  <td style={{ padding: "14px 16px", fontWeight: 700, color: "#dc2626" }}>
+                  <td style={{ padding: "14px 16px", fontWeight: 700, color: "var(--ml-danger-accent)" }}>
                     KES {Math.abs(d.internalAmount - d.externalAmount).toLocaleString()}
                   </td>
-                  <td style={{ padding: "14px 16px", color: "#64748b", maxWidth: 300 }}>
+                  <td style={{ padding: "14px 16px", color: "var(--ml-text-secondary)", maxWidth: 300 }}>
                     {d.discrepancyReason}
                   </td>
                   <td style={{ padding: "14px 16px" }}>
@@ -144,8 +144,8 @@ export default function DiscrepanciesPage() {
                         fontWeight: 700,
                         padding: "3px 8px",
                         borderRadius: 4,
-                        background: d.status === "Resolved" ? "#dcfce7" : d.status === "Ignored" ? "#f1f5f9" : "#fee2e2",
-                        color: d.status === "Resolved" ? "#166534" : d.status === "Ignored" ? "#64748b" : "#991b1b",
+                        background: d.status === "Resolved" ? "var(--ml-success-bg)" : d.status === "Ignored" ? "var(--ml-surface-soft)" : "var(--ml-danger-bg)",
+                        color: d.status === "Resolved" ? "var(--ml-success)" : d.status === "Ignored" ? "var(--ml-text-secondary)" : "var(--ml-danger)",
                       }}
                     >
                       {d.status}
@@ -155,12 +155,12 @@ export default function DiscrepanciesPage() {
                     {d.status === "Pending" ? (
                       <button
                         onClick={() => setSelectedDiscrepancy(d)}
-                        style={{ padding: "5px 12px", background: "#0284c7", color: "#ffffff", border: "none", borderRadius: 6, fontSize: 12, fontWeight: 600, cursor: "pointer" }}
+                        style={{ padding: "5px 12px", background: "var(--ml-panel-cta-bg)", color: "#ffffff", border: "none", borderRadius: 6, fontSize: 12, fontWeight: 600, cursor: "pointer" }}
                       >
                         Resolve
                       </button>
                     ) : (
-                      <span style={{ fontSize: 11, color: "#94a3b8" }}>{d.resolutionNotes ?? "Closed"}</span>
+                      <span style={{ fontSize: 11, color: "var(--ml-text-dim)" }}>{d.resolutionNotes ?? "Closed"}</span>
                     )}
                   </td>
                 </tr>
@@ -173,28 +173,28 @@ export default function DiscrepanciesPage() {
       {/* Resolution Modal */}
       {selectedDiscrepancy && (
         <div style={{ position: "fixed", inset: 0, background: "rgba(15, 23, 42, 0.5)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 100, padding: 16 }}>
-          <div style={{ background: "#ffffff", borderRadius: 14, padding: 24, maxWidth: 500, width: "100%" }}>
+          <div style={{ background: "var(--ml-surface-card)", borderRadius: 14, padding: 24, maxWidth: 500, width: "100%" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-              <h3 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: "#0f172a" }}>
+              <h3 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: "var(--ml-text-primary)" }}>
                 Resolve Reconciliation Variance
               </h3>
-              <button onClick={() => setSelectedDiscrepancy(null)} style={{ background: "transparent", border: "none", cursor: "pointer", color: "#94a3b8", fontSize: 16 }}>✕</button>
+              <button onClick={() => setSelectedDiscrepancy(null)} style={{ background: "transparent", border: "none", cursor: "pointer", color: "var(--ml-text-dim)", fontSize: 16 }}>✕</button>
             </div>
 
-            <div style={{ background: "#f8fafc", padding: 14, borderRadius: 8, marginBottom: 16, fontSize: 13 }}>
+            <div style={{ background: "var(--ml-surface-tint)", padding: 14, borderRadius: 8, marginBottom: 16, fontSize: 13 }}>
               <div><strong>Reference:</strong> {selectedDiscrepancy.transactionReference}</div>
               <div><strong>Internal Ledger:</strong> KES {selectedDiscrepancy.internalAmount.toLocaleString()}</div>
               <div><strong>External Statement:</strong> KES {selectedDiscrepancy.externalAmount.toLocaleString()}</div>
-              <div style={{ color: "#b45309", marginTop: 4 }}><strong>Flagged Reason:</strong> {selectedDiscrepancy.discrepancyReason}</div>
+              <div style={{ color: "var(--ml-amber-text)", marginTop: 4 }}><strong>Flagged Reason:</strong> {selectedDiscrepancy.discrepancyReason}</div>
             </div>
 
             <form onSubmit={handleResolve} style={{ display: "flex", flexDirection: "column", gap: 14 }}>
               <div>
-                <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "#475569", marginBottom: 6 }}>Action</label>
+                <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "var(--ml-text-secondary)", marginBottom: 6 }}>Action</label>
                 <select
                   value={action}
                   onChange={(e) => setAction(e.target.value as "Resolve" | "Ignore")}
-                  style={{ width: "100%", padding: "8px 12px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 13 }}
+                  style={{ width: "100%", padding: "8px 12px", borderRadius: 8, border: "1px solid var(--ml-input-border)", fontSize: 13 }}
                 >
                   <option value="Resolve">Resolve (Adjust ledger or record explanation)</option>
                   <option value="Ignore">Ignore (False positive / benign difference)</option>
@@ -202,14 +202,14 @@ export default function DiscrepanciesPage() {
               </div>
 
               <div>
-                <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "#475569", marginBottom: 6 }}>Resolution Notes (Audit Trail)</label>
+                <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "var(--ml-text-secondary)", marginBottom: 6 }}>Resolution Notes (Audit Trail)</label>
                 <textarea
                   rows={3}
                   required
                   placeholder="Explain why this variance occurred and what action was taken..."
                   value={resolutionNotes}
                   onChange={(e) => setResolutionNotes(e.target.value)}
-                  style={{ width: "100%", padding: "8px 12px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 13 }}
+                  style={{ width: "100%", padding: "8px 12px", borderRadius: 8, border: "1px solid var(--ml-input-border)", fontSize: 13 }}
                 />
               </div>
 
@@ -217,14 +217,14 @@ export default function DiscrepanciesPage() {
                 <button
                   type="button"
                   onClick={() => setSelectedDiscrepancy(null)}
-                  style={{ padding: "8px 16px", borderRadius: 8, border: "1px solid #cbd5e1", background: "#f8fafc", fontSize: 13, cursor: "pointer" }}
+                  style={{ padding: "8px 16px", borderRadius: 8, border: "1px solid var(--ml-input-border)", background: "var(--ml-surface-tint)", fontSize: 13, cursor: "pointer" }}
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  style={{ padding: "8px 18px", borderRadius: 8, border: "none", background: "#059669", color: "#ffffff", fontWeight: 600, fontSize: 13, cursor: "pointer" }}
+                  style={{ padding: "8px 18px", borderRadius: 8, border: "none", background: "var(--ml-success)", color: "#ffffff", fontWeight: 600, fontSize: 13, cursor: "pointer" }}
                 >
                   {submitting ? "Saving..." : "Confirm Resolution"}
                 </button>

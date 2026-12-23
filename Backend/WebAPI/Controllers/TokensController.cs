@@ -334,7 +334,7 @@ public class TokensController(
         {
             var unitsText = units.HasValue ? $" Units: {units.Value:F2} m3." : "";
             var amtText = amount.HasValue ? $" Paid: KES {amount.Value:F2}." : "";
-            var msg = $"Maji Ledger: Token for meter {meterNumber} is {token}.{unitsText}{amtText}";
+            var msg = $"MajiLedger: Token for meter {meterNumber} is {token}.{unitsText}{amtText}";
             var smsRef = await smsGateway.SendSmsAsync(recipientPhone.Trim(), msg, ct);
             return (true, smsRef, null);
         }

@@ -156,17 +156,17 @@ export default function QrAnalyticsClient() {
         <div>
           <h1
             style={{
-              fontFamily: "'Plus Jakarta Sans', sans-serif",
+              fontFamily: "var(--font-serif), 'Source Serif 4', Georgia, serif",
               fontSize: 28,
               fontWeight: 800,
               letterSpacing: "-0.5px",
-              color: "#0f172a",
+              color: "var(--ml-text-primary)",
               marginBottom: 6,
             }}
           >
             Scan-to-Pay QR Analytics
           </h1>
-          <p style={{ fontSize: 14, color: "#64748b", margin: 0 }}>
+          <p style={{ fontSize: 14, color: "var(--ml-text-secondary)", margin: 0 }}>
             Physical meter QR deployment traceability, conversion metrics, and fulfillment analytics.
           </p>
         </div>
@@ -185,9 +185,9 @@ export default function QrAnalyticsClient() {
       {error && (
         <div
           style={{
-            background: "#fff1f2",
-            border: "1px solid #fecdd3",
-            color: "#be123c",
+            background: "var(--ml-danger-bg)",
+            border: "1px solid var(--ml-danger-border)",
+            color: "var(--ml-danger)",
             borderRadius: 10,
             padding: "12px 16px",
             fontSize: 13,
@@ -259,7 +259,7 @@ export default function QrAnalyticsClient() {
         <div style={{ position: "relative", flex: "1 1 240px" }}>
           <Search
             size={16}
-            color="#94a3b8"
+            color="var(--ml-text-dim)"
             style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)" }}
           />
           <input
@@ -305,8 +305,8 @@ export default function QrAnalyticsClient() {
       <div
         className="glass-card"
         style={{
-          background: "#ffffff",
-          border: "1px solid #e2e8f0",
+          background: "var(--ml-surface-card)",
+          border: "1px solid var(--ml-border)",
           borderRadius: 16,
           overflow: "hidden",
           boxShadow: "0 2px 12px -2px rgba(15, 23, 42, 0.06)",
@@ -315,16 +315,16 @@ export default function QrAnalyticsClient() {
         <div
           style={{
             padding: "16px 20px",
-            borderBottom: "1px solid #e2e8f0",
+            borderBottom: "1px solid var(--ml-border)",
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
           }}
         >
-          <h2 style={{ fontSize: 16, fontWeight: 800, color: "#0f172a", margin: 0 }}>
+          <h2 style={{ fontSize: 16, fontWeight: 800, color: "var(--ml-text-primary)", margin: 0 }}>
             Registered QR Codes & Traceability
           </h2>
-          <span style={{ fontSize: 12, color: "#64748b" }}>
+          <span style={{ fontSize: 12, color: "var(--ml-text-secondary)" }}>
             Showing {filteredRegistrations.length} of {analytics?.totalRegistrations ?? 0} registrations
           </span>
         </div>
@@ -333,14 +333,14 @@ export default function QrAnalyticsClient() {
           <div style={{ overflowX: "auto" }}>
             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
               <thead>
-                <tr style={{ borderBottom: "1px solid #e2e8f0", background: "#f8fafc", textAlign: "left" }}>
-                  <th style={{ padding: "12px 14px", color: "#475569", fontWeight: 700 }}>Public Token</th>
-                  <th style={{ padding: "12px 14px", color: "#475569", fontWeight: 700 }}>Meter & Location</th>
-                  <th style={{ padding: "12px 14px", color: "#475569", fontWeight: 700 }}>Destination</th>
-                  <th style={{ padding: "12px 14px", color: "#475569", fontWeight: 700 }}>Status</th>
-                  <th style={{ padding: "12px 14px", color: "#475569", fontWeight: 700 }}>Conversion</th>
-                  <th style={{ padding: "12px 14px", color: "#475569", fontWeight: 700 }}>Collections</th>
-                  <th style={{ padding: "12px 14px", color: "#475569", fontWeight: 700 }}>Action</th>
+                <tr style={{ borderBottom: "1px solid var(--ml-border)", background: "var(--ml-surface-tint)", textAlign: "left" }}>
+                  <th style={{ padding: "12px 14px", color: "var(--ml-text-secondary)", fontWeight: 700 }}>Public Token</th>
+                  <th style={{ padding: "12px 14px", color: "var(--ml-text-secondary)", fontWeight: 700 }}>Meter & Location</th>
+                  <th style={{ padding: "12px 14px", color: "var(--ml-text-secondary)", fontWeight: 700 }}>Destination</th>
+                  <th style={{ padding: "12px 14px", color: "var(--ml-text-secondary)", fontWeight: 700 }}>Status</th>
+                  <th style={{ padding: "12px 14px", color: "var(--ml-text-secondary)", fontWeight: 700 }}>Conversion</th>
+                  <th style={{ padding: "12px 14px", color: "var(--ml-text-secondary)", fontWeight: 700 }}>Collections</th>
+                  <th style={{ padding: "12px 14px", color: "var(--ml-text-secondary)", fontWeight: 700 }}>Action</th>
                 </tr>
               </thead>
               <tbody>
@@ -352,26 +352,26 @@ export default function QrAnalyticsClient() {
                   return (
                     <tr
                       key={r.qrRegistrationId}
-                      style={{ borderBottom: "1px solid #f1f5f9" }}
-                      onMouseEnter={(e) => ((e.currentTarget as HTMLElement).style.background = "#f8fafc")}
+                      style={{ borderBottom: "1px solid var(--ml-surface-soft)" }}
+                      onMouseEnter={(e) => ((e.currentTarget as HTMLElement).style.background = "var(--ml-surface-tint)")}
                       onMouseLeave={(e) => ((e.currentTarget as HTMLElement).style.background = "transparent")}
                     >
                       <td style={{ padding: "12px 14px", fontFamily: "monospace", fontSize: 12 }}>
-                        <span style={{ color: "#0284c7", fontWeight: 700 }}>{r.publicToken}</span>
-                        <div style={{ fontSize: 11, color: "#64748b" }}>{formatDate(r.registeredAt)}</div>
+                        <span style={{ color: "var(--ml-accent-link)", fontWeight: 700 }}>{r.publicToken}</span>
+                        <div style={{ fontSize: 11, color: "var(--ml-text-secondary)" }}>{formatDate(r.registeredAt)}</div>
                       </td>
 
                       <td style={{ padding: "12px 14px" }}>
-                        <div style={{ fontWeight: 700, color: "#0f172a" }}>{r.meterNumber}</div>
-                        <div style={{ fontSize: 11, color: "#64748b" }}>
+                        <div style={{ fontWeight: 700, color: "var(--ml-text-primary)" }}>{r.meterNumber}</div>
+                        <div style={{ fontSize: 11, color: "var(--ml-text-secondary)" }}>
                           {r.propertyName} {r.buildingName ? `· ${r.buildingName}` : ""}{" "}
                           {r.unitNumber ? `(#${r.unitNumber})` : ""}
                         </div>
                       </td>
 
                       <td style={{ padding: "12px 14px" }}>
-                        <div style={{ fontWeight: 600, color: "#0f172a" }}>{r.businessShortCode}</div>
-                        <div style={{ fontSize: 11, color: "#64748b" }}>{r.providerDisplayName}</div>
+                        <div style={{ fontWeight: 600, color: "var(--ml-text-primary)" }}>{r.businessShortCode}</div>
+                        <div style={{ fontSize: 11, color: "var(--ml-text-secondary)" }}>{r.providerDisplayName}</div>
                       </td>
 
                       <td style={{ padding: "12px 14px" }}>
@@ -381,9 +381,9 @@ export default function QrAnalyticsClient() {
                             borderRadius: 9999,
                             fontSize: 11,
                             fontWeight: 700,
-                            background: isAct ? "#ecfdf5" : isDis ? "#fffbeb" : "#fff1f2",
-                            color: isAct ? "#059669" : isDis ? "#d97706" : "#e11d48",
-                            border: `1px solid ${isAct ? "#a7f3d0" : isDis ? "#fde68a" : "#fecdd3"}`,
+                            background: isAct ? "var(--ml-success-bg)" : isDis ? "var(--ml-cream)" : "var(--ml-danger-bg)",
+                            color: isAct ? "var(--ml-success)" : isDis ? "var(--ml-amber-text)" : "var(--ml-danger-accent)",
+                            border: `1px solid ${isAct ? "var(--ml-success-border)" : isDis ? "#F2A93B" : "var(--ml-danger-border)"}`,
                           }}
                         >
                           {isAct ? "ACTIVE" : isDis ? "DISABLED" : "REVOKED"}
@@ -392,10 +392,10 @@ export default function QrAnalyticsClient() {
 
                       <td style={{ padding: "12px 14px" }}>
                         <div>
-                          <span style={{ color: "#059669", fontWeight: 700 }}>{r.confirmedPayments}</span>
-                          <span style={{ color: "#64748b", fontSize: 11 }}> / {r.totalPaymentAttempts} scans</span>
+                          <span style={{ color: "var(--ml-success)", fontWeight: 700 }}>{r.confirmedPayments}</span>
+                          <span style={{ color: "var(--ml-text-secondary)", fontSize: 11 }}> / {r.totalPaymentAttempts} scans</span>
                         </div>
-                        <div style={{ fontSize: 11, color: "#64748b" }}>
+                        <div style={{ fontSize: 11, color: "var(--ml-text-secondary)" }}>
                           {r.totalPaymentAttempts > 0
                             ? `${Math.round((r.confirmedPayments / r.totalPaymentAttempts) * 100)}% conversion`
                             : "No scans"}
@@ -403,10 +403,10 @@ export default function QrAnalyticsClient() {
                       </td>
 
                       <td style={{ padding: "12px 14px" }}>
-                        <div style={{ fontWeight: 700, color: "#0f172a" }}>
+                        <div style={{ fontWeight: 700, color: "var(--ml-text-primary)" }}>
                           {formatKes(r.totalConfirmedAmount)}
                         </div>
-                        <div style={{ fontSize: 11, color: "#0284c7" }}>
+                        <div style={{ fontSize: 11, color: "var(--ml-accent-link)" }}>
                           {r.totalUnitsPurchased.toLocaleString()} m³
                         </div>
                       </td>
@@ -427,7 +427,7 @@ export default function QrAnalyticsClient() {
             </table>
           </div>
         ) : (
-          <div style={{ textAlign: "center", padding: "48px 0", color: "#64748b" }}>
+          <div style={{ textAlign: "center", padding: "48px 0", color: "var(--ml-text-secondary)" }}>
             {loading ? "Loading QR analytics data..." : "No QR code registrations matched your filters."}
           </div>
         )}
@@ -468,22 +468,22 @@ export default function QrAnalyticsClient() {
                 justifyContent: "space-between",
                 alignItems: "center",
                 marginBottom: 20,
-                borderBottom: "1px solid #e2e8f0",
+                borderBottom: "1px solid var(--ml-border)",
                 paddingBottom: 14,
               }}
             >
               <div>
-                <h2 style={{ fontSize: 18, fontWeight: 800, color: "#0f172a", margin: 0 }}>
+                <h2 style={{ fontSize: 18, fontWeight: 800, color: "var(--ml-text-primary)", margin: 0 }}>
                   QR Code Traceability Details
                 </h2>
-                <div style={{ fontSize: 12, color: "#64748b", marginTop: 2 }}>
-                  Token: <span style={{ fontFamily: "monospace", color: "#0284c7" }}>{activeModalQr.publicToken}</span>
+                <div style={{ fontSize: 12, color: "var(--ml-text-secondary)", marginTop: 2 }}>
+                  Token: <span style={{ fontFamily: "monospace", color: "var(--ml-accent-link)" }}>{activeModalQr.publicToken}</span>
                 </div>
               </div>
               <button
                 onClick={() => setActiveModalQr(null)}
                 style={{
-                  background: "#f1f5f9",
+                  background: "var(--ml-surface-soft)",
                   border: "none",
                   borderRadius: 8,
                   width: 30,
@@ -494,31 +494,31 @@ export default function QrAnalyticsClient() {
                   cursor: "pointer",
                 }}
               >
-                <X size={16} color="#64748b" />
+                <X size={16} color="var(--ml-text-secondary)" />
               </button>
             </div>
 
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14, marginBottom: 20 }}>
-              <div style={{ background: "#f8fafc", padding: "12px", borderRadius: 8, border: "1px solid #e2e8f0" }}>
-                <div style={{ fontSize: 11, color: "#64748b", textTransform: "uppercase", fontWeight: 700 }}>
+              <div style={{ background: "var(--ml-surface-tint)", padding: "12px", borderRadius: 8, border: "1px solid var(--ml-border)" }}>
+                <div style={{ fontSize: 11, color: "var(--ml-text-secondary)", textTransform: "uppercase", fontWeight: 700 }}>
                   Property & Unit
                 </div>
-                <div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a", marginTop: 3 }}>
+                <div style={{ fontSize: 14, fontWeight: 700, color: "var(--ml-text-primary)", marginTop: 3 }}>
                   {activeModalQr.propertyName}
                 </div>
-                <div style={{ fontSize: 12, color: "#64748b" }}>
+                <div style={{ fontSize: 12, color: "var(--ml-text-secondary)" }}>
                   {activeModalQr.buildingName} {activeModalQr.unitNumber ? `(Unit ${activeModalQr.unitNumber})` : ""}
                 </div>
               </div>
 
-              <div style={{ background: "#f8fafc", padding: "12px", borderRadius: 8, border: "1px solid #e2e8f0" }}>
-                <div style={{ fontSize: 11, color: "#64748b", textTransform: "uppercase", fontWeight: 700 }}>
+              <div style={{ background: "var(--ml-surface-tint)", padding: "12px", borderRadius: 8, border: "1px solid var(--ml-border)" }}>
+                <div style={{ fontSize: 11, color: "var(--ml-text-secondary)", textTransform: "uppercase", fontWeight: 700 }}>
                   Smart Meter
                 </div>
-                <div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a", marginTop: 3 }}>
+                <div style={{ fontSize: 14, fontWeight: 700, color: "var(--ml-text-primary)", marginTop: 3 }}>
                   {activeModalQr.meterNumber}
                 </div>
-                <div style={{ fontSize: 12, color: "#64748b" }}>
+                <div style={{ fontSize: 12, color: "var(--ml-text-secondary)" }}>
                   Masked: {activeModalQr.maskedMeterIdentifier}
                 </div>
               </div>
@@ -530,7 +530,7 @@ export default function QrAnalyticsClient() {
                 className="btn-outline"
                 style={{ fontSize: 12 }}
               >
-                {copiedToken ? <Check size={14} color="#059669" /> : <ExternalLink size={14} />}
+                {copiedToken ? <Check size={14} color="var(--ml-success)" /> : <ExternalLink size={14} />}
                 <span>{copiedToken ? "Copied Payment URL!" : "Copy Scan-to-Pay Link"}</span>
               </button>
 

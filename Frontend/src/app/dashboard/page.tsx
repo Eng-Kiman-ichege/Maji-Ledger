@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function DashboardPage() {
   return (
-    <Suspense fallback={<div style={{ padding: 32, color: "#64748b" }}>Loading overview...</div>}>
+    <Suspense fallback={<div style={{ padding: 32, color: "var(--ml-text-secondary)" }}>Loading overview...</div>}>
       <DashboardOverviewClient />
     </Suspense>
   );

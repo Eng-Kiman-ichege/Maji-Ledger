@@ -27,18 +27,18 @@ import {
 } from "lucide-react";
 
 const PAYMENT_STATUS_CONFIG: Record<string, { color: string; bg: string; border: string }> = {
-  Confirmed: { color: "#059669", bg: "#ecfdf5", border: "#a7f3d0" },
-  Pending: { color: "#d97706", bg: "#fffbeb", border: "#fde68a" },
-  Failed: { color: "#dc2626", bg: "#fef2f2", border: "#fecaca" },
-  Reversed: { color: "#64748b", bg: "#f8fafc", border: "#e2e8f0" },
+  Confirmed: { color: "var(--ml-success)", bg: "var(--ml-success-bg)", border: "var(--ml-success-border)" },
+  Pending: { color: "var(--ml-amber-text)", bg: "var(--ml-cream)", border: "#F2A93B" },
+  Failed: { color: "var(--ml-danger-accent)", bg: "var(--ml-danger-bg)", border: "var(--ml-danger-border)" },
+  Reversed: { color: "var(--ml-text-secondary)", bg: "var(--ml-surface-tint)", border: "var(--ml-border)" },
 };
 
 const TOKEN_STATUS_CONFIG: Record<string, { color: string; bg: string; border: string }> = {
-  Delivered: { color: "#059669", bg: "#ecfdf5", border: "#a7f3d0" },
-  Generated: { color: "#0284c7", bg: "#f0f9ff", border: "#bae6fd" },
-  Pending: { color: "#d97706", bg: "#fffbeb", border: "#fde68a" },
-  Failed: { color: "#dc2626", bg: "#fef2f2", border: "#fecaca" },
-  NotRequired: { color: "#64748b", bg: "#f8fafc", border: "#e2e8f0" },
+  Delivered: { color: "var(--ml-success)", bg: "var(--ml-success-bg)", border: "var(--ml-success-border)" },
+  Generated: { color: "var(--ml-accent-link)", bg: "var(--ml-surface-soft)", border: "var(--ml-input-border)" },
+  Pending: { color: "var(--ml-amber-text)", bg: "var(--ml-cream)", border: "#F2A93B" },
+  Failed: { color: "var(--ml-danger-accent)", bg: "var(--ml-danger-bg)", border: "var(--ml-danger-border)" },
+  NotRequired: { color: "var(--ml-text-secondary)", bg: "var(--ml-surface-tint)", border: "var(--ml-border)" },
 };
 
 export default function WaterTransactionsPage() {
@@ -149,13 +149,13 @@ export default function WaterTransactionsPage() {
       {/* ── HERO BANNER ── */}
       <div
         style={{
-          background: "linear-gradient(135deg, #082f49 0%, #0c4a6e 35%, #0284c7 70%, #0ea5e9 100%)",
+          background: "linear-gradient(135deg, #071A33 0%, #0B2545 55%, #12345C 100%)",
           borderRadius: 20,
           padding: "32px 36px",
           position: "relative",
           overflow: "hidden",
           color: "#ffffff",
-          boxShadow: "0 10px 30px -10px rgba(2, 132, 199, 0.4)",
+          boxShadow: "0 10px 30px -10px rgba(11,37,69,0.4)",
         }}
       >
         <div style={{ position: "absolute", right: -50, top: -50, width: 220, height: 220, borderRadius: "50%", background: "rgba(255,255,255,0.06)", pointerEvents: "none" }} />
@@ -167,7 +167,7 @@ export default function WaterTransactionsPage() {
               <div style={{ background: "rgba(255,255,255,0.15)", borderRadius: 8, padding: "5px 12px", fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase" }}>
                 💧 MajiLedger
               </div>
-              <div style={{ background: "rgba(14,165,233,0.5)", borderRadius: 6, padding: "4px 10px", fontSize: 11, fontWeight: 800, border: "1px solid rgba(255,255,255,0.2)" }}>
+              <div style={{ background: "rgba(242,169,59,0.22)", borderRadius: 6, padding: "4px 10px", fontSize: 11, fontWeight: 800, border: "1px solid rgba(255,255,255,0.2)" }}>
                 Prepaid Water Transactions
               </div>
             </div>
@@ -214,68 +214,68 @@ export default function WaterTransactionsPage() {
 
       {/* ── KPI CARDS ── */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 18 }}>
-        <div style={{ background: "#ffffff", borderRadius: 16, padding: 22, border: "1px solid #e2e8f0", boxShadow: "0 4px 18px -4px rgba(0,0,0,0.06)" }}>
+        <div style={{ background: "var(--ml-surface-card)", borderRadius: 16, padding: 22, border: "1px solid var(--ml-border)", boxShadow: "0 4px 18px -4px rgba(0,0,0,0.06)" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 12 }}>
             <div>
-              <div style={{ fontSize: 11, fontWeight: 700, color: "#0284c7", textTransform: "uppercase", letterSpacing: "0.07em" }}>
+              <div style={{ fontSize: 11, fontWeight: 700, color: "var(--ml-accent-link)", textTransform: "uppercase", letterSpacing: "0.07em" }}>
                 Vended Revenue
               </div>
-              <div style={{ fontSize: 28, fontWeight: 900, color: "#0f172a", lineHeight: 1.1, marginTop: 4 }}>
+              <div style={{ fontSize: 28, fontWeight: 900, color: "var(--ml-text-primary)", lineHeight: 1.1, marginTop: 4 }}>
                 {formatKes(totalRevenue)}
               </div>
-              <div style={{ fontSize: 12, color: "#64748b", marginTop: 2 }}>
+              <div style={{ fontSize: 12, color: "var(--ml-text-secondary)", marginTop: 2 }}>
                 {confirmedCount} confirmed M-Pesa purchases
               </div>
             </div>
-            <div style={{ background: "#e0f2fe", borderRadius: 12, padding: "10px 12px", border: "1px solid #bae6fd" }}>
-              <CreditCard size={22} color="#0284c7" />
+            <div style={{ background: "var(--ml-surface-soft)", borderRadius: 12, padding: "10px 12px", border: "1px solid var(--ml-input-border)" }}>
+              <CreditCard size={22} color="var(--ml-accent-link)" />
             </div>
           </div>
-          <div style={{ background: "#f0fdf4", borderRadius: 8, padding: "8px 12px", fontSize: 12, color: "#166534", fontWeight: 600 }}>
+          <div style={{ background: "var(--ml-success-bg)", borderRadius: 8, padding: "8px 12px", fontSize: 12, color: "var(--ml-success)", fontWeight: 600 }}>
             Avg Ticket: {confirmedCount > 0 ? formatKes(Math.round(totalRevenue / confirmedCount)) : "KES 0"} per order
           </div>
         </div>
 
-        <div style={{ background: "#ffffff", borderRadius: 16, padding: 22, border: "1px solid #e2e8f0", boxShadow: "0 4px 18px -4px rgba(0,0,0,0.06)" }}>
+        <div style={{ background: "var(--ml-surface-card)", borderRadius: 16, padding: 22, border: "1px solid var(--ml-border)", boxShadow: "0 4px 18px -4px rgba(0,0,0,0.06)" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 12 }}>
             <div>
-              <div style={{ fontSize: 11, fontWeight: 700, color: "#059669", textTransform: "uppercase", letterSpacing: "0.07em" }}>
+              <div style={{ fontSize: 11, fontWeight: 700, color: "var(--ml-success)", textTransform: "uppercase", letterSpacing: "0.07em" }}>
                 Volume Telemetry
               </div>
-              <div style={{ fontSize: 28, fontWeight: 900, color: "#0f172a", lineHeight: 1.1, marginTop: 4 }}>
-                {totalVolume.toFixed(2)} <span style={{ fontSize: 16, color: "#64748b" }}>m³</span>
+              <div style={{ fontSize: 28, fontWeight: 900, color: "var(--ml-text-primary)", lineHeight: 1.1, marginTop: 4 }}>
+                {totalVolume.toFixed(2)} <span style={{ fontSize: 16, color: "var(--ml-text-secondary)" }}>m³</span>
               </div>
-              <div style={{ fontSize: 12, color: "#64748b", marginTop: 2 }}>
+              <div style={{ fontSize: 12, color: "var(--ml-text-secondary)", marginTop: 2 }}>
                 Dispatched to smart prepaid meters
               </div>
             </div>
-            <div style={{ background: "#ecfdf5", borderRadius: 12, padding: "10px 12px", border: "1px solid #a7f3d0" }}>
-              <CheckCircle2 size={22} color="#059669" />
+            <div style={{ background: "var(--ml-success-bg)", borderRadius: 12, padding: "10px 12px", border: "1px solid var(--ml-success-border)" }}>
+              <CheckCircle2 size={22} color="var(--ml-success)" />
             </div>
           </div>
-          <div style={{ background: "#f8fafc", borderRadius: 8, padding: "8px 12px", fontSize: 12, color: "#334155", fontWeight: 600 }}>
+          <div style={{ background: "var(--ml-surface-tint)", borderRadius: 8, padding: "8px 12px", fontSize: 12, color: "var(--ml-text-secondary)", fontWeight: 600 }}>
             {((totalVolume * 1000)).toLocaleString()} Liters of water purchased
           </div>
         </div>
 
-        <div style={{ background: "#ffffff", borderRadius: 16, padding: 22, border: `1px solid ${pendingTokensCount > 0 ? "#fed7aa" : "#e2e8f0"}`, boxShadow: "0 4px 18px -4px rgba(0,0,0,0.06)" }}>
+        <div style={{ background: "var(--ml-surface-card)", borderRadius: 16, padding: 22, border: `1px solid ${pendingTokensCount > 0 ? "#F2A93B" : "var(--ml-border)"}`, boxShadow: "0 4px 18px -4px rgba(0,0,0,0.06)" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 12 }}>
             <div>
-              <div style={{ fontSize: 11, fontWeight: 700, color: pendingTokensCount > 0 ? "#d97706" : "#059669", textTransform: "uppercase", letterSpacing: "0.07em" }}>
+              <div style={{ fontSize: 11, fontWeight: 700, color: pendingTokensCount > 0 ? "var(--ml-amber-text)" : "var(--ml-success)", textTransform: "uppercase", letterSpacing: "0.07em" }}>
                 Token Vending Queue
               </div>
-              <div style={{ fontSize: 28, fontWeight: 900, color: pendingTokensCount > 0 ? "#d97706" : "#0f172a", lineHeight: 1.1, marginTop: 4 }}>
-                {pendingTokensCount} <span style={{ fontSize: 16, color: "#64748b" }}>Pending</span>
+              <div style={{ fontSize: 28, fontWeight: 900, color: pendingTokensCount > 0 ? "var(--ml-amber-text)" : "var(--ml-text-primary)", lineHeight: 1.1, marginTop: 4 }}>
+                {pendingTokensCount} <span style={{ fontSize: 16, color: "var(--ml-text-secondary)" }}>Pending</span>
               </div>
-              <div style={{ fontSize: 12, color: "#64748b", marginTop: 2 }}>
+              <div style={{ fontSize: 12, color: "var(--ml-text-secondary)", marginTop: 2 }}>
                 {pendingTokensCount > 0 ? "Awaiting STS token generation / SMS" : "All confirmed tokens generated & delivered"}
               </div>
             </div>
-            <div style={{ background: pendingTokensCount > 0 ? "#fffbeb" : "#f0fdf4", borderRadius: 12, padding: "10px 12px", border: `1px solid ${pendingTokensCount > 0 ? "#fde68a" : "#bbf7d0"}` }}>
-              {pendingTokensCount > 0 ? <Clock size={22} color="#d97706" /> : <CheckCircle2 size={22} color="#059669" />}
+            <div style={{ background: pendingTokensCount > 0 ? "var(--ml-cream)" : "var(--ml-success-bg)", borderRadius: 12, padding: "10px 12px", border: `1px solid ${pendingTokensCount > 0 ? "#F2A93B" : "var(--ml-success-border)"}` }}>
+              {pendingTokensCount > 0 ? <Clock size={22} color="var(--ml-amber-text)" /> : <CheckCircle2 size={22} color="var(--ml-success)" />}
             </div>
           </div>
-          <div style={{ background: pendingTokensCount > 0 ? "#fffbeb" : "#f0fdf4", borderRadius: 8, padding: "8px 12px", fontSize: 12, color: pendingTokensCount > 0 ? "#b45309" : "#166534", fontWeight: 600 }}>
+          <div style={{ background: pendingTokensCount > 0 ? "var(--ml-cream)" : "var(--ml-success-bg)", borderRadius: 8, padding: "8px 12px", fontSize: 12, color: pendingTokensCount > 0 ? "var(--ml-amber-text)" : "var(--ml-success)", fontWeight: 600 }}>
             {pendingTokensCount > 0 ? "Action required in token queue" : "0 pending deliveries in queue"}
           </div>
         </div>
@@ -284,10 +284,10 @@ export default function WaterTransactionsPage() {
       {/* ── FILTER & SEARCH BAR ── */}
       <div
         style={{
-          background: "#ffffff",
+          background: "var(--ml-surface-card)",
           borderRadius: 14,
           padding: "16px 20px",
-          border: "1px solid #e2e8f0",
+          border: "1px solid var(--ml-border)",
           boxShadow: "0 2px 10px -2px rgba(0,0,0,0.04)",
           display: "flex",
           gap: 12,
@@ -300,7 +300,7 @@ export default function WaterTransactionsPage() {
           <div style={{ position: "relative", flex: 1, minWidth: 260 }}>
             <Search
               size={15}
-              style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: "#94a3b8" }}
+              style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: "var(--ml-text-dim)" }}
             />
             <input
               type="text"
@@ -311,11 +311,11 @@ export default function WaterTransactionsPage() {
                 width: "100%",
                 padding: "9px 14px 9px 36px",
                 borderRadius: 8,
-                border: "1.5px solid #e2e8f0",
+                border: "1.5px solid var(--ml-border)",
                 fontSize: 13,
                 outline: "none",
-                background: "#f8fafc",
-                color: "#0f172a",
+                background: "var(--ml-surface-tint)",
+                color: "var(--ml-text-primary)",
                 boxSizing: "border-box",
               }}
             />
@@ -327,11 +327,11 @@ export default function WaterTransactionsPage() {
             style={{
               padding: "8px 12px",
               borderRadius: 8,
-              border: "1.5px solid #e2e8f0",
+              border: "1.5px solid var(--ml-border)",
               fontSize: 13,
               outline: "none",
-              background: "#f8fafc",
-              color: "#0f172a",
+              background: "var(--ml-surface-tint)",
+              color: "var(--ml-text-primary)",
               cursor: "pointer",
             }}
           >
@@ -348,11 +348,11 @@ export default function WaterTransactionsPage() {
             style={{
               padding: "8px 12px",
               borderRadius: 8,
-              border: "1.5px solid #e2e8f0",
+              border: "1.5px solid var(--ml-border)",
               fontSize: 13,
               outline: "none",
-              background: "#f8fafc",
-              color: "#0f172a",
+              background: "var(--ml-surface-tint)",
+              color: "var(--ml-text-primary)",
               cursor: "pointer",
             }}
           >
@@ -370,11 +370,11 @@ export default function WaterTransactionsPage() {
             style={{
               padding: "8px 12px",
               borderRadius: 8,
-              border: "1.5px solid #e2e8f0",
+              border: "1.5px solid var(--ml-border)",
               fontSize: 13,
               outline: "none",
-              background: "#f8fafc",
-              color: "#0f172a",
+              background: "var(--ml-surface-tint)",
+              color: "var(--ml-text-primary)",
               cursor: "pointer",
             }}
           >
@@ -393,40 +393,40 @@ export default function WaterTransactionsPage() {
               alignItems: "center",
               gap: 6,
               padding: "8px 14px",
-              background: "#f8fafc",
-              border: "1.5px solid #e2e8f0",
+              background: "var(--ml-surface-tint)",
+              border: "1.5px solid var(--ml-border)",
               borderRadius: 8,
               fontSize: 13,
               fontWeight: 600,
               cursor: "pointer",
-              color: "#475569",
+              color: "var(--ml-text-secondary)",
             }}
           >
             <RefreshCw size={13} /> Refresh
           </button>
         </div>
 
-        <div style={{ fontSize: 13, color: "#64748b", fontWeight: 600 }}>
-          Showing <span style={{ color: "#0f172a", fontWeight: 800 }}>{filtered.length}</span> records
+        <div style={{ fontSize: 13, color: "var(--ml-text-secondary)", fontWeight: 600 }}>
+          Showing <span style={{ color: "var(--ml-text-primary)", fontWeight: 800 }}>{filtered.length}</span> records
         </div>
       </div>
 
       {/* Table */}
       <div
         style={{
-          background: "#fff",
+          background: "var(--ml-surface-card)",
           borderRadius: 12,
-          border: "1px solid #e2e8f0",
+          border: "1px solid var(--ml-border)",
           overflow: "hidden",
         }}
       >
         {loading ? (
-          <div style={{ padding: 48, textAlign: "center", color: "#64748b" }}>Loading water transactions...</div>
+          <div style={{ padding: 48, textAlign: "center", color: "var(--ml-text-secondary)" }}>Loading water transactions...</div>
         ) : filtered.length === 0 ? (
           <div style={{ padding: 48, textAlign: "center" }}>
-            <CreditCard size={40} style={{ color: "#cbd5e1", margin: "0 auto 12px" }} />
-            <div style={{ fontSize: 16, fontWeight: 600, color: "#334155" }}>No water transactions found</div>
-            <div style={{ fontSize: 14, color: "#64748b", marginTop: 4 }}>
+            <CreditCard size={40} style={{ color: "#C9D6E5", margin: "0 auto 12px" }} />
+            <div style={{ fontSize: 16, fontWeight: 600, color: "var(--ml-text-secondary)" }}>No water transactions found</div>
+            <div style={{ fontSize: 14, color: "var(--ml-text-secondary)", marginTop: 4 }}>
               Transactions appear when tenants purchase prepaid water tokens via M-Pesa, Airtel, or cash.
             </div>
           </div>
@@ -434,16 +434,16 @@ export default function WaterTransactionsPage() {
           <div style={{ overflowX: "auto" }}>
             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14 }}>
               <thead>
-                <tr style={{ background: "#f8fafc", borderBottom: "1px solid #e2e8f0", textAlign: "left" }}>
-                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "#475569" }}>Ref / Date</th>
-                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "#475569" }}>Property & Unit</th>
-                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "#475569" }}>Meter #</th>
-                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "#475569" }}>Customer / Phone</th>
-                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "#475569" }}>Provider & Code</th>
-                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "#475569" }}>Amount & Units</th>
-                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "#475569" }}>Status</th>
-                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "#475569" }}>STS Token</th>
-                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "#475569", textAlign: "right" }}>
+                <tr style={{ background: "var(--ml-surface-tint)", borderBottom: "1px solid var(--ml-border)", textAlign: "left" }}>
+                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "var(--ml-text-secondary)" }}>Ref / Date</th>
+                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "var(--ml-text-secondary)" }}>Property & Unit</th>
+                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "var(--ml-text-secondary)" }}>Meter #</th>
+                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "var(--ml-text-secondary)" }}>Customer / Phone</th>
+                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "var(--ml-text-secondary)" }}>Provider & Code</th>
+                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "var(--ml-text-secondary)" }}>Amount & Units</th>
+                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "var(--ml-text-secondary)" }}>Status</th>
+                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "var(--ml-text-secondary)" }}>STS Token</th>
+                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "var(--ml-text-secondary)", textAlign: "right" }}>
                     Action
                   </th>
                 </tr>
@@ -453,23 +453,23 @@ export default function WaterTransactionsPage() {
                   const payBadge = PAYMENT_STATUS_CONFIG[t.paymentStatus] || PAYMENT_STATUS_CONFIG.Pending;
                   const tokBadge = TOKEN_STATUS_CONFIG[t.tokenStatus] || TOKEN_STATUS_CONFIG.Pending;
                   return (
-                    <tr key={t.id} style={{ borderBottom: "1px solid #f1f5f9" }}>
+                    <tr key={t.id} style={{ borderBottom: "1px solid var(--ml-surface-soft)" }}>
                       <td style={{ padding: "14px 16px" }}>
-                        <div style={{ fontWeight: 700, color: "#0f172a" }}>{t.transactionReference}</div>
-                        <div style={{ fontSize: 12, color: "#94a3b8" }}>
+                        <div style={{ fontWeight: 700, color: "var(--ml-text-primary)" }}>{t.transactionReference}</div>
+                        <div style={{ fontSize: 12, color: "var(--ml-text-dim)" }}>
                           {new Date(t.transactionDate).toLocaleString()}
                         </div>
                       </td>
                       <td style={{ padding: "14px 16px" }}>
-                        <div style={{ fontWeight: 600, color: "#0f172a" }}>{t.propertyName}</div>
-                        <div style={{ fontSize: 12, color: "#0284c7", fontWeight: 600 }}>Unit {t.unitNumber}</div>
+                        <div style={{ fontWeight: 600, color: "var(--ml-text-primary)" }}>{t.propertyName}</div>
+                        <div style={{ fontSize: 12, color: "var(--ml-accent-link)", fontWeight: 600 }}>Unit {t.unitNumber}</div>
                       </td>
                       <td style={{ padding: "14px 16px" }}>
                         <span
                           style={{
                             fontWeight: 700,
                             fontFamily: "monospace",
-                            background: "#f1f5f9",
+                            background: "var(--ml-surface-soft)",
                             padding: "2px 6px",
                             borderRadius: 4,
                           }}
@@ -478,18 +478,18 @@ export default function WaterTransactionsPage() {
                         </span>
                       </td>
                       <td style={{ padding: "14px 16px" }}>
-                        <div style={{ fontWeight: 500, color: "#334155" }}>{t.tenantName || "Walk-in Tenant"}</div>
-                        <div style={{ fontSize: 12, color: "#64748b" }}>{t.phoneNumber}</div>
+                        <div style={{ fontWeight: 500, color: "var(--ml-text-secondary)" }}>{t.tenantName || "Walk-in Tenant"}</div>
+                        <div style={{ fontSize: 12, color: "var(--ml-text-secondary)" }}>{t.phoneNumber}</div>
                       </td>
                       <td style={{ padding: "14px 16px" }}>
-                        <div style={{ fontWeight: 600, color: "#334155" }}>{t.paymentMethod}</div>
-                        <div style={{ fontSize: 12, color: "#0284c7", fontFamily: "monospace" }}>
+                        <div style={{ fontWeight: 600, color: "var(--ml-text-secondary)" }}>{t.paymentMethod}</div>
+                        <div style={{ fontSize: 12, color: "var(--ml-accent-link)", fontFamily: "monospace" }}>
                           {t.externalTransactionReference || "—"}
                         </div>
                       </td>
                       <td style={{ padding: "14px 16px" }}>
-                        <div style={{ fontWeight: 800, color: "#059669" }}>{formatKes(t.amount)}</div>
-                        <div style={{ fontSize: 12, color: "#64748b" }}>{Number(t.unitsPurchased).toFixed(2)} m³</div>
+                        <div style={{ fontWeight: 800, color: "var(--ml-success)" }}>{formatKes(t.amount)}</div>
+                        <div style={{ fontSize: 12, color: "var(--ml-text-secondary)" }}>{Number(t.unitsPurchased).toFixed(2)} m³</div>
                       </td>
                       <td style={{ padding: "14px 16px" }}>
                         <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
@@ -532,11 +532,11 @@ export default function WaterTransactionsPage() {
                               style={{
                                 fontSize: 12,
                                 fontWeight: 700,
-                                color: "#0284c7",
-                                background: "#f0f9ff",
+                                color: "var(--ml-accent-link)",
+                                background: "var(--ml-surface-soft)",
                                 padding: "3px 6px",
                                 borderRadius: 4,
-                                border: "1px solid #bae6fd",
+                                border: "1px solid var(--ml-input-border)",
                               }}
                             >
                               {t.tokenValue}
@@ -547,7 +547,7 @@ export default function WaterTransactionsPage() {
                                 border: "none",
                                 background: "none",
                                 cursor: "pointer",
-                                color: copiedId === t.id ? "#059669" : "#94a3b8",
+                                color: copiedId === t.id ? "var(--ml-success)" : "var(--ml-text-dim)",
                               }}
                               title="Copy Token"
                             >
@@ -555,7 +555,7 @@ export default function WaterTransactionsPage() {
                             </button>
                           </div>
                         ) : (
-                          <span style={{ fontSize: 12, color: "#94a3b8", fontStyle: "italic" }}>
+                          <span style={{ fontSize: 12, color: "var(--ml-text-dim)", fontStyle: "italic" }}>
                             {t.failureReason || "No token"}
                           </span>
                         )}
@@ -571,12 +571,12 @@ export default function WaterTransactionsPage() {
                             }}
                             style={{
                               padding: "6px 10px",
-                              background: "#fef3c7",
-                              border: "1px solid #fde68a",
+                              background: "var(--ml-cream)",
+                              border: "1px solid #F2A93B",
                               borderRadius: 6,
                               fontSize: 12,
                               fontWeight: 600,
-                              color: "#d97706",
+                              color: "var(--ml-amber-text)",
                               cursor: "pointer",
                               display: "inline-flex",
                               alignItems: "center",
@@ -586,7 +586,7 @@ export default function WaterTransactionsPage() {
                             <Key size={13} /> Manual Token
                           </button>
                         ) : (
-                          <span style={{ fontSize: 12, color: "#94a3b8" }}>—</span>
+                          <span style={{ fontSize: 12, color: "var(--ml-text-dim)" }}>—</span>
                         )}
                       </td>
                     </tr>
@@ -614,7 +614,7 @@ export default function WaterTransactionsPage() {
         >
           <div
             style={{
-              background: "#fff",
+              background: "var(--ml-surface-card)",
               borderRadius: 16,
               maxWidth: 480,
               width: "100%",
@@ -623,16 +623,16 @@ export default function WaterTransactionsPage() {
           >
             <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 16 }}>
               <div>
-                <h2 style={{ fontSize: 18, fontWeight: 700, margin: 0, color: "#0f172a" }}>
+                <h2 style={{ fontSize: 18, fontWeight: 700, margin: 0, color: "var(--ml-text-primary)" }}>
                   Issue Manual STS Token
                 </h2>
-                <div style={{ fontSize: 13, color: "#64748b", marginTop: 2 }}>
+                <div style={{ fontSize: 13, color: "var(--ml-text-secondary)", marginTop: 2 }}>
                   Tx: {selectedTx.transactionReference} · Meter: {selectedTx.meterNumber}
                 </div>
               </div>
               <button
                 onClick={() => setSelectedTx(null)}
-                style={{ background: "none", border: "none", cursor: "pointer", color: "#64748b" }}
+                style={{ background: "none", border: "none", cursor: "pointer", color: "var(--ml-text-secondary)" }}
               >
                 <X size={20} />
               </button>
@@ -641,9 +641,9 @@ export default function WaterTransactionsPage() {
             <div
               style={{
                 padding: "12px 14px",
-                background: "#f8fafc",
+                background: "var(--ml-surface-tint)",
                 borderRadius: 8,
-                border: "1px solid #e2e8f0",
+                border: "1px solid var(--ml-border)",
                 fontSize: 13,
                 marginBottom: 16,
               }}
@@ -663,10 +663,10 @@ export default function WaterTransactionsPage() {
               <div
                 style={{
                   padding: "10px 14px",
-                  background: "#fef2f2",
-                  border: "1px solid #fecaca",
+                  background: "var(--ml-danger-bg)",
+                  border: "1px solid var(--ml-danger-border)",
                   borderRadius: 8,
-                  color: "#dc2626",
+                  color: "var(--ml-danger-accent)",
                   fontSize: 13,
                   marginBottom: 16,
                 }}
@@ -677,7 +677,7 @@ export default function WaterTransactionsPage() {
 
             <form onSubmit={handleManualTokenSubmit}>
               <div style={{ marginBottom: 14 }}>
-                <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#334155", marginBottom: 6 }}>
+                <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "var(--ml-text-secondary)", marginBottom: 6 }}>
                   STS Token Code (e.g. 20-digit prepaid code) *
                 </label>
                 <input
@@ -690,7 +690,7 @@ export default function WaterTransactionsPage() {
                     width: "100%",
                     padding: "9px 12px",
                     borderRadius: 8,
-                    border: "1px solid #cbd5e1",
+                    border: "1px solid var(--ml-input-border)",
                     fontSize: 14,
                     fontFamily: "monospace",
                   }}
@@ -698,7 +698,7 @@ export default function WaterTransactionsPage() {
               </div>
 
               <div style={{ marginBottom: 16 }}>
-                <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#334155", marginBottom: 6 }}>
+                <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "var(--ml-text-secondary)", marginBottom: 6 }}>
                   Operator Audit Notes
                 </label>
                 <textarea
@@ -710,7 +710,7 @@ export default function WaterTransactionsPage() {
                     width: "100%",
                     padding: "9px 12px",
                     borderRadius: 8,
-                    border: "1px solid #cbd5e1",
+                    border: "1px solid var(--ml-input-border)",
                     fontSize: 14,
                   }}
                 />
@@ -722,11 +722,11 @@ export default function WaterTransactionsPage() {
                   onClick={() => setSelectedTx(null)}
                   style={{
                     padding: "9px 16px",
-                    background: "#f1f5f9",
+                    background: "var(--ml-surface-soft)",
                     border: "none",
                     borderRadius: 8,
                     fontWeight: 600,
-                    color: "#475569",
+                    color: "var(--ml-text-secondary)",
                     cursor: "pointer",
                   }}
                 >
@@ -737,7 +737,7 @@ export default function WaterTransactionsPage() {
                   disabled={submitting}
                   style={{
                     padding: "9px 20px",
-                    background: "#0284c7",
+                    background: "var(--ml-panel-cta-bg)",
                     border: "none",
                     borderRadius: 8,
                     fontWeight: 600,

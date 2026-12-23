@@ -98,10 +98,10 @@ export default function TenantStatementsPage() {
         }}
       >
         <div>
-          <h1 style={{ fontSize: 24, fontWeight: 800, color: "#0f172a", margin: 0 }}>
+          <h1 style={{ fontSize: 24, fontWeight: 800, color: "var(--ml-text-primary)", margin: 0 }}>
             Tenant Ledger Statements
           </h1>
-          <p style={{ color: "#64748b", fontSize: 14, margin: "4px 0 0" }}>
+          <p style={{ color: "var(--ml-text-secondary)", fontSize: 14, margin: "4px 0 0" }}>
             Comprehensive chronological financial ledger showing rent charges, payments, and running balance.
           </p>
         </div>
@@ -114,10 +114,10 @@ export default function TenantStatementsPage() {
               alignItems: "center",
               gap: 8,
               padding: "10px 16px",
-              background: "#ffffff",
-              border: "1px solid #cbd5e1",
+              background: "var(--ml-surface-card)",
+              border: "1px solid var(--ml-input-border)",
               borderRadius: 10,
-              color: "#334155",
+              color: "var(--ml-text-secondary)",
               fontSize: 13,
               fontWeight: 600,
               cursor: "pointer",
@@ -135,16 +135,16 @@ export default function TenantStatementsPage() {
           display: "flex",
           gap: 12,
           marginBottom: 24,
-          background: "#ffffff",
+          background: "var(--ml-surface-card)",
           padding: 16,
           borderRadius: 12,
-          border: "1px solid #e2e8f0",
+          border: "1px solid var(--ml-border)",
           alignItems: "center",
           flexWrap: "wrap",
         }}
       >
         <div style={{ flex: 1, minWidth: 280 }}>
-          <label style={{ display: "block", fontSize: 11, fontWeight: 700, color: "#64748b", marginBottom: 4 }}>
+          <label style={{ display: "block", fontSize: 11, fontWeight: 700, color: "var(--ml-text-secondary)", marginBottom: 4 }}>
             SELECT TENANT / UNIT
           </label>
           <select
@@ -155,10 +155,10 @@ export default function TenantStatementsPage() {
               width: "100%",
               padding: "9px 12px",
               borderRadius: 8,
-              border: "1px solid #cbd5e1",
+              border: "1px solid var(--ml-input-border)",
               fontSize: 13,
-              color: "#0f172a",
-              background: "#ffffff",
+              color: "var(--ml-text-primary)",
+              background: "var(--ml-surface-card)",
               fontWeight: 600,
             }}
           >
@@ -177,7 +177,7 @@ export default function TenantStatementsPage() {
         </div>
 
         <div>
-          <label style={{ display: "block", fontSize: 11, fontWeight: 700, color: "#64748b", marginBottom: 4 }}>
+          <label style={{ display: "block", fontSize: 11, fontWeight: 700, color: "var(--ml-text-secondary)", marginBottom: 4 }}>
             FROM DATE
           </label>
           <input
@@ -187,14 +187,14 @@ export default function TenantStatementsPage() {
             style={{
               padding: "8px 12px",
               borderRadius: 8,
-              border: "1px solid #cbd5e1",
+              border: "1px solid var(--ml-input-border)",
               fontSize: 13,
             }}
           />
         </div>
 
         <div>
-          <label style={{ display: "block", fontSize: 11, fontWeight: 700, color: "#64748b", marginBottom: 4 }}>
+          <label style={{ display: "block", fontSize: 11, fontWeight: 700, color: "var(--ml-text-secondary)", marginBottom: 4 }}>
             TO DATE
           </label>
           <input
@@ -204,7 +204,7 @@ export default function TenantStatementsPage() {
             style={{
               padding: "8px 12px",
               borderRadius: 8,
-              border: "1px solid #cbd5e1",
+              border: "1px solid var(--ml-input-border)",
               fontSize: 13,
             }}
           />
@@ -218,12 +218,12 @@ export default function TenantStatementsPage() {
             }}
             style={{
               padding: "8px 12px",
-              background: "#f1f5f9",
+              background: "var(--ml-surface-soft)",
               border: "none",
               borderRadius: 8,
               fontSize: 12,
               fontWeight: 600,
-              color: "#64748b",
+              color: "var(--ml-text-secondary)",
               marginTop: 18,
               cursor: "pointer",
             }}
@@ -234,7 +234,7 @@ export default function TenantStatementsPage() {
       </div>
 
       {error && (
-        <div style={{ padding: 16, background: "#fef2f2", color: "#991b1b", borderRadius: 10, marginBottom: 20 }}>
+        <div style={{ padding: 16, background: "var(--ml-danger-bg)", color: "var(--ml-danger)", borderRadius: 10, marginBottom: 20 }}>
           {error}
         </div>
       )}
@@ -242,31 +242,31 @@ export default function TenantStatementsPage() {
       {!loadingTenancies && activeTenancies.length === 0 && !error && (
         <div
           style={{
-            background: "#ffffff",
+            background: "var(--ml-surface-card)",
             borderRadius: 14,
-            border: "1px solid #e2e8f0",
+            border: "1px solid var(--ml-border)",
             padding: "32px 24px",
             textAlign: "center",
             marginBottom: 24,
           }}
         >
-          <BarChart3 size={36} color="#6366f1" style={{ margin: "0 auto 12px" }} />
-          <h3 style={{ margin: "0 0 6px", fontSize: 17, fontWeight: 800, color: "#0f172a" }}>
+          <BarChart3 size={36} color="var(--ml-accent-link)" style={{ margin: "0 auto 12px" }} />
+          <h3 style={{ margin: "0 0 6px", fontSize: 17, fontWeight: 800, color: "var(--ml-text-primary)" }}>
             No Active or Past Leases Yet
           </h3>
-          <p style={{ margin: "0 auto 18px", maxWidth: 480, fontSize: 13, color: "#64748b" }}>
+          <p style={{ margin: "0 auto 18px", maxWidth: 480, fontSize: 13, color: "var(--ml-text-secondary)" }}>
             Tenant ledger statements require at least one tenancy record. Add a tenant and assign an apartment lease first, then view itemized rent charges and payments here.
           </p>
           <div style={{ display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap" }}>
             <Link
               href="/dashboard/rent"
-              style={{ padding: "9px 16px", background: "#4f46e5", color: "#fff", borderRadius: 8, fontSize: 13, fontWeight: 700, textDecoration: "none" }}
+              style={{ padding: "9px 16px", background: "var(--ml-navy-cta-bg)", color: "#fff", borderRadius: 8, fontSize: 13, fontWeight: 700, textDecoration: "none" }}
             >
               Go to Rent Dashboard
             </Link>
             <Link
               href="/dashboard/rent/charges"
-              style={{ padding: "9px 16px", background: "#f1f5f9", color: "#334155", borderRadius: 8, fontSize: 13, fontWeight: 600, textDecoration: "none" }}
+              style={{ padding: "9px 16px", background: "var(--ml-surface-soft)", color: "var(--ml-text-secondary)", borderRadius: 8, fontSize: 13, fontWeight: 600, textDecoration: "none" }}
             >
               Invoicing &amp; Charges
             </Link>
@@ -278,34 +278,34 @@ export default function TenantStatementsPage() {
       {statement && (
         <div
           style={{
-            background: "#ffffff",
+            background: "var(--ml-surface-card)",
             borderRadius: 14,
-            border: "1px solid #e2e8f0",
+            border: "1px solid var(--ml-border)",
             padding: 24,
             marginBottom: 24,
           }}
         >
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 20 }}>
             <div>
-              <div style={{ fontSize: 20, fontWeight: 800, color: "#0f172a" }}>
+              <div style={{ fontSize: 20, fontWeight: 800, color: "var(--ml-text-primary)" }}>
                 {statement.tenantName}
               </div>
-              <div style={{ fontSize: 13, color: "#64748b", marginTop: 2 }}>
+              <div style={{ fontSize: 13, color: "var(--ml-text-secondary)", marginTop: 2 }}>
                 Phone: {statement.phoneNumber} • Unit {statement.unitNumber} • {statement.propertyName}
               </div>
-              <div style={{ fontSize: 12, color: "#94a3b8", marginTop: 4 }}>
+              <div style={{ fontSize: 12, color: "var(--ml-text-dim)", marginTop: 4 }}>
                 Lease Started: {new Date(statement.startDate).toLocaleDateString()} • Agreed Rent:{" "}
-                <strong style={{ color: "#0f172a" }}>{formatKes(statement.monthlyRent)}/mo</strong>
+                <strong style={{ color: "var(--ml-text-primary)", background: "var(--ml-surface-card)" }}>{formatKes(statement.monthlyRent)}/mo</strong>
               </div>
             </div>
 
             <div style={{ textAlign: "right" }}>
-              <div style={{ fontSize: 12, color: "#64748b" }}>Current Outstanding Balance</div>
+              <div style={{ fontSize: 12, color: "var(--ml-text-secondary)" }}>Current Outstanding Balance</div>
               <div
                 style={{
                   fontSize: 26,
                   fontWeight: 800,
-                  color: statement.totalOutstanding > 0 ? "#dc2626" : "#059669",
+                  color: statement.totalOutstanding > 0 ? "var(--ml-danger-accent)" : "var(--ml-success)",
                   marginTop: 2,
                 }}
               >
@@ -320,24 +320,24 @@ export default function TenantStatementsPage() {
               gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
               gap: 16,
               paddingTop: 18,
-              borderTop: "1px solid #f1f5f9",
+              borderTop: "1px solid var(--ml-surface-soft)",
             }}
           >
             <div>
-              <div style={{ fontSize: 11, color: "#64748b", fontWeight: 600 }}>TOTAL BILLED</div>
-              <div style={{ fontSize: 16, fontWeight: 700, color: "#0f172a", marginTop: 2 }}>
+              <div style={{ fontSize: 11, color: "var(--ml-text-secondary)", fontWeight: 600 }}>TOTAL BILLED</div>
+              <div style={{ fontSize: 16, fontWeight: 700, color: "var(--ml-text-primary)", marginTop: 2 }}>
                 {formatKes(statement.totalCharged)}
               </div>
             </div>
             <div>
-              <div style={{ fontSize: 11, color: "#64748b", fontWeight: 600 }}>TOTAL PAID</div>
-              <div style={{ fontSize: 16, fontWeight: 700, color: "#059669", marginTop: 2 }}>
+              <div style={{ fontSize: 11, color: "var(--ml-text-secondary)", fontWeight: 600 }}>TOTAL PAID</div>
+              <div style={{ fontSize: 16, fontWeight: 700, color: "var(--ml-success)", marginTop: 2 }}>
                 {formatKes(statement.totalPaid)}
               </div>
             </div>
             <div>
-              <div style={{ fontSize: 11, color: "#64748b", fontWeight: 600 }}>STATEMENT AS OF</div>
-              <div style={{ fontSize: 14, fontWeight: 600, color: "#334155", marginTop: 2 }}>
+              <div style={{ fontSize: 11, color: "var(--ml-text-secondary)", fontWeight: 600 }}>STATEMENT AS OF</div>
+              <div style={{ fontSize: 14, fontWeight: 600, color: "var(--ml-text-secondary)", marginTop: 2 }}>
                 {new Date(statement.statementDate).toLocaleDateString("en-KE", {
                   day: "numeric",
                   month: "short",
@@ -352,16 +352,16 @@ export default function TenantStatementsPage() {
       {/* Ledger Lines Table */}
       <div
         style={{
-          background: "#ffffff",
+          background: "var(--ml-surface-card)",
           borderRadius: 14,
-          border: "1px solid #e2e8f0",
+          border: "1px solid var(--ml-border)",
           overflow: "hidden",
         }}
       >
         <div style={{ overflowX: "auto" }}>
           <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left", fontSize: 13 }}>
             <thead>
-              <tr style={{ background: "#f8fafc", borderBottom: "1px solid #e2e8f0", color: "#64748b" }}>
+              <tr style={{ background: "var(--ml-surface-tint)", borderBottom: "1px solid var(--ml-border)", color: "var(--ml-text-secondary)" }}>
                 <th style={{ padding: "12px 16px", fontWeight: 600 }}>Date</th>
                 <th style={{ padding: "12px 16px", fontWeight: 600 }}>Transaction Type</th>
                 <th style={{ padding: "12px 16px", fontWeight: 600 }}>Reference</th>
@@ -375,8 +375,8 @@ export default function TenantStatementsPage() {
               {statement?.lines?.map((line, idx) => {
                 const isCharge = line.type === "Charge";
                 return (
-                  <tr key={idx} style={{ borderBottom: "1px solid #f1f5f9" }}>
-                    <td style={{ padding: "12px 16px", color: "#64748b" }}>
+                  <tr key={idx} style={{ borderBottom: "1px solid var(--ml-surface-soft)" }}>
+                    <td style={{ padding: "12px 16px", color: "var(--ml-text-secondary)" }}>
                       {new Date(line.date).toLocaleDateString("en-KE", {
                         day: "numeric",
                         month: "short",
@@ -390,24 +390,24 @@ export default function TenantStatementsPage() {
                           fontWeight: 700,
                           padding: "3px 8px",
                           borderRadius: 6,
-                          background: isCharge ? "#fef2f2" : "#ecfdf5",
-                          color: isCharge ? "#dc2626" : "#059669",
-                          border: isCharge ? "1px solid #fecaca" : "1px solid #a7f3d0",
+                          background: isCharge ? "var(--ml-danger-bg)" : "var(--ml-success-bg)",
+                          color: isCharge ? "var(--ml-danger-accent)" : "var(--ml-success)",
+                          border: isCharge ? "1px solid var(--ml-danger-border)" : "1px solid var(--ml-success-border)",
                         }}
                       >
                         {line.type}
                       </span>
                     </td>
-                    <td style={{ padding: "12px 16px", fontFamily: "monospace", color: "#0f172a", fontWeight: 600 }}>
+                    <td style={{ padding: "12px 16px", fontFamily: "monospace", color: "var(--ml-text-primary)", fontWeight: 600 }}>
                       {line.reference}
                     </td>
-                    <td style={{ padding: "12px 16px", color: "#334155" }}>
+                    <td style={{ padding: "12px 16px", color: "var(--ml-text-secondary)" }}>
                       {line.description || "—"}
                     </td>
-                    <td style={{ padding: "12px 16px", textAlign: "right", color: line.debit > 0 ? "#dc2626" : "#94a3b8" }}>
+                    <td style={{ padding: "12px 16px", textAlign: "right", color: line.debit > 0 ? "var(--ml-danger-accent)" : "var(--ml-text-dim)" }}>
                       {line.debit > 0 ? formatKes(line.debit) : "—"}
                     </td>
-                    <td style={{ padding: "12px 16px", textAlign: "right", color: line.credit > 0 ? "#059669" : "#94a3b8", fontWeight: 600 }}>
+                    <td style={{ padding: "12px 16px", textAlign: "right", color: line.credit > 0 ? "var(--ml-success)" : "var(--ml-text-dim)", fontWeight: 600 }}>
                       {line.credit > 0 ? formatKes(line.credit) : "—"}
                     </td>
                     <td
@@ -415,7 +415,7 @@ export default function TenantStatementsPage() {
                         padding: "12px 16px",
                         textAlign: "right",
                         fontWeight: 700,
-                        color: line.runningBalance > 0 ? "#dc2626" : "#0f172a",
+                        color: line.runningBalance > 0 ? "var(--ml-danger-accent)" : "var(--ml-text-primary)",
                       }}
                     >
                       {formatKes(line.runningBalance)}
@@ -425,7 +425,7 @@ export default function TenantStatementsPage() {
               })}
               {(!statement?.lines || statement.lines.length === 0) && (
                 <tr>
-                  <td colSpan={7} style={{ padding: 32, textAlign: "center", color: "#94a3b8" }}>
+                  <td colSpan={7} style={{ padding: 32, textAlign: "center", color: "var(--ml-text-dim)" }}>
                     {loading ? "Loading statement ledger..." : "No financial transactions recorded for this lease."}
                   </td>
                 </tr>

@@ -85,7 +85,7 @@ export default function LandlordTenantsPage() {
       {/* ── HERO BANNER ── */}
       <div
         style={{
-          background: "linear-gradient(135deg, #1e1b4b 0%, #312e81 35%, #4338ca 70%, #6366f1 100%)",
+          background: "linear-gradient(135deg, #071A33 0%, #0B2545 55%, #12345C 100%)",
           borderRadius: 20,
           padding: "32px 36px",
           position: "relative",
@@ -103,7 +103,7 @@ export default function LandlordTenantsPage() {
               <div style={{ background: "rgba(255,255,255,0.15)", borderRadius: 8, padding: "5px 12px", fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase" }}>
                 🏢 PropertyLedger
               </div>
-              <div style={{ background: "rgba(99,102,241,0.5)", borderRadius: 6, padding: "4px 10px", fontSize: 11, fontWeight: 800, border: "1px solid rgba(255,255,255,0.2)" }}>
+              <div style={{ background: "rgba(242,169,59,0.22)", borderRadius: 6, padding: "4px 10px", fontSize: 11, fontWeight: 800, border: "1px solid rgba(255,255,255,0.2)" }}>
                 Tenancy & Leases
               </div>
             </div>
@@ -172,10 +172,10 @@ export default function LandlordTenantsPage() {
       {/* ── FILTER & SEARCH BAR ── */}
       <div
         style={{
-          background: "#ffffff",
+          background: "var(--ml-surface-card)",
           borderRadius: 14,
           padding: "16px 20px",
-          border: "1px solid #e2e8f0",
+          border: "1px solid var(--ml-border)",
           boxShadow: "0 2px 10px -2px rgba(0,0,0,0.04)",
           display: "flex",
           justifyContent: "space-between",
@@ -186,7 +186,7 @@ export default function LandlordTenantsPage() {
       >
         <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", flex: 1 }}>
           <div style={{ position: "relative", minWidth: 280, flex: 1 }}>
-            <Search size={15} color="#94a3b8" style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)" }} />
+            <Search size={15} color="var(--ml-text-dim)" style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)" }} />
             <input
               type="text"
               placeholder="Search by tenant name, phone, unit number, reference..."
@@ -196,28 +196,28 @@ export default function LandlordTenantsPage() {
                 width: "100%",
                 padding: "9px 14px 9px 36px",
                 borderRadius: 8,
-                border: "1.5px solid #e2e8f0",
+                border: "1.5px solid var(--ml-border)",
                 fontSize: 13,
                 outline: "none",
-                background: "#f8fafc",
-                color: "#0f172a",
+                background: "var(--ml-surface-tint)",
+                color: "var(--ml-text-primary)",
                 boxSizing: "border-box",
               }}
             />
           </div>
 
           <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-            <Building2 size={15} color="#6366f1" />
+            <Building2 size={15} color="var(--ml-accent-link)" />
             <select
               value={selectedPropertyId}
               onChange={(e) => setSelectedPropertyId(e.target.value)}
               style={{
                 padding: "8px 12px",
                 borderRadius: 8,
-                border: "1.5px solid #e2e8f0",
+                border: "1.5px solid var(--ml-border)",
                 fontSize: 13,
-                background: "#f8fafc",
-                color: "#0f172a",
+                background: "var(--ml-surface-tint)",
+                color: "var(--ml-text-primary)",
                 outline: "none",
                 cursor: "pointer",
               }}
@@ -232,67 +232,67 @@ export default function LandlordTenantsPage() {
           </div>
         </div>
 
-        <div style={{ fontSize: 13, color: "#64748b", fontWeight: 600 }}>
-          Showing <span style={{ color: "#0f172a", fontWeight: 800 }}>{filtered.length}</span> tenancies
+        <div style={{ fontSize: 13, color: "var(--ml-text-secondary)", fontWeight: 600 }}>
+          Showing <span style={{ color: "var(--ml-text-primary)", fontWeight: 800 }}>{filtered.length}</span> tenancies
         </div>
       </div>
 
       {/* ── TENANTS TABLE ── */}
       {loading ? (
-        <div style={{ padding: 60, textAlign: "center", background: "#ffffff", borderRadius: 16, border: "1px solid #e2e8f0" }}>
-          <div style={{ width: 44, height: 44, borderRadius: "50%", border: "3px solid #e0e7ff", borderTopColor: "#6366f1", animation: "spin 0.8s linear infinite", margin: "0 auto 14px" }} />
-          <p style={{ color: "#6366f1", fontWeight: 700, margin: 0 }}>Loading tenant records...</p>
+        <div style={{ padding: 60, textAlign: "center", background: "var(--ml-surface-card)", borderRadius: 16, border: "1px solid var(--ml-border)" }}>
+          <div style={{ width: 44, height: 44, borderRadius: "50%", border: "3px solid var(--ml-surface-soft)", borderTopColor: "var(--ml-accent-link)", animation: "spin 0.8s linear infinite", margin: "0 auto 14px" }} />
+          <p style={{ color: "var(--ml-accent-link)", fontWeight: 700, margin: 0 }}>Loading tenant records...</p>
           <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
         </div>
       ) : filtered.length === 0 ? (
-        <div style={{ padding: 60, textAlign: "center", background: "#ffffff", borderRadius: 16, border: "1px solid #e2e8f0" }}>
-          <div style={{ width: 64, height: 64, borderRadius: 16, background: "#f0f0ff", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 16px" }}>
-            <Users size={32} color="#6366f1" />
+        <div style={{ padding: 60, textAlign: "center", background: "var(--ml-surface-card)", borderRadius: 16, border: "1px solid var(--ml-border)" }}>
+          <div style={{ width: 64, height: 64, borderRadius: 16, background: "var(--ml-surface-soft)", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 16px" }}>
+            <Users size={32} color="var(--ml-accent-link)" />
           </div>
-          <h3 style={{ fontSize: 18, fontWeight: 800, color: "#0f172a", marginBottom: 6 }}>No Tenancies Found</h3>
-          <p style={{ fontSize: 13, color: "#64748b", maxWidth: 420, margin: "0 auto" }}>
+          <h3 style={{ fontSize: 18, fontWeight: 800, color: "var(--ml-text-primary)", marginBottom: 6 }}>No Tenancies Found</h3>
+          <p style={{ fontSize: 13, color: "var(--ml-text-secondary)", maxWidth: 420, margin: "0 auto" }}>
             No tenants match the current search or property filter.
           </p>
         </div>
       ) : (
-        <div style={{ background: "#ffffff", borderRadius: 16, border: "1px solid #e2e8f0", overflow: "hidden", boxShadow: "0 4px 20px -4px rgba(0,0,0,0.05)" }}>
+        <div style={{ background: "var(--ml-surface-card)", borderRadius: 16, border: "1px solid var(--ml-border)", overflow: "hidden", boxShadow: "0 4px 20px -4px rgba(0,0,0,0.05)" }}>
           <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left", fontSize: 13 }}>
             <thead>
-              <tr style={{ background: "#f8fafc", borderBottom: "1.5px solid #e2e8f0" }}>
-                <th style={{ padding: "14px 18px", fontSize: 11, fontWeight: 800, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.06em" }}>
+              <tr style={{ background: "var(--ml-surface-tint)", borderBottom: "1.5px solid var(--ml-border)" }}>
+                <th style={{ padding: "14px 18px", fontSize: 11, fontWeight: 800, color: "var(--ml-text-secondary)", textTransform: "uppercase", letterSpacing: "0.06em" }}>
                   Tenant Information
                 </th>
-                <th style={{ padding: "14px 18px", fontSize: 11, fontWeight: 800, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.06em" }}>
+                <th style={{ padding: "14px 18px", fontSize: 11, fontWeight: 800, color: "var(--ml-text-secondary)", textTransform: "uppercase", letterSpacing: "0.06em" }}>
                   Unit & Property
                 </th>
-                <th style={{ padding: "14px 18px", fontSize: 11, fontWeight: 800, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.06em" }}>
+                <th style={{ padding: "14px 18px", fontSize: 11, fontWeight: 800, color: "var(--ml-text-secondary)", textTransform: "uppercase", letterSpacing: "0.06em" }}>
                   Contact Numbers
                 </th>
-                <th style={{ padding: "14px 18px", fontSize: 11, fontWeight: 800, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.06em" }}>
+                <th style={{ padding: "14px 18px", fontSize: 11, fontWeight: 800, color: "var(--ml-text-secondary)", textTransform: "uppercase", letterSpacing: "0.06em" }}>
                   Agreed Rent
                 </th>
-                <th style={{ padding: "14px 18px", fontSize: 11, fontWeight: 800, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.06em" }}>
+                <th style={{ padding: "14px 18px", fontSize: 11, fontWeight: 800, color: "var(--ml-text-secondary)", textTransform: "uppercase", letterSpacing: "0.06em" }}>
                   Lease Timeline
                 </th>
-                <th style={{ padding: "14px 18px", fontSize: 11, fontWeight: 800, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.06em" }}>
+                <th style={{ padding: "14px 18px", fontSize: 11, fontWeight: 800, color: "var(--ml-text-secondary)", textTransform: "uppercase", letterSpacing: "0.06em" }}>
                   Status
                 </th>
-                <th style={{ padding: "14px 18px", fontSize: 11, fontWeight: 800, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.06em" }}>
+                <th style={{ padding: "14px 18px", fontSize: 11, fontWeight: 800, color: "var(--ml-text-secondary)", textTransform: "uppercase", letterSpacing: "0.06em" }}>
                   Action
                 </th>
               </tr>
             </thead>
             <tbody>
               {filtered.map((t, idx) => {
-                const colors = ["#6366f1", "#0284c7", "#059669", "#7c3aed", "#d97706"];
+                const colors = ["#2563EB", "#3B82F6", "#1F7A4D", "#9A5A0B", "#F2A93B"];
                 const col = colors[idx % colors.length];
                 const tenantInitial = (t.primaryTenant?.fullName || "T")[0].toUpperCase();
 
                 return (
                   <tr
                     key={t.id}
-                    style={{ borderBottom: "1px solid #f1f5f9", transition: "background 0.15s ease" }}
-                    onMouseEnter={(e) => (e.currentTarget.style.background = "#f8fafc")}
+                    style={{ borderBottom: "1px solid var(--ml-surface-soft)", transition: "background 0.15s ease" }}
+                    onMouseEnter={(e) => (e.currentTarget.style.background = "var(--ml-surface-tint)")}
                     onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
                   >
                     <td style={{ padding: "14px 18px" }}>
@@ -316,46 +316,46 @@ export default function LandlordTenantsPage() {
                           {tenantInitial}
                         </div>
                         <div>
-                          <div style={{ fontWeight: 800, color: "#0f172a", fontSize: 14 }}>
+                          <div style={{ fontWeight: 800, color: "var(--ml-text-primary)", fontSize: 14 }}>
                             {t.primaryTenant?.fullName || "Tenant"}
                           </div>
-                          <div style={{ fontSize: 11, color: "#64748b", fontFamily: "monospace" }}>
+                          <div style={{ fontSize: 11, color: "var(--ml-text-secondary)", fontFamily: "monospace" }}>
                             Ref: {t.tenancyReference || "N/A"}
                           </div>
                         </div>
                       </div>
                     </td>
                     <td style={{ padding: "14px 18px" }}>
-                      <div style={{ fontWeight: 700, color: "#0f172a" }}>Unit {t.unitNumber}</div>
-                      <div style={{ fontSize: 12, color: "#64748b" }}>
+                      <div style={{ fontWeight: 700, color: "var(--ml-text-primary)" }}>Unit {t.unitNumber}</div>
+                      <div style={{ fontSize: 12, color: "var(--ml-text-secondary)" }}>
                         {t.propertyName} • {t.buildingName || "Main Block"}
                       </div>
                     </td>
                     <td style={{ padding: "14px 18px" }}>
-                      <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13, color: "#334155", fontWeight: 600 }}>
-                        <Phone size={13} color="#0284c7" />
+                      <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13, color: "var(--ml-text-secondary)", fontWeight: 600 }}>
+                        <Phone size={13} color="var(--ml-accent-link)" />
                         <span>{t.primaryTenant?.phoneNumber || "—"}</span>
                       </div>
                       {t.primaryTenant?.email && (
-                        <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11, color: "#64748b", marginTop: 2 }}>
-                          <Mail size={11} color="#94a3b8" />
+                        <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11, color: "var(--ml-text-secondary)", marginTop: 2 }}>
+                          <Mail size={11} color="var(--ml-text-dim)" />
                           <span>{t.primaryTenant.email}</span>
                         </div>
                       )}
                     </td>
                     <td style={{ padding: "14px 18px" }}>
-                      <div style={{ fontWeight: 800, color: "#0f172a", fontSize: 14 }}>
+                      <div style={{ fontWeight: 800, color: "var(--ml-text-primary)", fontSize: 14 }}>
                         {formatKesFull(t.monthlyRent)}
                       </div>
-                      <div style={{ fontSize: 11, color: "#64748b" }}>
+                      <div style={{ fontSize: 11, color: "var(--ml-text-secondary)" }}>
                         Dep: {formatKes(t.securityDeposit)}
                       </div>
                     </td>
                     <td style={{ padding: "14px 18px" }}>
-                      <div style={{ fontSize: 12, color: "#334155", fontWeight: 600 }}>
+                      <div style={{ fontSize: 12, color: "var(--ml-text-secondary)", fontWeight: 600 }}>
                         {new Date(t.startDate).toLocaleDateString("en-KE", { month: "short", day: "numeric", year: "numeric" })}
                       </div>
-                      <div style={{ fontSize: 11, color: "#94a3b8" }}>
+                      <div style={{ fontSize: 11, color: "var(--ml-text-dim)" }}>
                         {t.expectedEndDate ? `Until ${new Date(t.expectedEndDate).toLocaleDateString("en-KE", { month: "short", day: "numeric", year: "numeric" })}` : "Ongoing month-to-month"}
                       </div>
                     </td>
@@ -365,13 +365,13 @@ export default function LandlordTenantsPage() {
                           display: "inline-flex",
                           alignItems: "center",
                           gap: 4,
-                          background: t.status === "Active" ? "#ecfdf5" : "#f8fafc",
-                          color: t.status === "Active" ? "#059669" : "#64748b",
+                          background: t.status === "Active" ? "var(--ml-success-bg)" : "var(--ml-surface-tint)",
+                          color: t.status === "Active" ? "var(--ml-success)" : "var(--ml-text-secondary)",
                           padding: "4px 10px",
                           borderRadius: 20,
                           fontSize: 12,
                           fontWeight: 700,
-                          border: t.status === "Active" ? "1px solid #a7f3d0" : "1px solid #e2e8f0",
+                          border: t.status === "Active" ? "1px solid var(--ml-success-border)" : "1px solid var(--ml-border)",
                         }}
                       >
                         <CheckCircle2 size={11} /> {t.status}
@@ -386,12 +386,12 @@ export default function LandlordTenantsPage() {
                           gap: 5,
                           padding: "6px 12px",
                           borderRadius: 8,
-                          background: "#f0f0ff",
-                          color: "#4f46e5",
+                          background: "var(--ml-surface-soft)",
+                          color: "var(--ml-text-primary)",
                           fontSize: 12,
                           fontWeight: 700,
                           textDecoration: "none",
-                          border: "1px solid #c7d2fe",
+                          border: "1px solid var(--ml-input-border)",
                         }}
                       >
                         <span>Details</span>

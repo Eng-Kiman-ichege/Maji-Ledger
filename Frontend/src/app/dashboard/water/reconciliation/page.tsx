@@ -111,21 +111,21 @@ export default function WaterReconciliationPage() {
               style={{
                 fontSize: 12,
                 fontWeight: 700,
-                color: "#0284c7",
-                background: "#f0f9ff",
+                color: "var(--ml-accent-link)",
+                background: "var(--ml-surface-soft)",
                 padding: "3px 8px",
                 borderRadius: 4,
-                border: "1px solid #bae6fd",
+                border: "1px solid var(--ml-input-border)",
                 textTransform: "uppercase",
               }}
             >
               Water Ledger
             </span>
           </div>
-          <h1 style={{ fontSize: 24, fontWeight: 800, color: "#0f172a", margin: 0 }}>
+          <h1 style={{ fontSize: 24, fontWeight: 800, color: "var(--ml-text-primary)", margin: 0 }}>
             Water Payment Reconciliation
           </h1>
-          <p style={{ fontSize: 14, color: "#64748b", margin: "4px 0 0" }}>
+          <p style={{ fontSize: 14, color: "var(--ml-text-secondary)", margin: "4px 0 0" }}>
             Reconcile M-Pesa and Airtel Money collections against meter token issuance and resolve discrepancies
           </p>
         </div>
@@ -137,13 +137,13 @@ export default function WaterReconciliationPage() {
             alignItems: "center",
             gap: 6,
             padding: "9px 14px",
-            background: "#f8fafc",
-            border: "1px solid #cbd5e1",
+            background: "var(--ml-surface-tint)",
+            border: "1px solid var(--ml-input-border)",
             borderRadius: 8,
             fontSize: 14,
             fontWeight: 500,
             cursor: "pointer",
-            color: "#475569",
+            color: "var(--ml-text-secondary)",
           }}
         >
           <RefreshCw size={14} /> Refresh Summary
@@ -153,8 +153,8 @@ export default function WaterReconciliationPage() {
       {loadError && (
         <div
           style={{
-            background: "#fef2f2",
-            border: "1px solid #fecaca",
+            background: "var(--ml-danger-bg)",
+            border: "1px solid var(--ml-danger-border)",
             borderRadius: 12,
             padding: "12px 16px",
             marginBottom: 20,
@@ -162,7 +162,7 @@ export default function WaterReconciliationPage() {
             alignItems: "center",
             justifyContent: "space-between",
             gap: 12,
-            color: "#991b1b",
+            color: "var(--ml-danger)",
             fontSize: 13,
             fontWeight: 600,
           }}
@@ -172,7 +172,7 @@ export default function WaterReconciliationPage() {
             type="button"
             onClick={loadSummary}
             style={{
-              background: "#dc2626",
+              background: "var(--ml-danger-accent)",
               color: "#ffffff",
               border: "none",
               borderRadius: 8,
@@ -190,21 +190,21 @@ export default function WaterReconciliationPage() {
       {/* Provider Reference Lookup Tool */}
       <div
         style={{
-          background: "#fff",
+          background: "var(--ml-surface-card)",
           borderRadius: 14,
-          border: "1px solid #e2e8f0",
+          border: "1px solid var(--ml-border)",
           padding: 24,
           marginBottom: 24,
           boxShadow: "0 1px 3px rgba(0,0,0,0.02)",
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
-          <Search size={18} style={{ color: "#0284c7" }} />
-          <h2 style={{ fontSize: 16, fontWeight: 700, margin: 0, color: "#0f172a" }}>
+          <Search size={18} style={{ color: "var(--ml-accent-link)" }} />
+          <h2 style={{ fontSize: 16, fontWeight: 700, margin: 0, color: "var(--ml-text-primary)" }}>
             Instant Provider Reference Lookup (M-Pesa / Airtel Money)
           </h2>
         </div>
-        <p style={{ fontSize: 13, color: "#64748b", margin: "0 0 16px" }}>
+        <p style={{ fontSize: 13, color: "var(--ml-text-secondary)", margin: "0 0 16px" }}>
           Paste an M-Pesa receipt code (e.g. <code>QHK1234567</code>) or Airtel Money ID to locate the exact transaction, meter, and token status.
         </p>
 
@@ -219,7 +219,7 @@ export default function WaterReconciliationPage() {
               flex: 1,
               padding: "10px 14px",
               borderRadius: 8,
-              border: "1px solid #cbd5e1",
+              border: "1px solid var(--ml-input-border)",
               fontSize: 14,
               fontFamily: "monospace",
               textTransform: "uppercase",
@@ -230,7 +230,7 @@ export default function WaterReconciliationPage() {
             disabled={searchingRef}
             style={{
               padding: "10px 20px",
-              background: "#0284c7",
+              background: "var(--ml-panel-cta-bg)",
               color: "#fff",
               border: "none",
               borderRadius: 8,
@@ -248,10 +248,10 @@ export default function WaterReconciliationPage() {
             style={{
               marginTop: 14,
               padding: "10px 14px",
-              background: "#fef2f2",
-              border: "1px solid #fecaca",
+              background: "var(--ml-danger-bg)",
+              border: "1px solid var(--ml-danger-border)",
               borderRadius: 8,
-              color: "#dc2626",
+              color: "var(--ml-danger-accent)",
               fontSize: 13,
             }}
           >
@@ -265,15 +265,15 @@ export default function WaterReconciliationPage() {
               marginTop: 16,
               padding: 16,
               borderRadius: 10,
-              background: lookupResult.found ? "#f0fdf4" : "#fffbeb",
-              border: `1px solid ${lookupResult.found ? "#bbf7d0" : "#fde68a"}`,
+              background: lookupResult.found ? "var(--ml-success-bg)" : "var(--ml-cream)",
+              border: `1px solid ${lookupResult.found ? "var(--ml-success-border)" : "#F2A93B"}`,
             }}
           >
             {lookupResult.found && lookupResult.transaction ? (
               <div>
                 <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
-                  <CheckCircle2 size={18} style={{ color: "#16a34a" }} />
-                  <span style={{ fontSize: 14, fontWeight: 700, color: "#166534" }}>
+                  <CheckCircle2 size={18} style={{ color: "var(--ml-success)" }} />
+                  <span style={{ fontSize: 14, fontWeight: 700, color: "var(--ml-success)" }}>
                     Matched Transaction Found: {lookupResult.transaction.transactionReference}
                   </span>
                 </div>
@@ -287,41 +287,41 @@ export default function WaterReconciliationPage() {
                   }}
                 >
                   <div>
-                    <span style={{ color: "#64748b" }}>Provider Ref: </span>
+                    <span style={{ color: "var(--ml-text-secondary)" }}>Provider Ref: </span>
                     <strong>{lookupResult.providerReference}</strong>
                   </div>
                   <div>
-                    <span style={{ color: "#64748b" }}>Amount: </span>
-                    <strong style={{ color: "#16a34a" }}>{formatKes(lookupResult.transaction.amount)}</strong>
+                    <span style={{ color: "var(--ml-text-secondary)" }}>Amount: </span>
+                    <strong style={{ color: "var(--ml-success)" }}>{formatKes(lookupResult.transaction.amount)}</strong>
                   </div>
                   <div>
-                    <span style={{ color: "#64748b" }}>Units: </span>
+                    <span style={{ color: "var(--ml-text-secondary)" }}>Units: </span>
                     <strong>{Number(lookupResult.transaction.unitsPurchased).toFixed(2)} m³</strong>
                   </div>
                   <div>
-                    <span style={{ color: "#64748b" }}>Meter: </span>
+                    <span style={{ color: "var(--ml-text-secondary)" }}>Meter: </span>
                     <strong>{lookupResult.transaction.meterNumber}</strong> ({lookupResult.transaction.propertyName} Unit {lookupResult.transaction.unitNumber})
                   </div>
                   <div>
-                    <span style={{ color: "#64748b" }}>Phone: </span>
+                    <span style={{ color: "var(--ml-text-secondary)" }}>Phone: </span>
                     <strong>{lookupResult.transaction.phoneNumber}</strong>
                   </div>
                   <div>
-                    <span style={{ color: "#64748b" }}>Token Status: </span>
+                    <span style={{ color: "var(--ml-text-secondary)" }}>Token Status: </span>
                     <strong>{lookupResult.transaction.tokenStatus}</strong>
                   </div>
                   {lookupResult.transaction.tokenValue && (
                     <div style={{ gridColumn: "1 / -1" }}>
-                      <span style={{ color: "#64748b" }}>STS Token: </span>
-                      <code style={{ fontWeight: 700, color: "#0284c7" }}>{lookupResult.transaction.tokenValue}</code>
+                      <span style={{ color: "var(--ml-text-secondary)" }}>STS Token: </span>
+                      <code style={{ fontWeight: 700, color: "var(--ml-accent-link)" }}>{lookupResult.transaction.tokenValue}</code>
                     </div>
                   )}
                 </div>
               </div>
             ) : (
               <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                <AlertTriangle size={18} style={{ color: "#d97706" }} />
-                <span style={{ fontSize: 14, fontWeight: 600, color: "#92400e" }}>
+                <AlertTriangle size={18} style={{ color: "var(--ml-amber-text)" }} />
+                <span style={{ fontSize: 14, fontWeight: 600, color: "var(--ml-amber-text)" }}>
                   {lookupResult.message || `No water transaction found with provider reference "${lookupResult.providerReference}".`}
                 </span>
               </div>
@@ -340,36 +340,36 @@ export default function WaterReconciliationPage() {
             marginBottom: 24,
           }}
         >
-          <div style={{ background: "#fff", padding: "16px 20px", borderRadius: 12, border: "1px solid #e2e8f0" }}>
-            <div style={{ fontSize: 12, fontWeight: 600, color: "#64748b" }}>Confirmed Water Revenue</div>
-            <div style={{ fontSize: 22, fontWeight: 800, color: "#059669", marginTop: 4 }}>
+          <div style={{ background: "var(--ml-surface-card)", padding: "16px 20px", borderRadius: 12, border: "1px solid var(--ml-border)" }}>
+            <div style={{ fontSize: 12, fontWeight: 600, color: "var(--ml-text-secondary)" }}>Confirmed Water Revenue</div>
+            <div style={{ fontSize: 22, fontWeight: 800, color: "var(--ml-success)", marginTop: 4 }}>
               {formatKes(summary.totalWaterRevenue)}
             </div>
-            <div style={{ fontSize: 12, color: "#64748b", marginTop: 2 }}>{summary.confirmedCount} successful orders</div>
+            <div style={{ fontSize: 12, color: "var(--ml-text-secondary)", marginTop: 2 }}>{summary.confirmedCount} successful orders</div>
           </div>
 
-          <div style={{ background: "#fff", padding: "16px 20px", borderRadius: 12, border: "1px solid #e2e8f0" }}>
-            <div style={{ fontSize: 12, fontWeight: 600, color: "#64748b" }}>M-Pesa Collections</div>
-            <div style={{ fontSize: 22, fontWeight: 800, color: "#0f172a", marginTop: 4 }}>
+          <div style={{ background: "var(--ml-surface-card)", padding: "16px 20px", borderRadius: 12, border: "1px solid var(--ml-border)" }}>
+            <div style={{ fontSize: 12, fontWeight: 600, color: "var(--ml-text-secondary)" }}>M-Pesa Collections</div>
+            <div style={{ fontSize: 22, fontWeight: 800, color: "var(--ml-text-primary)", marginTop: 4 }}>
               {formatKes(summary.mpesaTotal)}
             </div>
-            <div style={{ fontSize: 12, color: "#64748b", marginTop: 2 }}>{summary.mpesaCount} transactions</div>
+            <div style={{ fontSize: 12, color: "var(--ml-text-secondary)", marginTop: 2 }}>{summary.mpesaCount} transactions</div>
           </div>
 
-          <div style={{ background: "#fff", padding: "16px 20px", borderRadius: 12, border: "1px solid #e2e8f0" }}>
-            <div style={{ fontSize: 12, fontWeight: 600, color: "#64748b" }}>Airtel Money Collections</div>
-            <div style={{ fontSize: 22, fontWeight: 800, color: "#0f172a", marginTop: 4 }}>
+          <div style={{ background: "var(--ml-surface-card)", padding: "16px 20px", borderRadius: 12, border: "1px solid var(--ml-border)" }}>
+            <div style={{ fontSize: 12, fontWeight: 600, color: "var(--ml-text-secondary)" }}>Airtel Money Collections</div>
+            <div style={{ fontSize: 22, fontWeight: 800, color: "var(--ml-text-primary)", marginTop: 4 }}>
               {formatKes(summary.airtelTotal)}
             </div>
-            <div style={{ fontSize: 12, color: "#64748b", marginTop: 2 }}>{summary.airtelCount} transactions</div>
+            <div style={{ fontSize: 12, color: "var(--ml-text-secondary)", marginTop: 2 }}>{summary.airtelCount} transactions</div>
           </div>
 
-          <div style={{ background: "#fff", padding: "16px 20px", borderRadius: 12, border: "1px solid #e2e8f0" }}>
-            <div style={{ fontSize: 12, fontWeight: 600, color: "#64748b" }}>Pending Tokens Backlog</div>
-            <div style={{ fontSize: 22, fontWeight: 800, color: summary.pendingTokensCount > 0 ? "#dc2626" : "#059669", marginTop: 4 }}>
+          <div style={{ background: "var(--ml-surface-card)", padding: "16px 20px", borderRadius: 12, border: "1px solid var(--ml-border)" }}>
+            <div style={{ fontSize: 12, fontWeight: 600, color: "var(--ml-text-secondary)" }}>Pending Tokens Backlog</div>
+            <div style={{ fontSize: 22, fontWeight: 800, color: summary.pendingTokensCount > 0 ? "var(--ml-danger-accent)" : "var(--ml-success)", marginTop: 4 }}>
               {summary.pendingTokensCount}
             </div>
-            <div style={{ fontSize: 12, color: "#64748b", marginTop: 2 }}>Requiring dispatch or token entry</div>
+            <div style={{ fontSize: 12, color: "var(--ml-text-secondary)", marginTop: 2 }}>Requiring dispatch or token entry</div>
           </div>
         </div>
       )}
@@ -377,28 +377,28 @@ export default function WaterReconciliationPage() {
       {/* Discrepancies & Unresolved Items */}
       <div
         style={{
-          background: "#fff",
+          background: "var(--ml-surface-card)",
           borderRadius: 14,
-          border: "1px solid #e2e8f0",
+          border: "1px solid var(--ml-border)",
           overflow: "hidden",
         }}
       >
-        <div style={{ padding: "18px 20px", borderBottom: "1px solid #e2e8f0" }}>
-          <h2 style={{ fontSize: 16, fontWeight: 700, margin: 0, color: "#0f172a" }}>
+        <div style={{ padding: "18px 20px", borderBottom: "1px solid var(--ml-border)" }}>
+          <h2 style={{ fontSize: 16, fontWeight: 700, margin: 0, color: "var(--ml-text-primary)" }}>
             Pending or Discrepant Water Transactions
           </h2>
-          <p style={{ fontSize: 13, color: "#64748b", margin: "4px 0 0" }}>
+          <p style={{ fontSize: 13, color: "var(--ml-text-secondary)", margin: "4px 0 0" }}>
             Transactions where payment failed, token generation is pending, or SMS delivery did not complete
           </p>
         </div>
 
         {loading ? (
-          <div style={{ padding: 48, textAlign: "center", color: "#64748b" }}>Loading reconciliation summary...</div>
+          <div style={{ padding: 48, textAlign: "center", color: "var(--ml-text-secondary)" }}>Loading reconciliation summary...</div>
         ) : !summary || summary.unmatchedOrPendingTransactions.length === 0 ? (
           <div style={{ padding: 48, textAlign: "center" }}>
-            <ShieldCheck size={40} style={{ color: "#16a34a", margin: "0 auto 12px" }} />
-            <div style={{ fontSize: 16, fontWeight: 600, color: "#166534" }}>All Transactions Fully Reconciled!</div>
-            <div style={{ fontSize: 14, color: "#64748b", marginTop: 4 }}>
+            <ShieldCheck size={40} style={{ color: "var(--ml-success)", margin: "0 auto 12px" }} />
+            <div style={{ fontSize: 16, fontWeight: 600, color: "var(--ml-success)" }}>All Transactions Fully Reconciled!</div>
+            <div style={{ fontSize: 14, color: "var(--ml-text-secondary)", marginTop: 4 }}>
               There are no pending tokens, failed payments, or delivery issues in this scope.
             </div>
           </div>
@@ -406,30 +406,30 @@ export default function WaterReconciliationPage() {
           <div style={{ overflowX: "auto" }}>
             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14 }}>
               <thead>
-                <tr style={{ background: "#f8fafc", borderBottom: "1px solid #e2e8f0", textAlign: "left" }}>
-                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "#475569" }}>Ref / Date</th>
-                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "#475569" }}>Property & Unit</th>
-                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "#475569" }}>Meter #</th>
-                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "#475569" }}>Phone</th>
-                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "#475569" }}>Provider Ref</th>
-                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "#475569" }}>Amount</th>
-                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "#475569" }}>Payment</th>
-                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "#475569" }}>Token</th>
-                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "#475569" }}>Reason / Issue</th>
+                <tr style={{ background: "var(--ml-surface-tint)", borderBottom: "1px solid var(--ml-border)", textAlign: "left" }}>
+                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "var(--ml-text-secondary)" }}>Ref / Date</th>
+                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "var(--ml-text-secondary)" }}>Property & Unit</th>
+                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "var(--ml-text-secondary)" }}>Meter #</th>
+                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "var(--ml-text-secondary)" }}>Phone</th>
+                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "var(--ml-text-secondary)" }}>Provider Ref</th>
+                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "var(--ml-text-secondary)" }}>Amount</th>
+                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "var(--ml-text-secondary)" }}>Payment</th>
+                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "var(--ml-text-secondary)" }}>Token</th>
+                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "var(--ml-text-secondary)" }}>Reason / Issue</th>
                 </tr>
               </thead>
               <tbody>
                 {summary.unmatchedOrPendingTransactions.map((tx) => (
-                  <tr key={tx.id} style={{ borderBottom: "1px solid #f1f5f9" }}>
+                  <tr key={tx.id} style={{ borderBottom: "1px solid var(--ml-surface-soft)" }}>
                     <td style={{ padding: "14px 16px" }}>
-                      <div style={{ fontWeight: 700, color: "#0f172a" }}>{tx.transactionReference}</div>
-                      <div style={{ fontSize: 11, color: "#94a3b8" }}>
+                      <div style={{ fontWeight: 700, color: "var(--ml-text-primary)" }}>{tx.transactionReference}</div>
+                      <div style={{ fontSize: 11, color: "var(--ml-text-dim)" }}>
                         {new Date(tx.transactionDate).toLocaleString()}
                       </div>
                     </td>
                     <td style={{ padding: "14px 16px" }}>
                       <div style={{ fontWeight: 600 }}>{tx.propertyName}</div>
-                      <div style={{ fontSize: 12, color: "#64748b" }}>Unit {tx.unitNumber}</div>
+                      <div style={{ fontSize: 12, color: "var(--ml-text-secondary)" }}>Unit {tx.unitNumber}</div>
                     </td>
                     <td style={{ padding: "14px 16px", fontFamily: "monospace", fontWeight: 700 }}>
                       {tx.meterNumber}
@@ -444,7 +444,7 @@ export default function WaterReconciliationPage() {
                         style={{
                           fontSize: 12,
                           fontWeight: 600,
-                          color: tx.paymentStatus === "Confirmed" ? "#059669" : "#dc2626",
+                          color: tx.paymentStatus === "Confirmed" ? "var(--ml-success)" : "var(--ml-danger-accent)",
                         }}
                       >
                         {tx.paymentStatus}
@@ -455,13 +455,13 @@ export default function WaterReconciliationPage() {
                         style={{
                           fontSize: 12,
                           fontWeight: 600,
-                          color: tx.tokenStatus === "Delivered" ? "#059669" : "#d97706",
+                          color: tx.tokenStatus === "Delivered" ? "var(--ml-success)" : "var(--ml-amber-text)",
                         }}
                       >
                         {tx.tokenStatus}
                       </span>
                     </td>
-                    <td style={{ padding: "14px 16px", fontSize: 12, color: "#dc2626" }}>
+                    <td style={{ padding: "14px 16px", fontSize: 12, color: "var(--ml-danger-accent)" }}>
                       {tx.failureReason || tx.notes || "Token pending generation"}
                     </td>
                   </tr>

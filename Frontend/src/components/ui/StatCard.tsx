@@ -15,46 +15,46 @@ interface StatCardProps {
 
 const COLOR_SCHEMES = {
   blue: {
-    iconBg: "#f0f9ff",
-    iconColor: "#0284c7",
-    badgeBg: "#f0f9ff",
-    badgeColor: "#0369a1",
-    borderGlow: "rgba(2, 132, 199, 0.12)",
+    iconBg: "var(--ml-surface-soft)",
+    iconColor: "var(--ml-text-primary)",
+    badgeBg: "var(--ml-surface-soft)",
+    badgeColor: "var(--ml-accent-link)",
+    borderGlow: "var(--ml-border)",
   },
   emerald: {
-    iconBg: "#ecfdf5",
-    iconColor: "#059669",
-    badgeBg: "#ecfdf5",
-    badgeColor: "#047857",
-    borderGlow: "rgba(5, 150, 105, 0.12)",
+    iconBg: "var(--ml-success-bg)",
+    iconColor: "var(--ml-success)",
+    badgeBg: "var(--ml-success-bg)",
+    badgeColor: "var(--ml-success)",
+    borderGlow: "var(--ml-success-border)",
   },
   amber: {
-    iconBg: "#fffbeb",
-    iconColor: "#d97706",
-    badgeBg: "#fffbeb",
-    badgeColor: "#b45309",
-    borderGlow: "rgba(217, 119, 6, 0.12)",
+    iconBg: "var(--ml-cream)",
+    iconColor: "var(--ml-amber-text)",
+    badgeBg: "var(--ml-cream)",
+    badgeColor: "var(--ml-amber-text)",
+    borderGlow: "var(--ml-cream-border)",
   },
   indigo: {
-    iconBg: "#eef2ff",
-    iconColor: "#4f46e5",
-    badgeBg: "#eef2ff",
-    badgeColor: "#4338ca",
-    borderGlow: "rgba(79, 70, 229, 0.12)",
+    iconBg: "var(--ml-cream)",
+    iconColor: "var(--ml-text-primary)",
+    badgeBg: "var(--ml-cream)",
+    badgeColor: "var(--ml-amber-text)",
+    borderGlow: "var(--ml-cream-border)",
   },
   rose: {
-    iconBg: "#fff1f2",
-    iconColor: "#e11d48",
-    badgeBg: "#fff1f2",
-    badgeColor: "#be123c",
-    borderGlow: "rgba(225, 29, 72, 0.12)",
+    iconBg: "var(--ml-danger-bg)",
+    iconColor: "var(--ml-danger)",
+    badgeBg: "var(--ml-danger-bg)",
+    badgeColor: "var(--ml-danger)",
+    borderGlow: "var(--ml-danger-border)",
   },
   teal: {
-    iconBg: "#f0fdfa",
-    iconColor: "#0d9488",
-    badgeBg: "#f0fdfa",
-    badgeColor: "#0f766e",
-    borderGlow: "rgba(13, 148, 136, 0.12)",
+    iconBg: "var(--ml-success-bg)",
+    iconColor: "var(--ml-success)",
+    badgeBg: "var(--ml-success-bg)",
+    badgeColor: "var(--ml-success)",
+    borderGlow: "var(--ml-success-border)",
   },
 };
 
@@ -77,17 +77,17 @@ export default function StatCard({
     <div
       className="glass-card-interactive"
       style={{
-        background: "#ffffff",
-        border: "1px solid #e2e8f0",
+        background: "var(--ml-surface-card)",
+        border: "1px solid var(--ml-border)",
         borderRadius: 16,
-        boxShadow: "0 2px 12px -2px rgba(15, 23, 42, 0.05)",
+        boxShadow: "var(--shadow-card)",
         padding: "20px 22px",
         display: "flex",
         flexDirection: "column",
         justifyContent: "space-between",
         position: "relative",
         overflow: "hidden",
-        borderTop: accent ? `3px solid ${scheme.iconColor}` : undefined,
+        borderTop: accent ? `3px solid #F2A93B` : undefined,
       }}
     >
       <div>
@@ -137,9 +137,9 @@ export default function StatCard({
                 fontWeight: 600,
                 padding: "3px 8px",
                 borderRadius: 9999,
-                background: isUp ? "#ecfdf5" : isDown ? "#fff1f2" : "#f1f5f9",
-                color: isUp ? "#059669" : isDown ? "#e11d48" : "#64748b",
-                border: `1px solid ${isUp ? "#a7f3d0" : isDown ? "#fecdd3" : "#e2e8f0"}`,
+                background: isUp ? "var(--ml-success-bg)" : isDown ? "var(--ml-danger-bg)" : "var(--ml-surface-tint)",
+                color: isUp ? "var(--ml-success)" : isDown ? "var(--ml-danger)" : "var(--ml-text-secondary)",
+                border: `1px solid ${isUp ? "var(--ml-success-border)" : isDown ? "var(--ml-danger-border)" : "var(--ml-border)"}`,
                 display: "flex",
                 alignItems: "center",
                 gap: 3,
@@ -152,13 +152,13 @@ export default function StatCard({
         </div>
 
         <div
+          className="ml-serif"
           style={{
-            fontFamily: "'Plus Jakarta Sans', sans-serif",
             fontSize: 26,
-            fontWeight: 800,
+            fontWeight: 700,
             letterSpacing: "-0.5px",
             lineHeight: 1.15,
-            color: "var(--color-text-primary)",
+            color: "var(--ml-text-primary)",
           }}
         >
           {value}

@@ -12,8 +12,8 @@ export default function DashboardLoading() {
           display: "flex",
           alignItems: "center",
           gap: 14,
-          background: "#ffffff",
-          border: "1px solid #e2e8f0",
+          background: "var(--ml-surface-card)",
+          border: "1px solid var(--ml-border)",
           borderRadius: 14,
           padding: "18px 22px",
           marginBottom: 24,
@@ -25,15 +25,15 @@ export default function DashboardLoading() {
             width: 34,
             height: 34,
             borderRadius: "50%",
-            border: "3px solid #e0f2fe",
-            borderTopColor: "#0284c7",
+            border: "3px solid var(--ml-surface-soft)",
+            borderTopColor: "var(--ml-accent-link)",
             animation: "majiSpin 0.75s linear infinite",
             flexShrink: 0,
           }}
         />
         <div>
-          <div style={{ fontSize: 15, fontWeight: 700, color: "#0f172a" }}>Loading module…</div>
-          <div style={{ fontSize: 12, color: "#64748b", marginTop: 2 }}>
+          <div style={{ fontSize: 15, fontWeight: 700, color: "var(--ml-text-primary)" }}>Loading module…</div>
+          <div style={{ fontSize: 12, color: "var(--ml-text-secondary)", marginTop: 2 }}>
             Fetching live records and preparing view…
           </div>
         </div>
@@ -47,7 +47,7 @@ export default function DashboardLoading() {
             style={{
               height: 110,
               borderRadius: 14,
-              background: "#e2e8f0",
+              background: "var(--ml-border)",
               animation: "majiPulse 1.4s ease-in-out infinite",
             }}
           />
@@ -58,7 +58,7 @@ export default function DashboardLoading() {
         style={{
           height: 260,
           borderRadius: 14,
-          background: "#e2e8f0",
+          background: "var(--ml-border)",
           animation: "majiPulse 1.4s ease-in-out infinite",
         }}
       />

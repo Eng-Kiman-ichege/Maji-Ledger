@@ -35,21 +35,21 @@ const STATUS_CONFIG: Record<
   string,
   { label: string; color: string; bg: string; border: string }
 > = {
-  Active: { label: "Active", color: "#059669", bg: "#ecfdf5", border: "#a7f3d0" },
-  Inactive: { label: "Inactive", color: "#64748b", bg: "#f8fafc", border: "#e2e8f0" },
-  Suspended: { label: "Suspended", color: "#d97706", bg: "#fffbeb", border: "#fde68a" },
-  Faulty: { label: "Faulty", color: "#dc2626", bg: "#fef2f2", border: "#fecaca" },
-  Disconnected: { label: "Disconnected", color: "#9333ea", bg: "#faf5ff", border: "#e9d5ff" },
-  UnderMaintenance: { label: "Maintenance", color: "#0284c7", bg: "#f0f9ff", border: "#bae6fd" },
+  Active: { label: "Active", color: "var(--ml-success)", bg: "var(--ml-success-bg)", border: "var(--ml-success-border)" },
+  Inactive: { label: "Inactive", color: "var(--ml-text-secondary)", bg: "var(--ml-surface-tint)", border: "var(--ml-border)" },
+  Suspended: { label: "Suspended", color: "var(--ml-amber-text)", bg: "var(--ml-cream)", border: "#F2A93B" },
+  Faulty: { label: "Faulty", color: "var(--ml-danger-accent)", bg: "var(--ml-danger-bg)", border: "var(--ml-danger-border)" },
+  Disconnected: { label: "Disconnected", color: "var(--ml-amber-text)", bg: "var(--ml-cream)", border: "#F2A93B" },
+  UnderMaintenance: { label: "Maintenance", color: "var(--ml-accent-link)", bg: "var(--ml-surface-soft)", border: "var(--ml-input-border)" },
 };
 
-function DonutChart({ pct, color = "#0284c7", size = 76 }: { pct: number; color?: string; size?: number }) {
+function DonutChart({ pct, color = "var(--ml-accent-link)", size = 76 }: { pct: number; color?: string; size?: number }) {
   const r = (size - 14) / 2;
   const circ = 2 * Math.PI * r;
   const fill = Math.min(pct / 100, 1) * circ;
   return (
     <svg width={size} height={size} style={{ transform: "rotate(-90deg)" }}>
-      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#e0f2fe" strokeWidth={10} />
+      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--ml-surface-soft)" strokeWidth={10} />
       <circle
         cx={size / 2}
         cy={size / 2}
@@ -511,13 +511,13 @@ export default function WaterMetersPage() {
       {/* ── HERO BANNER ── */}
       <div
         style={{
-          background: "linear-gradient(135deg, #082f49 0%, #0c4a6e 35%, #0284c7 70%, #0ea5e9 100%)",
+          background: "linear-gradient(135deg, #071A33 0%, #0B2545 55%, #12345C 100%)",
           borderRadius: 20,
           padding: "32px 36px",
           position: "relative",
           overflow: "hidden",
           color: "#ffffff",
-          boxShadow: "0 10px 30px -10px rgba(2, 132, 199, 0.4)",
+          boxShadow: "0 10px 30px -10px rgba(11,37,69,0.4)",
         }}
       >
         <div style={{ position: "absolute", right: -50, top: -50, width: 220, height: 220, borderRadius: "50%", background: "rgba(255,255,255,0.06)", pointerEvents: "none" }} />
@@ -529,7 +529,7 @@ export default function WaterMetersPage() {
               <div style={{ background: "rgba(255,255,255,0.15)", borderRadius: 8, padding: "5px 12px", fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase" }}>
                 💧 MajiLedger
               </div>
-              <div style={{ background: "rgba(14,165,233,0.5)", borderRadius: 6, padding: "4px 10px", fontSize: 11, fontWeight: 800, border: "1px solid rgba(255,255,255,0.2)" }}>
+              <div style={{ background: "rgba(242,169,59,0.22)", borderRadius: 6, padding: "4px 10px", fontSize: 11, fontWeight: 800, border: "1px solid rgba(255,255,255,0.2)" }}>
                 Meters Registry & Telemetry
               </div>
             </div>
@@ -556,8 +556,8 @@ export default function WaterMetersPage() {
                 alignItems: "center",
                 gap: 8,
                 padding: "10px 18px",
-                background: "#ffffff",
-                color: "#0369a1",
+                background: "var(--ml-surface-card)",
+                color: "var(--ml-text-primary)",
                 borderRadius: 10,
                 fontSize: 13,
                 fontWeight: 800,
@@ -606,14 +606,14 @@ export default function WaterMetersPage() {
       {loadError && (
         <div
           style={{
-            background: "#fef2f2",
-            border: "1px solid #fecaca",
+            background: "var(--ml-danger-bg)",
+            border: "1px solid var(--ml-danger-border)",
             borderRadius: 12,
             padding: "12px 16px",
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
-            color: "#991b1b",
+            color: "var(--ml-danger)",
             fontSize: 13,
             fontWeight: 600,
           }}
@@ -622,7 +622,7 @@ export default function WaterMetersPage() {
           <button
             type="button"
             onClick={loadMeters}
-            style={{ background: "#dc2626", color: "#fff", border: "none", borderRadius: 8, padding: "6px 12px", fontSize: 12, fontWeight: 700, cursor: "pointer" }}
+            style={{ background: "var(--ml-danger-accent)", color: "#fff", border: "none", borderRadius: 8, padding: "6px 12px", fontSize: 12, fontWeight: 700, cursor: "pointer" }}
           >
             Retry
           </button>
@@ -632,78 +632,78 @@ export default function WaterMetersPage() {
       {/* ── KPI CARDS ── */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 18 }}>
         {/* Fleet Online Donut */}
-        <div style={{ background: "#ffffff", borderRadius: 16, padding: 22, border: "1px solid #e2e8f0", boxShadow: "0 4px 18px -4px rgba(0,0,0,0.06)" }}>
+        <div style={{ background: "var(--ml-surface-card)", borderRadius: 16, padding: 22, border: "1px solid var(--ml-border)", boxShadow: "0 4px 18px -4px rgba(0,0,0,0.06)" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
             <div>
-              <div style={{ fontSize: 11, fontWeight: 700, color: "#0284c7", textTransform: "uppercase", letterSpacing: "0.07em" }}>
+              <div style={{ fontSize: 11, fontWeight: 700, color: "var(--ml-accent-link)", textTransform: "uppercase", letterSpacing: "0.07em" }}>
                 Fleet Online Health
               </div>
-              <div style={{ fontSize: 32, fontWeight: 900, color: "#0f172a", lineHeight: 1.1, marginTop: 4 }}>
-                {healthPct}<span style={{ fontSize: 18, color: "#64748b" }}>%</span>
+              <div style={{ fontSize: 32, fontWeight: 900, color: "var(--ml-text-primary)", lineHeight: 1.1, marginTop: 4 }}>
+                {healthPct}<span style={{ fontSize: 18, color: "var(--ml-text-secondary)" }}>%</span>
               </div>
-              <div style={{ fontSize: 12, color: "#64748b", marginTop: 4 }}>
+              <div style={{ fontSize: 12, color: "var(--ml-text-secondary)", marginTop: 4 }}>
                 {activeMeters} online of {totalMeters} registered meters
               </div>
             </div>
             <div style={{ position: "relative", width: 76, height: 76 }}>
-              <DonutChart pct={healthPct} color="#0284c7" size={76} />
-              <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13, fontWeight: 800, color: "#0284c7" }}>
+              <DonutChart pct={healthPct} color="var(--ml-accent-link)" size={76} />
+              <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13, fontWeight: 800, color: "var(--ml-accent-link)" }}>
                 {healthPct}%
               </div>
             </div>
           </div>
-          <div style={{ background: "#f1f5f9", borderRadius: 8, height: 6, overflow: "hidden", marginTop: 16 }}>
-            <div style={{ width: `${healthPct}%`, height: "100%", background: "linear-gradient(90deg, #0284c7, #38bdf8)", borderRadius: 8 }} />
+          <div style={{ background: "var(--ml-surface-soft)", borderRadius: 8, height: 6, overflow: "hidden", marginTop: 16 }}>
+            <div style={{ width: `${healthPct}%`, height: "100%", background: "linear-gradient(90deg, #0B2545, #F2A93B)", borderRadius: 8 }} />
           </div>
         </div>
 
         {/* Meter Types */}
-        <div style={{ background: "#ffffff", borderRadius: 16, padding: 22, border: "1px solid #e2e8f0", boxShadow: "0 4px 18px -4px rgba(0,0,0,0.06)" }}>
+        <div style={{ background: "var(--ml-surface-card)", borderRadius: 16, padding: 22, border: "1px solid var(--ml-border)", boxShadow: "0 4px 18px -4px rgba(0,0,0,0.06)" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 12 }}>
             <div>
-              <div style={{ fontSize: 11, fontWeight: 700, color: "#059669", textTransform: "uppercase", letterSpacing: "0.07em" }}>
+              <div style={{ fontSize: 11, fontWeight: 700, color: "var(--ml-success)", textTransform: "uppercase", letterSpacing: "0.07em" }}>
                 Vending Architecture
               </div>
-              <div style={{ fontSize: 28, fontWeight: 900, color: "#0f172a", lineHeight: 1.1, marginTop: 4 }}>
-                {prepaidCount} <span style={{ fontSize: 16, color: "#64748b" }}>Prepaid STS</span>
+              <div style={{ fontSize: 28, fontWeight: 900, color: "var(--ml-text-primary)", lineHeight: 1.1, marginTop: 4 }}>
+                {prepaidCount} <span style={{ fontSize: 16, color: "var(--ml-text-secondary)" }}>Prepaid STS</span>
               </div>
-              <div style={{ fontSize: 12, color: "#64748b", marginTop: 2 }}>IEC 62055-41 20-digit token compliant</div>
+              <div style={{ fontSize: 12, color: "var(--ml-text-secondary)", marginTop: 2 }}>IEC 62055-41 20-digit token compliant</div>
             </div>
-            <div style={{ background: "#ecfdf5", borderRadius: 12, padding: "10px 12px", border: "1px solid #a7f3d0" }}>
-              <Layers size={22} color="#059669" />
+            <div style={{ background: "var(--ml-success-bg)", borderRadius: 12, padding: "10px 12px", border: "1px solid var(--ml-success-border)" }}>
+              <Layers size={22} color="var(--ml-success)" />
             </div>
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
-            <div style={{ background: "#f8fafc", padding: "8px 12px", borderRadius: 8 }}>
-              <div style={{ fontSize: 10, color: "#64748b", fontWeight: 700 }}>PREPAID</div>
-              <div style={{ fontSize: 16, fontWeight: 800, color: "#0284c7" }}>{prepaidCount}</div>
+            <div style={{ background: "var(--ml-surface-tint)", padding: "8px 12px", borderRadius: 8 }}>
+              <div style={{ fontSize: 10, color: "var(--ml-text-secondary)", fontWeight: 700 }}>PREPAID</div>
+              <div style={{ fontSize: 16, fontWeight: 800, color: "var(--ml-accent-link)" }}>{prepaidCount}</div>
             </div>
-            <div style={{ background: "#f8fafc", padding: "8px 12px", borderRadius: 8 }}>
-              <div style={{ fontSize: 10, color: "#64748b", fontWeight: 700 }}>OTHER / MONIT.</div>
-              <div style={{ fontSize: 16, fontWeight: 800, color: "#64748b" }}>{totalMeters - prepaidCount}</div>
+            <div style={{ background: "var(--ml-surface-tint)", padding: "8px 12px", borderRadius: 8 }}>
+              <div style={{ fontSize: 10, color: "var(--ml-text-secondary)", fontWeight: 700 }}>OTHER / MONIT.</div>
+              <div style={{ fontSize: 16, fontWeight: 800, color: "var(--ml-text-secondary)" }}>{totalMeters - prepaidCount}</div>
             </div>
           </div>
         </div>
 
         {/* Faulty / Maintenance */}
-        <div style={{ background: "#ffffff", borderRadius: 16, padding: 22, border: `1px solid ${faultyCount > 0 ? "#fecaca" : "#e2e8f0"}`, boxShadow: "0 4px 18px -4px rgba(0,0,0,0.06)" }}>
+        <div style={{ background: "var(--ml-surface-card)", borderRadius: 16, padding: 22, border: `1px solid ${faultyCount > 0 ? "var(--ml-danger-border)" : "var(--ml-border)"}`, boxShadow: "0 4px 18px -4px rgba(0,0,0,0.06)" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 12 }}>
             <div>
-              <div style={{ fontSize: 11, fontWeight: 700, color: faultyCount > 0 ? "#dc2626" : "#059669", textTransform: "uppercase", letterSpacing: "0.07em" }}>
+              <div style={{ fontSize: 11, fontWeight: 700, color: faultyCount > 0 ? "var(--ml-danger-accent)" : "var(--ml-success)", textTransform: "uppercase", letterSpacing: "0.07em" }}>
                 Fleet Fault Status
               </div>
-              <div style={{ fontSize: 28, fontWeight: 900, color: faultyCount > 0 ? "#dc2626" : "#0f172a", lineHeight: 1.1, marginTop: 4 }}>
-                {faultyCount} <span style={{ fontSize: 16, color: "#64748b" }}>Meters</span>
+              <div style={{ fontSize: 28, fontWeight: 900, color: faultyCount > 0 ? "var(--ml-danger-accent)" : "var(--ml-text-primary)", lineHeight: 1.1, marginTop: 4 }}>
+                {faultyCount} <span style={{ fontSize: 16, color: "var(--ml-text-secondary)" }}>Meters</span>
               </div>
-              <div style={{ fontSize: 12, color: "#64748b", marginTop: 2 }}>
+              <div style={{ fontSize: 12, color: "var(--ml-text-secondary)", marginTop: 2 }}>
                 {faultyCount > 0 ? "Hardware requiring technician service" : "Zero hardware alerts reported"}
               </div>
             </div>
-            <div style={{ background: faultyCount > 0 ? "#fef2f2" : "#f0fdf4", borderRadius: 12, padding: "10px 12px", border: `1px solid ${faultyCount > 0 ? "#fecaca" : "#a7f3d0"}` }}>
-              {faultyCount > 0 ? <Wrench size={22} color="#dc2626" /> : <CheckCircle2 size={22} color="#059669" />}
+            <div style={{ background: faultyCount > 0 ? "var(--ml-danger-bg)" : "var(--ml-success-bg)", borderRadius: 12, padding: "10px 12px", border: `1px solid ${faultyCount > 0 ? "var(--ml-danger-border)" : "var(--ml-success-border)"}` }}>
+              {faultyCount > 0 ? <Wrench size={22} color="var(--ml-danger-accent)" /> : <CheckCircle2 size={22} color="var(--ml-success)" />}
             </div>
           </div>
-          <div style={{ background: faultyCount > 0 ? "#fee2e2" : "#f0fdf4", borderRadius: 8, padding: "8px 12px", fontSize: 12, color: faultyCount > 0 ? "#991b1b" : "#166534", fontWeight: 600 }}>
+          <div style={{ background: faultyCount > 0 ? "var(--ml-danger-bg)" : "var(--ml-success-bg)", borderRadius: 8, padding: "8px 12px", fontSize: 12, color: faultyCount > 0 ? "var(--ml-danger)" : "var(--ml-success)", fontWeight: 600 }}>
             {faultyCount > 0 ? "Schedule meter replacement / audit" : "100% Meters operational"}
           </div>
         </div>
@@ -712,10 +712,10 @@ export default function WaterMetersPage() {
       {/* ── FILTER & SEARCH BAR ── */}
       <div
         style={{
-          background: "#ffffff",
+          background: "var(--ml-surface-card)",
           borderRadius: 14,
           padding: "16px 20px",
-          border: "1px solid #e2e8f0",
+          border: "1px solid var(--ml-border)",
           boxShadow: "0 2px 10px -2px rgba(0,0,0,0.04)",
           display: "flex",
           gap: 12,
@@ -728,7 +728,7 @@ export default function WaterMetersPage() {
           <div style={{ position: "relative", flex: 1, minWidth: 260 }}>
             <Search
               size={15}
-              style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: "#94a3b8" }}
+              style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: "var(--ml-text-dim)" }}
             />
             <input
               type="text"
@@ -739,11 +739,11 @@ export default function WaterMetersPage() {
                 width: "100%",
                 padding: "9px 14px 9px 36px",
                 borderRadius: 8,
-                border: "1.5px solid #e2e8f0",
+                border: "1.5px solid var(--ml-border)",
                 fontSize: 13,
                 outline: "none",
-                background: "#f8fafc",
-                color: "#0f172a",
+                background: "var(--ml-surface-tint)",
+                color: "var(--ml-text-primary)",
                 boxSizing: "border-box",
               }}
             />
@@ -755,11 +755,11 @@ export default function WaterMetersPage() {
             style={{
               padding: "8px 12px",
               borderRadius: 8,
-              border: "1.5px solid #e2e8f0",
+              border: "1.5px solid var(--ml-border)",
               fontSize: 13,
               outline: "none",
-              background: "#f8fafc",
-              color: "#0f172a",
+              background: "var(--ml-surface-tint)",
+              color: "var(--ml-text-primary)",
               cursor: "pointer",
             }}
           >
@@ -778,11 +778,11 @@ export default function WaterMetersPage() {
             style={{
               padding: "8px 12px",
               borderRadius: 8,
-              border: "1.5px solid #e2e8f0",
+              border: "1.5px solid var(--ml-border)",
               fontSize: 13,
               outline: "none",
-              background: "#f8fafc",
-              color: "#0f172a",
+              background: "var(--ml-surface-tint)",
+              color: "var(--ml-text-primary)",
               cursor: "pointer",
             }}
           >
@@ -801,40 +801,40 @@ export default function WaterMetersPage() {
               alignItems: "center",
               gap: 6,
               padding: "8px 14px",
-              background: "#f8fafc",
-              border: "1.5px solid #e2e8f0",
+              background: "var(--ml-surface-tint)",
+              border: "1.5px solid var(--ml-border)",
               borderRadius: 8,
               fontSize: 13,
               fontWeight: 600,
               cursor: "pointer",
-              color: "#475569",
+              color: "var(--ml-text-secondary)",
             }}
           >
             <RefreshCw size={13} /> Refresh
           </button>
         </div>
 
-        <div style={{ fontSize: 13, color: "#64748b", fontWeight: 600 }}>
-          Showing <span style={{ color: "#0f172a", fontWeight: 800 }}>{filteredMeters.length}</span> meters
+        <div style={{ fontSize: 13, color: "var(--ml-text-secondary)", fontWeight: 600 }}>
+          Showing <span style={{ color: "var(--ml-text-primary)", fontWeight: 800 }}>{filteredMeters.length}</span> meters
         </div>
       </div>
 
       {/* Meters Table */}
       <div
         style={{
-          background: "#fff",
+          background: "var(--ml-surface-card)",
           borderRadius: 12,
-          border: "1px solid #e2e8f0",
+          border: "1px solid var(--ml-border)",
           overflow: "hidden",
         }}
       >
         {loading ? (
-          <div style={{ padding: 48, textAlign: "center", color: "#64748b" }}>Loading water meters fleet...</div>
+          <div style={{ padding: 48, textAlign: "center", color: "var(--ml-text-secondary)" }}>Loading water meters fleet...</div>
         ) : filteredMeters.length === 0 ? (
           <div style={{ padding: 48, textAlign: "center" }}>
-            <Gauge size={40} style={{ color: "#cbd5e1", margin: "0 auto 12px" }} />
-            <div style={{ fontSize: 16, fontWeight: 600, color: "#334155" }}>No water meters found</div>
-            <div style={{ fontSize: 14, color: "#64748b", marginTop: 4 }}>
+            <Gauge size={40} style={{ color: "#C9D6E5", margin: "0 auto 12px" }} />
+            <div style={{ fontSize: 16, fontWeight: 600, color: "var(--ml-text-secondary)" }}>No water meters found</div>
+            <div style={{ fontSize: 14, color: "var(--ml-text-secondary)", marginTop: 4 }}>
               Register a meter or clear search filters.
             </div>
           </div>
@@ -842,14 +842,14 @@ export default function WaterMetersPage() {
           <div style={{ overflowX: "auto" }}>
             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14 }}>
               <thead>
-                <tr style={{ background: "#f8fafc", borderBottom: "1px solid #e2e8f0", textAlign: "left" }}>
-                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "#475569" }}>Meter #</th>
-                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "#475569" }}>Serial & Model</th>
-                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "#475569" }}>Property & Unit</th>
-                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "#475569" }}>Type & Mode</th>
-                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "#475569" }}>Status</th>
-                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "#475569" }}>Last Reading</th>
-                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "#475569", textAlign: "right" }}>
+                <tr style={{ background: "var(--ml-surface-tint)", borderBottom: "1px solid var(--ml-border)", textAlign: "left" }}>
+                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "var(--ml-text-secondary)" }}>Meter #</th>
+                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "var(--ml-text-secondary)" }}>Serial & Model</th>
+                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "var(--ml-text-secondary)" }}>Property & Unit</th>
+                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "var(--ml-text-secondary)" }}>Type & Mode</th>
+                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "var(--ml-text-secondary)" }}>Status</th>
+                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "var(--ml-text-secondary)" }}>Last Reading</th>
+                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "var(--ml-text-secondary)", textAlign: "right" }}>
                     Actions
                   </th>
                 </tr>
@@ -861,12 +861,12 @@ export default function WaterMetersPage() {
                     <tr
                       key={m.id}
                       style={{
-                        borderBottom: "1px solid #f1f5f9",
+                        borderBottom: "1px solid var(--ml-surface-soft)",
                         transition: "background 0.15s",
                       }}
                     >
                       <td style={{ padding: "14px 16px" }}>
-                        <div style={{ fontWeight: 700, color: "#0f172a" }}>{m.meterNumber}</div>
+                        <div style={{ fontWeight: 700, color: "var(--ml-text-primary)" }}>{m.meterNumber}</div>
                         {m.activeQrCodeToken && (
                           <div
                             style={{
@@ -874,7 +874,7 @@ export default function WaterMetersPage() {
                               alignItems: "center",
                               gap: 4,
                               fontSize: 11,
-                              color: "#0284c7",
+                              color: "var(--ml-accent-link)",
                               marginTop: 2,
                             }}
                           >
@@ -883,32 +883,32 @@ export default function WaterMetersPage() {
                         )}
                       </td>
                       <td style={{ padding: "14px 16px" }}>
-                        <div style={{ color: "#334155", fontWeight: 500 }}>
+                        <div style={{ color: "var(--ml-text-secondary)", fontWeight: 500 }}>
                           {m.manufacturer || "Generic"} {m.model || ""}
                         </div>
-                        <div style={{ fontSize: 12, color: "#94a3b8" }}>SN: {m.serialNumber || "—"}</div>
+                        <div style={{ fontSize: 12, color: "var(--ml-text-dim)" }}>SN: {m.serialNumber || "—"}</div>
                       </td>
                       <td style={{ padding: "14px 16px" }}>
                         {m.propertyName ? (
                           <div>
-                            <div style={{ fontWeight: 600, color: "#0f172a" }}>{m.propertyName}</div>
-                            <div style={{ fontSize: 12, color: "#64748b" }}>
+                            <div style={{ fontWeight: 600, color: "var(--ml-text-primary)" }}>{m.propertyName}</div>
+                            <div style={{ fontSize: 12, color: "var(--ml-text-secondary)" }}>
                               {m.buildingName ? `${m.buildingName} · ` : ""}
-                              <span style={{ fontWeight: 700, color: "#0284c7" }}>House/Unit {m.unitNumber}</span>
+                              <span style={{ fontWeight: 700, color: "var(--ml-accent-link)" }}>House/Unit {m.unitNumber}</span>
                             </div>
                             {m.effectiveUnitRate != null && (
-                              <div style={{ fontSize: 11, color: "#059669", fontWeight: 600 }}>
+                              <div style={{ fontSize: 11, color: "var(--ml-success)", fontWeight: 600 }}>
                                 Tariff: KES {m.effectiveUnitRate}/m³
                               </div>
                             )}
                           </div>
                         ) : (
                           <div>
-                            <span style={{ color: "#94a3b8", fontStyle: "italic" }}>Unassigned</span>
+                            <span style={{ color: "var(--ml-text-dim)", fontStyle: "italic" }}>Unassigned</span>
                             <button
                               type="button"
                               onClick={() => openEditMeter(m)}
-                              style={{ display: "block", marginTop: 2, padding: 0, border: "none", background: "none", color: "#0284c7", fontSize: 11, fontWeight: 700, cursor: "pointer" }}
+                              style={{ display: "block", marginTop: 2, padding: 0, border: "none", background: "none", color: "var(--ml-accent-link)", fontSize: 11, fontWeight: 700, cursor: "pointer" }}
                             >
                               + Add Apartment &amp; House #
                             </button>
@@ -916,8 +916,8 @@ export default function WaterMetersPage() {
                         )}
                       </td>
                       <td style={{ padding: "14px 16px" }}>
-                        <div style={{ fontWeight: 600, color: "#334155" }}>{m.type}</div>
-                        <div style={{ fontSize: 12, color: "#64748b" }}>{m.integrationType}</div>
+                        <div style={{ fontWeight: 600, color: "var(--ml-text-secondary)" }}>{m.type}</div>
+                        <div style={{ fontSize: 12, color: "var(--ml-text-secondary)" }}>{m.integrationType}</div>
                       </td>
                       <td style={{ padding: "14px 16px" }}>
                         <span
@@ -936,12 +936,12 @@ export default function WaterMetersPage() {
                         </span>
                       </td>
                       <td style={{ padding: "14px 16px" }}>
-                        <div style={{ fontWeight: 600, color: "#0f172a" }}>
+                        <div style={{ fontWeight: 600, color: "var(--ml-text-primary)" }}>
                           {m.lastReading !== undefined && m.lastReading !== null
                             ? `${Number(m.lastReading).toFixed(2)} m³`
                             : "0.00 m³"}
                         </div>
-                        <div style={{ fontSize: 11, color: "#94a3b8" }}>
+                        <div style={{ fontSize: 11, color: "var(--ml-text-dim)" }}>
                           {m.lastReadingDate ? new Date(m.lastReadingDate).toLocaleDateString() : "No reading"}
                         </div>
                       </td>
@@ -952,11 +952,11 @@ export default function WaterMetersPage() {
                             title="View Details"
                             style={{
                               padding: "6px 8px",
-                              background: "#f1f5f9",
+                              background: "var(--ml-surface-soft)",
                               border: "none",
                               borderRadius: 6,
                               cursor: "pointer",
-                              color: "#475569",
+                              color: "var(--ml-text-secondary)",
                             }}
                           >
                             <Eye size={15} />
@@ -968,11 +968,11 @@ export default function WaterMetersPage() {
                                 title="Edit Meter & Apartment / House #"
                                 style={{
                                   padding: "6px 8px",
-                                  background: "#eef2ff",
-                                  border: "1px solid #c7d2fe",
+                                  background: "var(--ml-surface-soft)",
+                                  border: "1px solid var(--ml-input-border)",
                                   borderRadius: 6,
                                   cursor: "pointer",
-                                  color: "#4338ca",
+                                  color: "var(--ml-text-primary)",
                                 }}
                               >
                                 <Pencil size={15} />
@@ -990,11 +990,11 @@ export default function WaterMetersPage() {
                                 title="Transfer / Assign"
                                 style={{
                                   padding: "6px 8px",
-                                  background: "#f0f9ff",
-                                  border: "1px solid #bae6fd",
+                                  background: "var(--ml-surface-soft)",
+                                  border: "1px solid var(--ml-input-border)",
                                   borderRadius: 6,
                                   cursor: "pointer",
-                                  color: "#0284c7",
+                                  color: "var(--ml-accent-link)",
                                 }}
                               >
                                 <ArrowRightLeft size={15} />
@@ -1004,7 +1004,7 @@ export default function WaterMetersPage() {
                                 title="Vend Water Token"
                                 style={{
                                   padding: "6px 10px",
-                                  background: "linear-gradient(135deg, #0284c7, #0ea5e9)",
+                                  background: "linear-gradient(135deg, #0B2545, #12345C)",
                                   border: "none",
                                   borderRadius: 6,
                                   cursor: "pointer",
@@ -1023,11 +1023,11 @@ export default function WaterMetersPage() {
                                 title="STS Hardware Contract & Sync"
                                 style={{
                                   padding: "6px 8px",
-                                  background: "#ecfdf5",
-                                  border: "1px solid #a7f3d0",
+                                  background: "var(--ml-success-bg)",
+                                  border: "1px solid var(--ml-success-border)",
                                   borderRadius: 6,
                                   cursor: "pointer",
-                                  color: "#059669",
+                                  color: "var(--ml-success)",
                                 }}
                               >
                                 <Zap size={15} />
@@ -1041,11 +1041,11 @@ export default function WaterMetersPage() {
                                 title="Change Status"
                                 style={{
                                   padding: "6px 8px",
-                                  background: "#fefce8",
-                                  border: "1px solid #fde047",
+                                  background: "var(--ml-cream)",
+                                  border: "1px solid #F2A93B",
                                   borderRadius: 6,
                                   cursor: "pointer",
-                                  color: "#ca8a04",
+                                  color: "var(--ml-amber-text)",
                                 }}
                               >
                                 <Wrench size={15} />
@@ -1080,7 +1080,7 @@ export default function WaterMetersPage() {
           <div
             className="responsive-modal"
             style={{
-              background: "#fff",
+              background: "var(--ml-surface-card)",
               borderRadius: 16,
               maxWidth: 580,
               width: "100%",
@@ -1092,18 +1092,18 @@ export default function WaterMetersPage() {
             <div
               style={{
                 padding: "20px 24px",
-                borderBottom: "1px solid #e2e8f0",
+                borderBottom: "1px solid var(--ml-border)",
                 display: "flex",
                 justifyContent: "space-between",
                 alignItems: "center",
               }}
             >
-              <h2 style={{ fontSize: 18, fontWeight: 700, margin: 0, color: "#0f172a" }}>
+              <h2 style={{ fontSize: 18, fontWeight: 700, margin: 0, color: "var(--ml-text-primary)" }}>
                 Register Water Meter
               </h2>
               <button
                 onClick={() => setShowRegisterModal(false)}
-                style={{ background: "none", border: "none", cursor: "pointer", color: "#64748b" }}
+                style={{ background: "none", border: "none", cursor: "pointer", color: "var(--ml-text-secondary)" }}
               >
                 <X size={20} />
               </button>
@@ -1114,10 +1114,10 @@ export default function WaterMetersPage() {
                 <div
                   style={{
                     padding: "10px 14px",
-                    background: "#fef2f2",
-                    border: "1px solid #fecaca",
+                    background: "var(--ml-danger-bg)",
+                    border: "1px solid var(--ml-danger-border)",
                     borderRadius: 8,
-                    color: "#dc2626",
+                    color: "var(--ml-danger-accent)",
                     fontSize: 13,
                     marginBottom: 16,
                   }}
@@ -1128,7 +1128,7 @@ export default function WaterMetersPage() {
 
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14, marginBottom: 14 }}>
                 <div>
-                  <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#334155", marginBottom: 6 }}>
+                  <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "var(--ml-text-secondary)", marginBottom: 6 }}>
                     Meter Number *
                   </label>
                   <input
@@ -1141,13 +1141,13 @@ export default function WaterMetersPage() {
                       width: "100%",
                       padding: "9px 12px",
                       borderRadius: 8,
-                      border: "1px solid #cbd5e1",
+                      border: "1px solid var(--ml-input-border)",
                       fontSize: 14,
                     }}
                   />
                 </div>
                 <div>
-                  <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#334155", marginBottom: 6 }}>
+                  <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "var(--ml-text-secondary)", marginBottom: 6 }}>
                     Serial Number
                   </label>
                   <input
@@ -1159,7 +1159,7 @@ export default function WaterMetersPage() {
                       width: "100%",
                       padding: "9px 12px",
                       borderRadius: 8,
-                      border: "1px solid #cbd5e1",
+                      border: "1px solid var(--ml-input-border)",
                       fontSize: 14,
                     }}
                   />
@@ -1168,7 +1168,7 @@ export default function WaterMetersPage() {
 
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14, marginBottom: 14 }}>
                 <div>
-                  <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#334155", marginBottom: 6 }}>
+                  <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "var(--ml-text-secondary)", marginBottom: 6 }}>
                     Manufacturer
                   </label>
                   <input
@@ -1180,13 +1180,13 @@ export default function WaterMetersPage() {
                       width: "100%",
                       padding: "9px 12px",
                       borderRadius: 8,
-                      border: "1px solid #cbd5e1",
+                      border: "1px solid var(--ml-input-border)",
                       fontSize: 14,
                     }}
                   />
                 </div>
                 <div>
-                  <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#334155", marginBottom: 6 }}>
+                  <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "var(--ml-text-secondary)", marginBottom: 6 }}>
                     Model
                   </label>
                   <input
@@ -1198,7 +1198,7 @@ export default function WaterMetersPage() {
                       width: "100%",
                       padding: "9px 12px",
                       borderRadius: 8,
-                      border: "1px solid #cbd5e1",
+                      border: "1px solid var(--ml-input-border)",
                       fontSize: 14,
                     }}
                   />
@@ -1207,7 +1207,7 @@ export default function WaterMetersPage() {
 
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14, marginBottom: 14 }}>
                 <div>
-                  <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#334155", marginBottom: 6 }}>
+                  <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "var(--ml-text-secondary)", marginBottom: 6 }}>
                     Meter Type
                   </label>
                   <select
@@ -1217,9 +1217,9 @@ export default function WaterMetersPage() {
                       width: "100%",
                       padding: "9px 12px",
                       borderRadius: 8,
-                      border: "1px solid #cbd5e1",
+                      border: "1px solid var(--ml-input-border)",
                       fontSize: 14,
-                      background: "#fff",
+                      background: "var(--ml-surface-card)",
                     }}
                   >
                     <option value="Prepaid">Prepaid</option>
@@ -1228,7 +1228,7 @@ export default function WaterMetersPage() {
                   </select>
                 </div>
                 <div>
-                  <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#334155", marginBottom: 6 }}>
+                  <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "var(--ml-text-secondary)", marginBottom: 6 }}>
                     Integration Type
                   </label>
                   <select
@@ -1240,9 +1240,9 @@ export default function WaterMetersPage() {
                       width: "100%",
                       padding: "9px 12px",
                       borderRadius: 8,
-                      border: "1px solid #cbd5e1",
+                      border: "1px solid var(--ml-input-border)",
                       fontSize: 14,
-                      background: "#fff",
+                      background: "var(--ml-surface-card)",
                     }}
                   >
                     <option value="ApiIntegrated">API Integrated (Auto STS Token)</option>
@@ -1252,9 +1252,9 @@ export default function WaterMetersPage() {
                 </div>
               </div>
 
-              <div style={{ marginBottom: 14, background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 10, padding: 12 }}>
+              <div style={{ marginBottom: 14, background: "var(--ml-surface-tint)", border: "1px solid var(--ml-border)", borderRadius: 10, padding: 12 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8, flexWrap: "wrap", gap: 6 }}>
-                  <label style={{ fontSize: 13, fontWeight: 700, color: "#0f172a" }}>
+                  <label style={{ fontSize: 13, fontWeight: 700, color: "var(--ml-text-primary)" }}>
                     Apartment &amp; House Number
                   </label>
                   <div style={{ display: "flex", gap: 6 }}>
@@ -1267,10 +1267,10 @@ export default function WaterMetersPage() {
                           fontSize: 11,
                           fontWeight: 700,
                           borderRadius: 6,
-                          border: "1px solid #cbd5e1",
+                          border: "1px solid var(--ml-input-border)",
                           cursor: "pointer",
-                          background: registerForm.assignmentMode === "existing" ? "#0284c7" : "#fff",
-                          color: registerForm.assignmentMode === "existing" ? "#fff" : "#475569",
+                          background: registerForm.assignmentMode === "existing" ? "var(--ml-panel-cta-bg)" : "var(--ml-surface-card)",
+                          color: registerForm.assignmentMode === "existing" ? "#fff" : "var(--ml-text-secondary)",
                         }}
                       >
                         Existing Unit
@@ -1284,10 +1284,10 @@ export default function WaterMetersPage() {
                         fontSize: 11,
                         fontWeight: 700,
                         borderRadius: 6,
-                        border: "1px solid #cbd5e1",
+                        border: "1px solid var(--ml-input-border)",
                         cursor: "pointer",
-                        background: registerForm.assignmentMode === "custom" ? "#0284c7" : "#fff",
-                        color: registerForm.assignmentMode === "custom" ? "#fff" : "#475569",
+                        background: registerForm.assignmentMode === "custom" ? "var(--ml-panel-cta-bg)" : "var(--ml-surface-card)",
+                        color: registerForm.assignmentMode === "custom" ? "#fff" : "var(--ml-text-secondary)",
                       }}
                     >
                       Enter Apartment / House #
@@ -1300,10 +1300,10 @@ export default function WaterMetersPage() {
                         fontSize: 11,
                         fontWeight: 700,
                         borderRadius: 6,
-                        border: "1px solid #cbd5e1",
+                        border: "1px solid var(--ml-input-border)",
                         cursor: "pointer",
-                        background: registerForm.assignmentMode === "none" ? "#475569" : "#fff",
-                        color: registerForm.assignmentMode === "none" ? "#fff" : "#475569",
+                        background: registerForm.assignmentMode === "none" ? "var(--ml-panel-cta-bg)" : "var(--ml-surface-card)",
+                        color: registerForm.assignmentMode === "none" ? "#fff" : "var(--ml-text-secondary)",
                       }}
                     >
                       Assign Later
@@ -1315,7 +1315,7 @@ export default function WaterMetersPage() {
                   <select
                     value={registerForm.apartmentId}
                     onChange={(e) => setRegisterForm({ ...registerForm, apartmentId: e.target.value })}
-                    style={{ width: "100%", padding: "8px 10px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 13, background: "#fff" }}
+                    style={{ width: "100%", padding: "8px 10px", borderRadius: 8, border: "1px solid var(--ml-input-border)", fontSize: 13, background: "var(--ml-surface-card)" }}
                   >
                     <option value="">-- Select Apartment &amp; House Number --</option>
                     {apartments.map((a) => (
@@ -1334,27 +1334,27 @@ export default function WaterMetersPage() {
                       placeholder="Apartment / Estate Name"
                       value={registerForm.propertyName}
                       onChange={(e) => setRegisterForm({ ...registerForm, propertyName: e.target.value })}
-                      style={{ width: "100%", padding: "8px 10px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 13, background: "#fff" }}
+                      style={{ width: "100%", padding: "8px 10px", borderRadius: 8, border: "1px solid var(--ml-input-border)", fontSize: 13, background: "var(--ml-surface-card)" }}
                     />
                     <input
                       type="text"
                       placeholder="Building / Block (opt.)"
                       value={registerForm.buildingName}
                       onChange={(e) => setRegisterForm({ ...registerForm, buildingName: e.target.value })}
-                      style={{ width: "100%", padding: "8px 10px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 13, background: "#fff" }}
+                      style={{ width: "100%", padding: "8px 10px", borderRadius: 8, border: "1px solid var(--ml-input-border)", fontSize: 13, background: "var(--ml-surface-card)" }}
                     />
                     <input
                       type="text"
                       placeholder="House / Unit # (e.g. A1)"
                       value={registerForm.unitNumber}
                       onChange={(e) => setRegisterForm({ ...registerForm, unitNumber: e.target.value })}
-                      style={{ width: "100%", padding: "8px 10px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 13, background: "#fff" }}
+                      style={{ width: "100%", padding: "8px 10px", borderRadius: 8, border: "1px solid var(--ml-input-border)", fontSize: 13, background: "var(--ml-surface-card)" }}
                     />
                   </div>
                 )}
 
                 {registerForm.assignmentMode === "none" && (
-                  <p style={{ fontSize: 12, color: "#64748b", margin: 0 }}>
+                  <p style={{ fontSize: 12, color: "var(--ml-text-secondary)", margin: 0 }}>
                     You can assign or edit the Apartment &amp; House Number anytime by clicking the Edit button on the meter row.
                   </p>
                 )}
@@ -1362,13 +1362,13 @@ export default function WaterMetersPage() {
 
               {tariffs.length > 0 && (
                 <div style={{ marginBottom: 14 }}>
-                  <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#334155", marginBottom: 6 }}>
+                  <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "var(--ml-text-secondary)", marginBottom: 6 }}>
                     Water Tariff Override (optional — defaults to Apartment/Property/Global)
                   </label>
                   <select
                     value={registerForm.tariffId}
                     onChange={(e) => setRegisterForm({ ...registerForm, tariffId: e.target.value })}
-                    style={{ width: "100%", padding: "9px 12px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 13, background: "#fff" }}
+                    style={{ width: "100%", padding: "9px 12px", borderRadius: 8, border: "1px solid var(--ml-input-border)", fontSize: 13, background: "var(--ml-surface-card)" }}
                   >
                     <option value="">Auto-resolve from Apartment / Property / Global Tariff</option>
                     {tariffs.map((t) => (
@@ -1381,7 +1381,7 @@ export default function WaterMetersPage() {
               )}
 
               <div style={{ marginBottom: 14 }}>
-                <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#334155", marginBottom: 6 }}>
+                <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "var(--ml-text-secondary)", marginBottom: 6 }}>
                   Notes / Location Details
                 </label>
                 <textarea
@@ -1393,14 +1393,14 @@ export default function WaterMetersPage() {
                     width: "100%",
                     padding: "9px 12px",
                     borderRadius: 8,
-                    border: "1px solid #cbd5e1",
+                    border: "1px solid var(--ml-input-border)",
                     fontSize: 14,
                   }}
                 />
               </div>
 
-              <div style={{ background: "#f0f9ff", border: "1px solid #bae6fd", borderRadius: 10, padding: 12, marginBottom: 14 }}>
-                <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13, fontWeight: 700, color: "#0369a1", cursor: "pointer" }}>
+              <div style={{ background: "var(--ml-surface-soft)", border: "1px solid var(--ml-input-border)", borderRadius: 10, padding: 12, marginBottom: 14 }}>
+                <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13, fontWeight: 700, color: "var(--ml-text-primary)", cursor: "pointer" }}>
                   <input
                     type="checkbox"
                     checked={registerForm.syncToSts}
@@ -1415,13 +1415,13 @@ export default function WaterMetersPage() {
                       placeholder="Customer Name (e.g. Unit A1)"
                       value={registerForm.stsCustomerName}
                       onChange={(e) => setRegisterForm({ ...registerForm, stsCustomerName: e.target.value })}
-                      style={{ width: "100%", padding: "7px 10px", borderRadius: 6, border: "1px solid #cbd5e1", fontSize: 13, background: "#fff" }}
+                      style={{ width: "100%", padding: "7px 10px", borderRadius: 6, border: "1px solid var(--ml-input-border)", fontSize: 13, background: "var(--ml-surface-card)" }}
                     />
                     {stsUseTypes.length > 0 ? (
                       <select
                         value={registerForm.stsUseTypeId}
                         onChange={(e) => setRegisterForm({ ...registerForm, stsUseTypeId: e.target.value })}
-                        style={{ width: "100%", padding: "7px 10px", borderRadius: 6, border: "1px solid #cbd5e1", fontSize: 13, background: "#fff" }}
+                        style={{ width: "100%", padding: "7px 10px", borderRadius: 6, border: "1px solid var(--ml-input-border)", fontSize: 13, background: "var(--ml-surface-card)" }}
                       >
                         {stsUseTypes.map((u) => (
                           <option key={u.id} value={u.id}>
@@ -1435,7 +1435,7 @@ export default function WaterMetersPage() {
                         placeholder="UseType ID (e.g. RES01)"
                         value={registerForm.stsUseTypeId}
                         onChange={(e) => setRegisterForm({ ...registerForm, stsUseTypeId: e.target.value })}
-                        style={{ width: "100%", padding: "7px 10px", borderRadius: 6, border: "1px solid #cbd5e1", fontSize: 13, background: "#fff" }}
+                        style={{ width: "100%", padding: "7px 10px", borderRadius: 6, border: "1px solid var(--ml-input-border)", fontSize: 13, background: "var(--ml-surface-card)" }}
                       />
                     )}
                   </div>
@@ -1448,11 +1448,11 @@ export default function WaterMetersPage() {
                   onClick={() => setShowRegisterModal(false)}
                   style={{
                     padding: "9px 16px",
-                    background: "#f1f5f9",
+                    background: "var(--ml-surface-soft)",
                     border: "none",
                     borderRadius: 8,
                     fontWeight: 600,
-                    color: "#475569",
+                    color: "var(--ml-text-secondary)",
                     cursor: "pointer",
                   }}
                 >
@@ -1463,7 +1463,7 @@ export default function WaterMetersPage() {
                   disabled={submitting}
                   style={{
                     padding: "9px 20px",
-                    background: "#0284c7",
+                    background: "var(--ml-panel-cta-bg)",
                     border: "none",
                     borderRadius: 8,
                     fontWeight: 600,
@@ -1496,7 +1496,7 @@ export default function WaterMetersPage() {
         >
           <div
             style={{
-              background: "#fff",
+              background: "var(--ml-surface-card)",
               borderRadius: 16,
               maxWidth: 480,
               width: "100%",
@@ -1504,18 +1504,18 @@ export default function WaterMetersPage() {
             }}
           >
             <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 16 }}>
-              <h2 style={{ fontSize: 18, fontWeight: 700, margin: 0, color: "#0f172a" }}>
+              <h2 style={{ fontSize: 18, fontWeight: 700, margin: 0, color: "var(--ml-text-primary)" }}>
                 Transfer / Assign Meter {showTransferModal.meterNumber}
               </h2>
               <button
                 onClick={() => setShowTransferModal(null)}
-                style={{ background: "none", border: "none", cursor: "pointer", color: "#64748b" }}
+                style={{ background: "none", border: "none", cursor: "pointer", color: "var(--ml-text-secondary)" }}
               >
                 <X size={20} />
               </button>
             </div>
 
-            <p style={{ fontSize: 14, color: "#64748b", margin: "0 0 16px" }}>
+            <p style={{ fontSize: 14, color: "var(--ml-text-secondary)", margin: "0 0 16px" }}>
               Current assignment:{" "}
               <strong>
                 {showTransferModal.propertyName
@@ -1528,10 +1528,10 @@ export default function WaterMetersPage() {
               <div
                 style={{
                   padding: "10px 14px",
-                  background: "#fef2f2",
-                  border: "1px solid #fecaca",
+                  background: "var(--ml-danger-bg)",
+                  border: "1px solid var(--ml-danger-border)",
                   borderRadius: 8,
-                  color: "#dc2626",
+                  color: "var(--ml-danger-accent)",
                   fontSize: 13,
                   marginBottom: 16,
                 }}
@@ -1551,10 +1551,10 @@ export default function WaterMetersPage() {
                       fontSize: 12,
                       fontWeight: 700,
                       borderRadius: 6,
-                      border: "1px solid #cbd5e1",
+                      border: "1px solid var(--ml-input-border)",
                       cursor: "pointer",
-                      background: transferMode === "existing" ? "#0284c7" : "#fff",
-                      color: transferMode === "existing" ? "#fff" : "#475569",
+                      background: transferMode === "existing" ? "var(--ml-panel-cta-bg)" : "var(--ml-surface-card)",
+                      color: transferMode === "existing" ? "#fff" : "var(--ml-text-secondary)",
                     }}
                   >
                     Select Existing House
@@ -1568,10 +1568,10 @@ export default function WaterMetersPage() {
                     fontSize: 12,
                     fontWeight: 700,
                     borderRadius: 6,
-                    border: "1px solid #cbd5e1",
+                    border: "1px solid var(--ml-input-border)",
                     cursor: "pointer",
-                    background: transferMode === "custom" ? "#0284c7" : "#fff",
-                    color: transferMode === "custom" ? "#fff" : "#475569",
+                    background: transferMode === "custom" ? "var(--ml-panel-cta-bg)" : "var(--ml-surface-card)",
+                    color: transferMode === "custom" ? "#fff" : "var(--ml-text-secondary)",
                   }}
                 >
                   New Apartment / House #
@@ -1587,10 +1587,10 @@ export default function WaterMetersPage() {
                     fontSize: 12,
                     fontWeight: 700,
                     borderRadius: 6,
-                    border: "1px solid #cbd5e1",
+                    border: "1px solid var(--ml-input-border)",
                     cursor: "pointer",
-                    background: transferMode === "unassign" ? "#dc2626" : "#fff",
-                    color: transferMode === "unassign" ? "#fff" : "#475569",
+                    background: transferMode === "unassign" ? "#DC2626" : "var(--ml-surface-card)",
+                    color: transferMode === "unassign" ? "#fff" : "var(--ml-text-secondary)",
                   }}
                 >
                   Unassign
@@ -1599,13 +1599,13 @@ export default function WaterMetersPage() {
 
               {transferMode === "existing" && (
                 <div style={{ marginBottom: 16 }}>
-                  <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#334155", marginBottom: 6 }}>
+                  <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "var(--ml-text-secondary)", marginBottom: 6 }}>
                     Target Apartment &amp; House Number
                   </label>
                   <select
                     value={transferApartmentId}
                     onChange={(e) => setTransferApartmentId(e.target.value)}
-                    style={{ width: "100%", padding: "9px 12px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 14, background: "#fff" }}
+                    style={{ width: "100%", padding: "9px 12px", borderRadius: 8, border: "1px solid var(--ml-input-border)", fontSize: 14, background: "var(--ml-surface-card)" }}
                   >
                     <option value="">-- Choose Apartment &amp; House Number --</option>
                     {apartments.map((a) => (
@@ -1629,7 +1629,7 @@ export default function WaterMetersPage() {
                     placeholder="Apartment / Property Name (e.g. Kilimani Heights)"
                     value={transferPropertyName}
                     onChange={(e) => setTransferPropertyName(e.target.value)}
-                    style={{ width: "100%", padding: "9px 12px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 14 }}
+                    style={{ width: "100%", padding: "9px 12px", borderRadius: 8, border: "1px solid var(--ml-input-border)", fontSize: 14 }}
                   />
                   <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
                     <input
@@ -1637,7 +1637,7 @@ export default function WaterMetersPage() {
                       placeholder="Building / Block (optional)"
                       value={transferBuildingName}
                       onChange={(e) => setTransferBuildingName(e.target.value)}
-                      style={{ width: "100%", padding: "9px 12px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 14 }}
+                      style={{ width: "100%", padding: "9px 12px", borderRadius: 8, border: "1px solid var(--ml-input-border)", fontSize: 14 }}
                     />
                     <input
                       type="text"
@@ -1645,14 +1645,14 @@ export default function WaterMetersPage() {
                       placeholder="House / Unit Number * (e.g. Hse 4)"
                       value={transferUnitNumber}
                       onChange={(e) => setTransferUnitNumber(e.target.value)}
-                      style={{ width: "100%", padding: "9px 12px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 14 }}
+                      style={{ width: "100%", padding: "9px 12px", borderRadius: 8, border: "1px solid var(--ml-input-border)", fontSize: 14 }}
                     />
                   </div>
                 </div>
               )}
 
               {transferMode === "unassign" && (
-                <p style={{ fontSize: 13, color: "#64748b", margin: "0 0 16px" }}>
+                <p style={{ fontSize: 13, color: "var(--ml-text-secondary)", margin: "0 0 16px" }}>
                   This will unlink meter <strong>{showTransferModal.meterNumber}</strong> from its current house/unit.
                 </p>
               )}
@@ -1663,11 +1663,11 @@ export default function WaterMetersPage() {
                   onClick={() => setShowTransferModal(null)}
                   style={{
                     padding: "9px 16px",
-                    background: "#f1f5f9",
+                    background: "var(--ml-surface-soft)",
                     border: "none",
                     borderRadius: 8,
                     fontWeight: 600,
-                    color: "#475569",
+                    color: "var(--ml-text-secondary)",
                     cursor: "pointer",
                   }}
                 >
@@ -1678,7 +1678,7 @@ export default function WaterMetersPage() {
                   disabled={submitting}
                   style={{
                     padding: "9px 20px",
-                    background: transferMode === "unassign" ? "#dc2626" : "#0284c7",
+                    background: transferMode === "unassign" ? "var(--ml-danger-accent)" : "var(--ml-panel-cta-bg)",
                     border: "none",
                     borderRadius: 8,
                     fontWeight: 600,
@@ -1710,7 +1710,7 @@ export default function WaterMetersPage() {
         >
           <div
             style={{
-              background: "#fff",
+              background: "var(--ml-surface-card)",
               borderRadius: 16,
               maxWidth: 440,
               width: "100%",
@@ -1718,12 +1718,12 @@ export default function WaterMetersPage() {
             }}
           >
             <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 16 }}>
-              <h2 style={{ fontSize: 18, fontWeight: 700, margin: 0, color: "#0f172a" }}>
+              <h2 style={{ fontSize: 18, fontWeight: 700, margin: 0, color: "var(--ml-text-primary)" }}>
                 Update Status: {showStatusModal.meterNumber}
               </h2>
               <button
                 onClick={() => setShowStatusModal(null)}
-                style={{ background: "none", border: "none", cursor: "pointer", color: "#64748b" }}
+                style={{ background: "none", border: "none", cursor: "pointer", color: "var(--ml-text-secondary)" }}
               >
                 <X size={20} />
               </button>
@@ -1733,10 +1733,10 @@ export default function WaterMetersPage() {
               <div
                 style={{
                   padding: "10px 14px",
-                  background: "#fef2f2",
-                  border: "1px solid #fecaca",
+                  background: "var(--ml-danger-bg)",
+                  border: "1px solid var(--ml-danger-border)",
                   borderRadius: 8,
-                  color: "#dc2626",
+                  color: "var(--ml-danger-accent)",
                   fontSize: 13,
                   marginBottom: 16,
                 }}
@@ -1747,7 +1747,7 @@ export default function WaterMetersPage() {
 
             <form onSubmit={handleStatusChange}>
               <div style={{ marginBottom: 14 }}>
-                <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#334155", marginBottom: 6 }}>
+                <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "var(--ml-text-secondary)", marginBottom: 6 }}>
                   New Meter Status
                 </label>
                 <select
@@ -1757,9 +1757,9 @@ export default function WaterMetersPage() {
                     width: "100%",
                     padding: "9px 12px",
                     borderRadius: 8,
-                    border: "1px solid #cbd5e1",
+                    border: "1px solid var(--ml-input-border)",
                     fontSize: 14,
-                    background: "#fff",
+                    background: "var(--ml-surface-card)",
                   }}
                 >
                   <option value="Active">Active</option>
@@ -1772,7 +1772,7 @@ export default function WaterMetersPage() {
               </div>
 
               <div style={{ marginBottom: 16 }}>
-                <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#334155", marginBottom: 6 }}>
+                <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "var(--ml-text-secondary)", marginBottom: 6 }}>
                   Reason / Notes
                 </label>
                 <textarea
@@ -1784,7 +1784,7 @@ export default function WaterMetersPage() {
                     width: "100%",
                     padding: "9px 12px",
                     borderRadius: 8,
-                    border: "1px solid #cbd5e1",
+                    border: "1px solid var(--ml-input-border)",
                     fontSize: 14,
                   }}
                 />
@@ -1796,11 +1796,11 @@ export default function WaterMetersPage() {
                   onClick={() => setShowStatusModal(null)}
                   style={{
                     padding: "9px 16px",
-                    background: "#f1f5f9",
+                    background: "var(--ml-surface-soft)",
                     border: "none",
                     borderRadius: 8,
                     fontWeight: 600,
-                    color: "#475569",
+                    color: "var(--ml-text-secondary)",
                     cursor: "pointer",
                   }}
                 >
@@ -1811,7 +1811,7 @@ export default function WaterMetersPage() {
                   disabled={submitting}
                   style={{
                     padding: "9px 20px",
-                    background: "#0284c7",
+                    background: "var(--ml-panel-cta-bg)",
                     border: "none",
                     borderRadius: 8,
                     fontWeight: 600,
@@ -1843,7 +1843,7 @@ export default function WaterMetersPage() {
         >
           <div
             style={{
-              background: "#fff",
+              background: "var(--ml-surface-card)",
               borderRadius: 16,
               maxWidth: 600,
               width: "100%",
@@ -1854,42 +1854,42 @@ export default function WaterMetersPage() {
           >
             <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 16 }}>
               <div>
-                <h2 style={{ fontSize: 18, fontWeight: 800, margin: 0, color: "#0f172a" }}>
+                <h2 style={{ fontSize: 18, fontWeight: 800, margin: 0, color: "var(--ml-text-primary)" }}>
                   Meter {showDetailModal.meterNumber}
                 </h2>
-                <div style={{ fontSize: 13, color: "#64748b", marginTop: 2 }}>
+                <div style={{ fontSize: 13, color: "var(--ml-text-secondary)", marginTop: 2 }}>
                   {showDetailModal.manufacturer} {showDetailModal.model} (SN: {showDetailModal.serialNumber || "N/A"})
                 </div>
               </div>
               <button
                 onClick={() => setShowDetailModal(null)}
-                style={{ background: "none", border: "none", cursor: "pointer", color: "#64748b" }}
+                style={{ background: "none", border: "none", cursor: "pointer", color: "var(--ml-text-secondary)" }}
               >
                 <X size={20} />
               </button>
             </div>
 
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 20 }}>
-              <div style={{ padding: 12, background: "#f8fafc", borderRadius: 8 }}>
-                <div style={{ fontSize: 11, fontWeight: 600, color: "#64748b" }}>Status & Type</div>
-                <div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a", marginTop: 2 }}>
+              <div style={{ padding: 12, background: "var(--ml-surface-tint)", borderRadius: 8 }}>
+                <div style={{ fontSize: 11, fontWeight: 600, color: "var(--ml-text-secondary)" }}>Status & Type</div>
+                <div style={{ fontSize: 14, fontWeight: 700, color: "var(--ml-text-primary)", marginTop: 2 }}>
                   {showDetailModal.status} · {showDetailModal.type}
                 </div>
-                <div style={{ fontSize: 12, color: "#64748b" }}>{showDetailModal.integrationType}</div>
+                <div style={{ fontSize: 12, color: "var(--ml-text-secondary)" }}>{showDetailModal.integrationType}</div>
               </div>
 
-              <div style={{ padding: 12, background: "#f8fafc", borderRadius: 8 }}>
-                <div style={{ fontSize: 11, fontWeight: 600, color: "#64748b" }}>Assigned Apartment &amp; House #</div>
-                <div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a", marginTop: 2 }}>
+              <div style={{ padding: 12, background: "var(--ml-surface-tint)", borderRadius: 8 }}>
+                <div style={{ fontSize: 11, fontWeight: 600, color: "var(--ml-text-secondary)" }}>Assigned Apartment &amp; House #</div>
+                <div style={{ fontSize: 14, fontWeight: 700, color: "var(--ml-text-primary)", marginTop: 2 }}>
                   {showDetailModal.propertyName || "Unassigned"}
                 </div>
-                <div style={{ fontSize: 12, color: "#64748b" }}>
+                <div style={{ fontSize: 12, color: "var(--ml-text-secondary)" }}>
                   {showDetailModal.unitNumber
                     ? `${showDetailModal.buildingName ? `${showDetailModal.buildingName} · ` : ""}House/Unit ${showDetailModal.unitNumber}`
                     : "In storage / not assigned"}
                 </div>
                 {showDetailModal.effectiveUnitRate != null && (
-                  <div style={{ fontSize: 12, color: "#059669", fontWeight: 700, marginTop: 4 }}>
+                  <div style={{ fontSize: 12, color: "var(--ml-success)", fontWeight: 700, marginTop: 4 }}>
                     Tariff: {showDetailModal.tariffName || "Rate"} · KES {showDetailModal.effectiveUnitRate}/m³
                   </div>
                 )}
@@ -1900,7 +1900,7 @@ export default function WaterMetersPage() {
                     setShowDetailModal(null);
                     openEditMeter(detail);
                   }}
-                  style={{ marginTop: 8, padding: "5px 10px", fontSize: 12, fontWeight: 700, background: "#eef2ff", color: "#4338ca", border: "1px solid #c7d2fe", borderRadius: 6, cursor: "pointer" }}
+                  style={{ marginTop: 8, padding: "5px 10px", fontSize: 12, fontWeight: 700, background: "var(--ml-surface-soft)", color: "var(--ml-text-primary)", border: "1px solid var(--ml-input-border)", borderRadius: 6, cursor: "pointer" }}
                 >
                   Edit Meter &amp; House Assignment
                 </button>
@@ -1908,16 +1908,16 @@ export default function WaterMetersPage() {
             </div>
 
             {/* Assignment History */}
-            <h3 style={{ fontSize: 14, fontWeight: 700, color: "#334155", marginBottom: 8 }}>
+            <h3 style={{ fontSize: 14, fontWeight: 700, color: "var(--ml-text-secondary)", marginBottom: 8 }}>
               Assignment History
             </h3>
             {showDetailModal.assignmentHistory.length === 0 ? (
-              <div style={{ fontSize: 13, color: "#94a3b8", marginBottom: 16 }}>No previous assignments</div>
+              <div style={{ fontSize: 13, color: "var(--ml-text-dim)", marginBottom: 16 }}>No previous assignments</div>
             ) : (
-              <div style={{ border: "1px solid #e2e8f0", borderRadius: 8, overflow: "hidden", marginBottom: 16 }}>
+              <div style={{ border: "1px solid var(--ml-border)", borderRadius: 8, overflow: "hidden", marginBottom: 16 }}>
                 <table style={{ width: "100%", fontSize: 12, borderCollapse: "collapse" }}>
                   <thead>
-                    <tr style={{ background: "#f8fafc", borderBottom: "1px solid #e2e8f0", textAlign: "left" }}>
+                    <tr style={{ background: "var(--ml-surface-tint)", borderBottom: "1px solid var(--ml-border)", textAlign: "left" }}>
                       <th style={{ padding: "8px 12px" }}>Unit</th>
                       <th style={{ padding: "8px 12px" }}>Assigned At</th>
                       <th style={{ padding: "8px 12px" }}>Unassigned At</th>
@@ -1925,7 +1925,7 @@ export default function WaterMetersPage() {
                   </thead>
                   <tbody>
                     {showDetailModal.assignmentHistory.map((ah) => (
-                      <tr key={ah.assignmentId} style={{ borderBottom: "1px solid #f1f5f9" }}>
+                      <tr key={ah.assignmentId} style={{ borderBottom: "1px solid var(--ml-surface-soft)" }}>
                         <td style={{ padding: "8px 12px", fontWeight: 600 }}>{ah.unitNumber}</td>
                         <td style={{ padding: "8px 12px" }}>{new Date(ah.assignedAt).toLocaleDateString()}</td>
                         <td style={{ padding: "8px 12px" }}>
@@ -1939,16 +1939,16 @@ export default function WaterMetersPage() {
             )}
 
             {/* Recent Readings */}
-            <h3 style={{ fontSize: 14, fontWeight: 700, color: "#334155", marginBottom: 8 }}>
+            <h3 style={{ fontSize: 14, fontWeight: 700, color: "var(--ml-text-secondary)", marginBottom: 8 }}>
               Recent Meter Readings
             </h3>
             {showDetailModal.recentReadings.length === 0 ? (
-              <div style={{ fontSize: 13, color: "#94a3b8" }}>No readings recorded yet</div>
+              <div style={{ fontSize: 13, color: "var(--ml-text-dim)" }}>No readings recorded yet</div>
             ) : (
-              <div style={{ border: "1px solid #e2e8f0", borderRadius: 8, overflow: "hidden" }}>
+              <div style={{ border: "1px solid var(--ml-border)", borderRadius: 8, overflow: "hidden" }}>
                 <table style={{ width: "100%", fontSize: 12, borderCollapse: "collapse" }}>
                   <thead>
-                    <tr style={{ background: "#f8fafc", borderBottom: "1px solid #e2e8f0", textAlign: "left" }}>
+                    <tr style={{ background: "var(--ml-surface-tint)", borderBottom: "1px solid var(--ml-border)", textAlign: "left" }}>
                       <th style={{ padding: "8px 12px" }}>Date</th>
                       <th style={{ padding: "8px 12px" }}>Reading (m³)</th>
                       <th style={{ padding: "8px 12px" }}>Source</th>
@@ -1956,7 +1956,7 @@ export default function WaterMetersPage() {
                   </thead>
                   <tbody>
                     {showDetailModal.recentReadings.map((r) => (
-                      <tr key={r.readingId} style={{ borderBottom: "1px solid #f1f5f9" }}>
+                      <tr key={r.readingId} style={{ borderBottom: "1px solid var(--ml-surface-soft)" }}>
                         <td style={{ padding: "8px 12px" }}>{new Date(r.readAt).toLocaleString()}</td>
                         <td style={{ padding: "8px 12px", fontWeight: 700 }}>
                           {Number(r.readingValue).toFixed(2)} m³
@@ -1975,15 +1975,15 @@ export default function WaterMetersPage() {
       {/* Modal: Direct Meter Vending */}
       {vendModal && (
         <div style={{ position: "fixed", inset: 0, background: "rgba(15,23,42,0.6)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000, padding: 16 }}>
-          <div className="responsive-modal" style={{ background: "#fff", borderRadius: 16, maxWidth: 520, width: "100%", padding: 24 }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16, paddingBottom: 12, borderBottom: "1px solid #e2e8f0" }}>
+          <div className="responsive-modal" style={{ background: "var(--ml-surface-card)", borderRadius: 16, maxWidth: 520, width: "100%", padding: 24 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16, paddingBottom: 12, borderBottom: "1px solid var(--ml-border)" }}>
               <div>
-                <h2 style={{ fontSize: 18, fontWeight: 800, margin: 0, color: "#0f172a" }}>Vending — {vendModal.meter.meterNumber}</h2>
-                <p style={{ fontSize: 12, color: "#64748b", margin: "2px 0 0" }}>
+                <h2 style={{ fontSize: 18, fontWeight: 800, margin: 0, color: "var(--ml-text-primary)" }}>Vending — {vendModal.meter.meterNumber}</h2>
+                <p style={{ fontSize: 12, color: "var(--ml-text-secondary)", margin: "2px 0 0" }}>
                   {vendModal.meter.propertyName ? `${vendModal.meter.propertyName} · Unit ${vendModal.meter.unitNumber}` : "Direct STS Prepaid Token Vending"}
                 </p>
               </div>
-              <button onClick={() => setVendModal(null)} style={{ background: "none", border: "none", cursor: "pointer", color: "#64748b" }}>
+              <button onClick={() => setVendModal(null)} style={{ background: "none", border: "none", cursor: "pointer", color: "var(--ml-text-secondary)" }}>
                 <X size={18} />
               </button>
             </div>
@@ -1991,11 +1991,11 @@ export default function WaterMetersPage() {
             <form onSubmit={handleVendSubmit} style={{ display: "flex", flexDirection: "column", gap: 14 }}>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
                 <div>
-                  <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "#475569", marginBottom: 4 }}>Meter Code</label>
-                  <input readOnly value={vendModal.meter.meterNumber} style={{ width: "100%", padding: "8px 10px", borderRadius: 8, border: "1px solid #e2e8f0", background: "#f8fafc", fontFamily: "monospace", fontSize: 13 }} />
+                  <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "var(--ml-text-secondary)", marginBottom: 4 }}>Meter Code</label>
+                  <input readOnly value={vendModal.meter.meterNumber} style={{ width: "100%", padding: "8px 10px", borderRadius: 8, border: "1px solid var(--ml-border)", background: "var(--ml-surface-tint)", fontFamily: "monospace", fontSize: 13 }} />
                 </div>
                 <div>
-                  <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "#475569", marginBottom: 4 }}>Price (KES/m³)</label>
+                  <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "var(--ml-text-secondary)", marginBottom: 4 }}>Price (KES/m³)</label>
                   <input
                     type="number"
                     step="0.01"
@@ -2008,14 +2008,14 @@ export default function WaterMetersPage() {
                         amountKes: vendModal.vendingType === 1 ? (Number(vendModal.waterUnits || 0) * p).toFixed(2) : vendModal.amountKes,
                       });
                     }}
-                    style={{ width: "100%", padding: "8px 10px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 13 }}
+                    style={{ width: "100%", padding: "8px 10px", borderRadius: 8, border: "1px solid var(--ml-input-border)", fontSize: 13 }}
                   />
                 </div>
               </div>
 
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
                 <div>
-                  <label style={{ display: "block", fontSize: 12, fontWeight: 700, color: "#0284c7", marginBottom: 4 }}>Water (m³)</label>
+                  <label style={{ display: "block", fontSize: 12, fontWeight: 700, color: "var(--ml-accent-link)", marginBottom: 4 }}>Water (m³)</label>
                   <input
                     type="number"
                     step="0.001"
@@ -2030,11 +2030,11 @@ export default function WaterMetersPage() {
                         amountKes: ((Number(w) || 0) * vendModal.unitPrice).toFixed(2),
                       });
                     }}
-                    style={{ width: "100%", padding: "9px 12px", borderRadius: 8, border: "1.5px solid #38bdf8", background: "#f0f9ff", fontSize: 14, fontWeight: 700 }}
+                    style={{ width: "100%", padding: "9px 12px", borderRadius: 8, border: "1.5px solid #F2A93B", background: "var(--ml-surface-soft)", fontSize: 14, fontWeight: 700 }}
                   />
                 </div>
                 <div>
-                  <label style={{ display: "block", fontSize: 12, fontWeight: 700, color: "#d97706", marginBottom: 4 }}>Amount (KES)</label>
+                  <label style={{ display: "block", fontSize: 12, fontWeight: 700, color: "var(--ml-amber-text)", marginBottom: 4 }}>Amount (KES)</label>
                   <input
                     type="number"
                     step="0.01"
@@ -2049,21 +2049,21 @@ export default function WaterMetersPage() {
                         waterUnits: vendModal.unitPrice > 0 ? ((Number(a) || 0) / vendModal.unitPrice).toFixed(3) : "0.000",
                       });
                     }}
-                    style={{ width: "100%", padding: "9px 12px", borderRadius: 8, border: "1.5px solid #fbbf24", background: "#fffbeb", fontSize: 14, fontWeight: 700 }}
+                    style={{ width: "100%", padding: "9px 12px", borderRadius: 8, border: "1.5px solid #F2A93B", background: "var(--ml-cream)", fontSize: 14, fontWeight: 700 }}
                   />
                 </div>
               </div>
 
               {vendModal.error && (
-                <div style={{ padding: "10px 12px", background: "#fef2f2", border: "1px solid #fecaca", borderRadius: 8, color: "#b91c1c", fontSize: 13 }}>
+                <div style={{ padding: "10px 12px", background: "var(--ml-danger-bg)", border: "1px solid var(--ml-danger-border)", borderRadius: 8, color: "var(--ml-danger)", fontSize: 13 }}>
                   {vendModal.error}
                 </div>
               )}
 
               {vendModal.token && (
-                <div style={{ padding: 14, background: "#ecfdf5", border: "1.5px solid #6ee7b7", borderRadius: 12 }}>
+                <div style={{ padding: 14, background: "var(--ml-success-bg)", border: "1.5px solid var(--ml-success-border)", borderRadius: 12 }}>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
-                    <span style={{ fontSize: 11, fontWeight: 800, color: vendModal.mode === "Live" ? "#059669" : "#d97706", textTransform: "uppercase" }}>
+                    <span style={{ fontSize: 11, fontWeight: 800, color: vendModal.mode === "Live" ? "var(--ml-success)" : "var(--ml-amber-text)", textTransform: "uppercase" }}>
                       Generated 20-Digit STS Token ({vendModal.mode || "Placeholder"})
                     </span>
                     <button
@@ -2072,17 +2072,17 @@ export default function WaterMetersPage() {
                         navigator.clipboard.writeText(vendModal.token);
                         setVendModal({ ...vendModal, copied: true });
                       }}
-                      style={{ display: "inline-flex", alignItems: "center", gap: 4, padding: "4px 10px", borderRadius: 6, border: "1px solid #6ee7b7", background: "#fff", color: "#059669", fontSize: 11, fontWeight: 700, cursor: "pointer" }}
+                      style={{ display: "inline-flex", alignItems: "center", gap: 4, padding: "4px 10px", borderRadius: 6, border: "1px solid var(--ml-success-border)", background: "var(--ml-surface-card)", color: "var(--ml-success)", fontSize: 11, fontWeight: 700, cursor: "pointer" }}
                     >
                       <Copy size={12} /> {vendModal.copied ? "Copied" : "Copy"}
                     </button>
                   </div>
-                  <div style={{ fontFamily: "monospace", fontSize: 20, fontWeight: 900, color: "#064e3b", letterSpacing: "1px" }}>
+                  <div style={{ fontFamily: "monospace", fontSize: 20, fontWeight: 900, color: "var(--ml-success)", letterSpacing: "1px" }}>
                     {vendModal.token}
                   </div>
                   <div style={{ marginTop: 8, fontSize: 12 }}>
                     Saved to{" "}
-                    <Link href="/dashboard/water/tokens" style={{ color: "#0369a1", fontWeight: 700, textDecoration: "underline" }}>
+                    <Link href="/dashboard/water/tokens" style={{ color: "var(--ml-text-primary)", fontWeight: 700, textDecoration: "underline" }}>
                       Water Tokens Log →
                     </Link>
                   </div>
@@ -2093,14 +2093,14 @@ export default function WaterMetersPage() {
                 <button
                   type="button"
                   onClick={() => setVendModal(null)}
-                  style={{ padding: "9px 16px", borderRadius: 8, border: "none", background: "#f1f5f9", color: "#475569", fontSize: 13, fontWeight: 600, cursor: "pointer" }}
+                  style={{ padding: "9px 16px", borderRadius: 8, border: "none", background: "var(--ml-surface-soft)", color: "var(--ml-text-secondary)", fontSize: 13, fontWeight: 600, cursor: "pointer" }}
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={vendModal.loading}
-                  style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "9px 18px", borderRadius: 8, border: "none", background: "linear-gradient(135deg, #0284c7, #0ea5e9)", color: "#fff", fontSize: 13, fontWeight: 700, cursor: vendModal.loading ? "wait" : "pointer" }}
+                  style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "9px 18px", borderRadius: 8, border: "none", background: "linear-gradient(135deg, #0B2545, #12345C)", color: "#fff", fontSize: 13, fontWeight: 700, cursor: vendModal.loading ? "wait" : "pointer" }}
                 >
                   <Zap size={14} /> {vendModal.loading ? "Vending..." : "Vending"}
                 </button>
@@ -2113,73 +2113,73 @@ export default function WaterMetersPage() {
       {/* Modal: Edit Water Meter */}
       {editModal && (
         <div style={{ position: "fixed", inset: 0, background: "rgba(15, 23, 42, 0.6)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000, padding: 16 }}>
-          <div className="responsive-modal" style={{ background: "#fff", borderRadius: 16, maxWidth: 560, width: "100%", maxHeight: "92vh", overflowY: "auto", boxShadow: "0 20px 25px -5px rgba(0,0,0,0.2)" }}>
-            <div style={{ padding: "18px 24px", borderBottom: "1px solid #e2e8f0", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <h2 style={{ fontSize: 18, fontWeight: 700, margin: 0, color: "#0f172a" }}>
+          <div className="responsive-modal" style={{ background: "var(--ml-surface-card)", borderRadius: 16, maxWidth: 560, width: "100%", maxHeight: "92vh", overflowY: "auto", boxShadow: "0 20px 25px -5px rgba(0,0,0,0.2)" }}>
+            <div style={{ padding: "18px 24px", borderBottom: "1px solid var(--ml-border)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <h2 style={{ fontSize: 18, fontWeight: 700, margin: 0, color: "var(--ml-text-primary)" }}>
                 Edit Meter — {editModal.meter.meterNumber}
               </h2>
-              <button onClick={() => setEditModal(null)} style={{ background: "none", border: "none", cursor: "pointer", color: "#64748b" }}>
+              <button onClick={() => setEditModal(null)} style={{ background: "none", border: "none", cursor: "pointer", color: "var(--ml-text-secondary)" }}>
                 <X size={20} />
               </button>
             </div>
 
             <form onSubmit={handleEditSave} style={{ padding: 24 }}>
               {actionError && (
-                <div style={{ padding: "10px 14px", background: "#fef2f2", border: "1px solid #fecaca", borderRadius: 8, color: "#dc2626", fontSize: 13, marginBottom: 14 }}>
+                <div style={{ padding: "10px 14px", background: "var(--ml-danger-bg)", border: "1px solid var(--ml-danger-border)", borderRadius: 8, color: "var(--ml-danger-accent)", fontSize: 13, marginBottom: 14 }}>
                   {actionError}
                 </div>
               )}
 
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 12 }}>
                 <div>
-                  <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "#334155", marginBottom: 4 }}>Meter Number *</label>
+                  <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "var(--ml-text-secondary)", marginBottom: 4 }}>Meter Number *</label>
                   <input
                     type="text"
                     required
                     value={editModal.meterNumber}
                     onChange={(e) => setEditModal({ ...editModal, meterNumber: e.target.value })}
-                    style={{ width: "100%", padding: "8px 10px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 13 }}
+                    style={{ width: "100%", padding: "8px 10px", borderRadius: 8, border: "1px solid var(--ml-input-border)", fontSize: 13 }}
                   />
                 </div>
                 <div>
-                  <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "#334155", marginBottom: 4 }}>Serial Number</label>
+                  <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "var(--ml-text-secondary)", marginBottom: 4 }}>Serial Number</label>
                   <input
                     type="text"
                     value={editModal.serialNumber}
                     onChange={(e) => setEditModal({ ...editModal, serialNumber: e.target.value })}
-                    style={{ width: "100%", padding: "8px 10px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 13 }}
+                    style={{ width: "100%", padding: "8px 10px", borderRadius: 8, border: "1px solid var(--ml-input-border)", fontSize: 13 }}
                   />
                 </div>
               </div>
 
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 12 }}>
                 <div>
-                  <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "#334155", marginBottom: 4 }}>Manufacturer</label>
+                  <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "var(--ml-text-secondary)", marginBottom: 4 }}>Manufacturer</label>
                   <input
                     type="text"
                     value={editModal.manufacturer}
                     onChange={(e) => setEditModal({ ...editModal, manufacturer: e.target.value })}
-                    style={{ width: "100%", padding: "8px 10px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 13 }}
+                    style={{ width: "100%", padding: "8px 10px", borderRadius: 8, border: "1px solid var(--ml-input-border)", fontSize: 13 }}
                   />
                 </div>
                 <div>
-                  <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "#334155", marginBottom: 4 }}>Model</label>
+                  <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "var(--ml-text-secondary)", marginBottom: 4 }}>Model</label>
                   <input
                     type="text"
                     value={editModal.model}
                     onChange={(e) => setEditModal({ ...editModal, model: e.target.value })}
-                    style={{ width: "100%", padding: "8px 10px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 13 }}
+                    style={{ width: "100%", padding: "8px 10px", borderRadius: 8, border: "1px solid var(--ml-input-border)", fontSize: 13 }}
                   />
                 </div>
               </div>
 
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 14 }}>
                 <div>
-                  <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "#334155", marginBottom: 4 }}>Meter Type</label>
+                  <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "var(--ml-text-secondary)", marginBottom: 4 }}>Meter Type</label>
                   <select
                     value={editModal.type}
                     onChange={(e) => setEditModal({ ...editModal, type: e.target.value as MeterType })}
-                    style={{ width: "100%", padding: "8px 10px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 13, background: "#fff" }}
+                    style={{ width: "100%", padding: "8px 10px", borderRadius: 8, border: "1px solid var(--ml-input-border)", fontSize: 13, background: "var(--ml-surface-card)" }}
                   >
                     <option value="Prepaid">Prepaid</option>
                     <option value="Postpaid">Postpaid</option>
@@ -2187,11 +2187,11 @@ export default function WaterMetersPage() {
                   </select>
                 </div>
                 <div>
-                  <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "#334155", marginBottom: 4 }}>Integration Type</label>
+                  <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "var(--ml-text-secondary)", marginBottom: 4 }}>Integration Type</label>
                   <select
                     value={editModal.integrationType}
                     onChange={(e) => setEditModal({ ...editModal, integrationType: e.target.value as MeterIntegrationType })}
-                    style={{ width: "100%", padding: "8px 10px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 13, background: "#fff" }}
+                    style={{ width: "100%", padding: "8px 10px", borderRadius: 8, border: "1px solid var(--ml-input-border)", fontSize: 13, background: "var(--ml-surface-card)" }}
                   >
                     <option value="ApiIntegrated">API Integrated (Auto STS Token)</option>
                     <option value="ManualToken">Manual Token Entry</option>
@@ -2200,9 +2200,9 @@ export default function WaterMetersPage() {
                 </div>
               </div>
 
-              <div style={{ background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 10, padding: 12, marginBottom: 14 }}>
+              <div style={{ background: "var(--ml-surface-tint)", border: "1px solid var(--ml-border)", borderRadius: 10, padding: 12, marginBottom: 14 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8, flexWrap: "wrap", gap: 6 }}>
-                  <label style={{ fontSize: 13, fontWeight: 700, color: "#0f172a" }}>Apartment &amp; House Number</label>
+                  <label style={{ fontSize: 13, fontWeight: 700, color: "var(--ml-text-primary)" }}>Apartment &amp; House Number</label>
                   <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                     {apartments.length > 0 && (
                       <button
@@ -2213,10 +2213,10 @@ export default function WaterMetersPage() {
                           fontSize: 11,
                           fontWeight: 700,
                           borderRadius: 6,
-                          border: "1px solid #cbd5e1",
+                          border: "1px solid var(--ml-input-border)",
                           cursor: "pointer",
-                          background: editModal.assignmentMode === "existing" ? "#0284c7" : "#fff",
-                          color: editModal.assignmentMode === "existing" ? "#fff" : "#475569",
+                          background: editModal.assignmentMode === "existing" ? "var(--ml-panel-cta-bg)" : "var(--ml-surface-card)",
+                          color: editModal.assignmentMode === "existing" ? "#fff" : "var(--ml-text-secondary)",
                         }}
                       >
                         Existing Unit
@@ -2230,10 +2230,10 @@ export default function WaterMetersPage() {
                         fontSize: 11,
                         fontWeight: 700,
                         borderRadius: 6,
-                        border: "1px solid #cbd5e1",
+                        border: "1px solid var(--ml-input-border)",
                         cursor: "pointer",
-                        background: editModal.assignmentMode === "custom" ? "#0284c7" : "#fff",
-                        color: editModal.assignmentMode === "custom" ? "#fff" : "#475569",
+                        background: editModal.assignmentMode === "custom" ? "var(--ml-panel-cta-bg)" : "var(--ml-surface-card)",
+                        color: editModal.assignmentMode === "custom" ? "#fff" : "var(--ml-text-secondary)",
                       }}
                     >
                       Set / Change Apartment &amp; House #
@@ -2247,10 +2247,10 @@ export default function WaterMetersPage() {
                           fontSize: 11,
                           fontWeight: 700,
                           borderRadius: 6,
-                          border: "1px solid #fecaca",
+                          border: "1px solid var(--ml-danger-border)",
                           cursor: "pointer",
-                          background: editModal.assignmentMode === "unassign" ? "#dc2626" : "#fff",
-                          color: editModal.assignmentMode === "unassign" ? "#fff" : "#dc2626",
+                          background: editModal.assignmentMode === "unassign" ? "#DC2626" : "var(--ml-surface-card)",
+                          color: editModal.assignmentMode === "unassign" ? "#fff" : "var(--ml-danger-accent)",
                         }}
                       >
                         Unassign
@@ -2260,7 +2260,7 @@ export default function WaterMetersPage() {
                 </div>
 
                 {editModal.assignmentMode === "keep" && (
-                  <p style={{ fontSize: 12, color: "#0369a1", margin: 0, fontWeight: 600 }}>
+                  <p style={{ fontSize: 12, color: "var(--ml-text-primary)", margin: 0, fontWeight: 600 }}>
                     Current: {editModal.meter.propertyName} · {editModal.meter.buildingName} · House/Unit {editModal.meter.unitNumber}
                   </p>
                 )}
@@ -2269,7 +2269,7 @@ export default function WaterMetersPage() {
                   <select
                     value={editModal.apartmentId}
                     onChange={(e) => setEditModal({ ...editModal, apartmentId: e.target.value })}
-                    style={{ width: "100%", padding: "8px 10px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 13, background: "#fff" }}
+                    style={{ width: "100%", padding: "8px 10px", borderRadius: 8, border: "1px solid var(--ml-input-border)", fontSize: 13, background: "var(--ml-surface-card)" }}
                   >
                     <option value="">-- Select Apartment &amp; House Number --</option>
                     {apartments.map((a) => (
@@ -2292,38 +2292,38 @@ export default function WaterMetersPage() {
                       placeholder="Apartment / Property Name"
                       value={editModal.propertyName}
                       onChange={(e) => setEditModal({ ...editModal, propertyName: e.target.value })}
-                      style={{ width: "100%", padding: "8px 10px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 13, background: "#fff" }}
+                      style={{ width: "100%", padding: "8px 10px", borderRadius: 8, border: "1px solid var(--ml-input-border)", fontSize: 13, background: "var(--ml-surface-card)" }}
                     />
                     <input
                       type="text"
                       placeholder="Building / Block (opt.)"
                       value={editModal.buildingName}
                       onChange={(e) => setEditModal({ ...editModal, buildingName: e.target.value })}
-                      style={{ width: "100%", padding: "8px 10px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 13, background: "#fff" }}
+                      style={{ width: "100%", padding: "8px 10px", borderRadius: 8, border: "1px solid var(--ml-input-border)", fontSize: 13, background: "var(--ml-surface-card)" }}
                     />
                     <input
                       type="text"
                       placeholder="House / Unit #"
                       value={editModal.unitNumber}
                       onChange={(e) => setEditModal({ ...editModal, unitNumber: e.target.value })}
-                      style={{ width: "100%", padding: "8px 10px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 13, background: "#fff" }}
+                      style={{ width: "100%", padding: "8px 10px", borderRadius: 8, border: "1px solid var(--ml-input-border)", fontSize: 13, background: "var(--ml-surface-card)" }}
                     />
                   </div>
                 )}
 
                 {editModal.assignmentMode === "unassign" && (
-                  <p style={{ fontSize: 12, color: "#dc2626", margin: 0 }}>Meter will be unassigned from its current apartment &amp; house.</p>
+                  <p style={{ fontSize: 12, color: "var(--ml-danger-accent)", margin: 0 }}>Meter will be unassigned from its current apartment &amp; house.</p>
                 )}
               </div>
 
               <div style={{ marginBottom: 12 }}>
-                <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "#334155", marginBottom: 4 }}>
+                <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "var(--ml-text-secondary)", marginBottom: 4 }}>
                   Tariff Override (KES / m³)
                 </label>
                 <select
                   value={editModal.tariffId}
                   onChange={(e) => setEditModal({ ...editModal, tariffId: e.target.value })}
-                  style={{ width: "100%", padding: "8px 10px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 13, background: "#fff" }}
+                  style={{ width: "100%", padding: "8px 10px", borderRadius: 8, border: "1px solid var(--ml-input-border)", fontSize: 13, background: "var(--ml-surface-card)" }}
                 >
                   <option value="">Auto-resolve from Apartment / Property / Global Tariff</option>
                   {tariffs.map((t) => (
@@ -2335,12 +2335,12 @@ export default function WaterMetersPage() {
               </div>
 
               <div style={{ marginBottom: 16 }}>
-                <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "#334155", marginBottom: 4 }}>Notes</label>
+                <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "var(--ml-text-secondary)", marginBottom: 4 }}>Notes</label>
                 <textarea
                   rows={2}
                   value={editModal.notes}
                   onChange={(e) => setEditModal({ ...editModal, notes: e.target.value })}
-                  style={{ width: "100%", padding: "8px 10px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 13 }}
+                  style={{ width: "100%", padding: "8px 10px", borderRadius: 8, border: "1px solid var(--ml-input-border)", fontSize: 13 }}
                 />
               </div>
 
@@ -2348,14 +2348,14 @@ export default function WaterMetersPage() {
                 <button
                   type="button"
                   onClick={() => setEditModal(null)}
-                  style={{ padding: "9px 16px", background: "#f1f5f9", border: "none", borderRadius: 8, fontWeight: 600, color: "#475569", cursor: "pointer" }}
+                  style={{ padding: "9px 16px", background: "var(--ml-surface-soft)", border: "none", borderRadius: 8, fontWeight: 600, color: "var(--ml-text-secondary)", cursor: "pointer" }}
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  style={{ padding: "9px 20px", background: "#4338ca", border: "none", borderRadius: 8, fontWeight: 600, color: "#fff", cursor: "pointer" }}
+                  style={{ padding: "9px 20px", background: "var(--ml-navy-cta-bg)", border: "none", borderRadius: 8, fontWeight: 600, color: "#fff", cursor: "pointer" }}
                 >
                   {submitting ? "Saving..." : "Save Meter"}
                 </button>
@@ -2368,32 +2368,32 @@ export default function WaterMetersPage() {
       {/* Modal: STS Contract Info & Sync */}
       {stsModal && (
         <div style={{ position: "fixed", inset: 0, background: "rgba(15,23,42,0.6)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000, padding: 16 }}>
-          <div className="responsive-modal" style={{ background: "#fff", borderRadius: 16, maxWidth: 480, width: "100%", padding: 24 }}>
+          <div className="responsive-modal" style={{ background: "var(--ml-surface-card)", borderRadius: 16, maxWidth: 480, width: "100%", padding: 24 }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
-              <h2 style={{ fontSize: 17, fontWeight: 800, margin: 0, color: "#0f172a" }}>
+              <h2 style={{ fontSize: 17, fontWeight: 800, margin: 0, color: "var(--ml-text-primary)" }}>
                 STS Hardware Contract — {stsModal.meterNumber}
               </h2>
-              <button onClick={() => setStsModal(null)} style={{ background: "none", border: "none", cursor: "pointer", color: "#64748b" }}>
+              <button onClick={() => setStsModal(null)} style={{ background: "none", border: "none", cursor: "pointer", color: "var(--ml-text-secondary)" }}>
                 <X size={18} />
               </button>
             </div>
             {stsModal.loading ? (
-              <div style={{ padding: 24, textAlign: "center", color: "#64748b", fontSize: 13 }}>Querying STS API...</div>
+              <div style={{ padding: 24, textAlign: "center", color: "var(--ml-text-secondary)", fontSize: 13 }}>Querying STS API...</div>
             ) : (
               <>
                 {stsModal.syncSuccess && (
-                  <div style={{ padding: "10px 12px", background: "#ecfdf5", border: "1px solid #a7f3d0", borderRadius: 8, color: "#059669", fontSize: 13, marginBottom: 12 }}>
+                  <div style={{ padding: "10px 12px", background: "var(--ml-success-bg)", border: "1px solid var(--ml-success-border)", borderRadius: 8, color: "var(--ml-success)", fontSize: 13, marginBottom: 12 }}>
                     {stsModal.syncSuccess}
                   </div>
                 )}
                 {stsModal.error && (
-                  <div style={{ padding: "10px 12px", background: "#fef2f2", border: "1px solid #fecaca", borderRadius: 8, color: "#b91c1c", fontSize: 13, marginBottom: 12 }}>
+                  <div style={{ padding: "10px 12px", background: "var(--ml-danger-bg)", border: "1px solid var(--ml-danger-border)", borderRadius: 8, color: "var(--ml-danger)", fontSize: 13, marginBottom: 12 }}>
                     {stsModal.error}
                   </div>
                 )}
                 {stsModal.contract && (
-                  <div style={{ background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 10, padding: 14, fontSize: 13, marginBottom: 14 }}>
-                    <pre style={{ margin: 0, whiteSpace: "pre-wrap", wordBreak: "break-word", fontFamily: "monospace", fontSize: 12, color: "#0f172a" }}>
+                  <div style={{ background: "var(--ml-surface-tint)", border: "1px solid var(--ml-border)", borderRadius: 10, padding: 14, fontSize: 13, marginBottom: 14 }}>
+                    <pre style={{ margin: 0, whiteSpace: "pre-wrap", wordBreak: "break-word", fontFamily: "monospace", fontSize: 12, color: "var(--ml-text-primary)" }}>
                       {JSON.stringify(stsModal.contract, null, 2)}
                     </pre>
                   </div>
@@ -2402,14 +2402,14 @@ export default function WaterMetersPage() {
                   <button
                     type="button"
                     onClick={() => handleSyncToSts(stsModal.meterNumber)}
-                    style={{ padding: "9px 14px", borderRadius: 8, border: "none", background: "#0284c7", color: "#fff", fontSize: 13, fontWeight: 700, cursor: "pointer" }}
+                    style={{ padding: "9px 14px", borderRadius: 8, border: "none", background: "var(--ml-panel-cta-bg)", color: "#fff", fontSize: 13, fontWeight: 700, cursor: "pointer" }}
                   >
                     Register / Sync to STS 9094
                   </button>
                   <button
                     type="button"
                     onClick={() => setStsModal(null)}
-                    style={{ padding: "9px 14px", borderRadius: 8, border: "none", background: "#f1f5f9", color: "#475569", fontSize: 13, fontWeight: 600, cursor: "pointer" }}
+                    style={{ padding: "9px 14px", borderRadius: 8, border: "none", background: "var(--ml-surface-soft)", color: "var(--ml-text-secondary)", fontSize: 13, fontWeight: 600, cursor: "pointer" }}
                   >
                     Close
                   </button>

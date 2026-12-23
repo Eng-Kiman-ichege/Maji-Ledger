@@ -149,10 +149,10 @@ export default function RentPaymentsPage() {
         }}
       >
         <div>
-          <h1 style={{ fontSize: 24, fontWeight: 800, color: "#0f172a", margin: 0 }}>
+          <h1 style={{ fontSize: 24, fontWeight: 800, color: "var(--ml-text-primary)", margin: 0 }}>
             Rent Payments & Collections
           </h1>
-          <p style={{ color: "#64748b", fontSize: 14, margin: "4px 0 0" }}>
+          <p style={{ color: "var(--ml-text-secondary)", fontSize: 14, margin: "4px 0 0" }}>
             Record tenant rent receipts, manage FIFO debt allocations, and track credits.
           </p>
         </div>
@@ -168,14 +168,14 @@ export default function RentPaymentsPage() {
             alignItems: "center",
             gap: 8,
             padding: "10px 18px",
-            background: "var(--gradient-brand, #0284c7)",
+            background: "var(--gradient-brand, var(--ml-accent-link))",
             border: "none",
             borderRadius: 10,
             color: "#ffffff",
             fontSize: 13,
             fontWeight: 600,
             cursor: "pointer",
-            boxShadow: "0 2px 8px -1px rgba(2, 132, 199, 0.4)",
+            boxShadow: "0 2px 8px -1px rgba(11,37,69,0.4)",
           }}
         >
           <Plus size={16} />
@@ -189,16 +189,16 @@ export default function RentPaymentsPage() {
           display: "flex",
           gap: 12,
           marginBottom: 20,
-          background: "#ffffff",
+          background: "var(--ml-surface-card)",
           padding: 14,
           borderRadius: 12,
-          border: "1px solid #e2e8f0",
+          border: "1px solid var(--ml-border)",
           alignItems: "center",
           flexWrap: "wrap",
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 8, flex: 1, minWidth: 240 }}>
-          <Search size={16} color="#94a3b8" />
+          <Search size={16} color="var(--ml-text-dim)" />
           <input
             type="text"
             placeholder="Search receipt, payment ref, M-Pesa code, tenant..."
@@ -209,7 +209,7 @@ export default function RentPaymentsPage() {
               border: "none",
               outline: "none",
               fontSize: 13,
-              color: "#0f172a",
+              color: "var(--ml-text-primary)",
             }}
           />
         </div>
@@ -220,10 +220,10 @@ export default function RentPaymentsPage() {
           style={{
             padding: "8px 12px",
             borderRadius: 8,
-            border: "1px solid #cbd5e1",
+            border: "1px solid var(--ml-input-border)",
             fontSize: 13,
-            color: "#334155",
-            background: "#ffffff",
+            color: "var(--ml-text-secondary)",
+            background: "var(--ml-surface-card)",
           }}
         >
           <option value="">All Methods</option>
@@ -237,16 +237,16 @@ export default function RentPaymentsPage() {
       {/* Table */}
       <div
         style={{
-          background: "#ffffff",
+          background: "var(--ml-surface-card)",
           borderRadius: 14,
-          border: "1px solid #e2e8f0",
+          border: "1px solid var(--ml-border)",
           overflow: "hidden",
         }}
       >
         <div style={{ overflowX: "auto" }}>
           <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left", fontSize: 13 }}>
             <thead>
-              <tr style={{ background: "#f8fafc", borderBottom: "1px solid #e2e8f0", color: "#64748b" }}>
+              <tr style={{ background: "var(--ml-surface-tint)", borderBottom: "1px solid var(--ml-border)", color: "var(--ml-text-secondary)" }}>
                 <th style={{ padding: "12px 16px", fontWeight: 600 }}>Receipt #</th>
                 <th style={{ padding: "12px 16px", fontWeight: 600 }}>Payment Ref</th>
                 <th style={{ padding: "12px 16px", fontWeight: 600 }}>Tenant & Unit</th>
@@ -262,41 +262,41 @@ export default function RentPaymentsPage() {
               {filteredPayments.map((p) => {
                 const isConfirmed = p.paymentStatus === "Confirmed";
                 return (
-                  <tr key={p.id} style={{ borderBottom: "1px solid #f1f5f9" }}>
-                    <td style={{ padding: "14px 16px", fontWeight: 700, color: "#0284c7" }}>
+                  <tr key={p.id} style={{ borderBottom: "1px solid var(--ml-surface-soft)" }}>
+                    <td style={{ padding: "14px 16px", fontWeight: 700, color: "var(--ml-accent-link)" }}>
                       {p.receiptNumber}
                     </td>
-                    <td style={{ padding: "14px 16px", color: "#334155", fontFamily: "monospace" }}>
+                    <td style={{ padding: "14px 16px", color: "var(--ml-text-secondary)", fontFamily: "monospace" }}>
                       {p.paymentReference}
                     </td>
-                    <td style={{ padding: "14px 16px", color: "#334155" }}>
+                    <td style={{ padding: "14px 16px", color: "var(--ml-text-secondary)" }}>
                       <div style={{ fontWeight: 600 }}>{p.tenantName}</div>
-                      <div style={{ fontSize: 11, color: "#64748b" }}>
+                      <div style={{ fontSize: 11, color: "var(--ml-text-secondary)" }}>
                         Unit {p.unitNumber} • {p.propertyName}
                       </div>
                     </td>
-                    <td style={{ padding: "14px 16px", color: "#334155" }}>
+                    <td style={{ padding: "14px 16px", color: "var(--ml-text-secondary)" }}>
                       <div style={{ fontWeight: 600 }}>{p.paymentMethod}</div>
                       {p.transactionReference && (
-                        <div style={{ fontSize: 11, color: "#059669", fontFamily: "monospace" }}>
+                        <div style={{ fontSize: 11, color: "var(--ml-success)", fontFamily: "monospace" }}>
                           {p.transactionReference}
                         </div>
                       )}
                     </td>
-                    <td style={{ padding: "14px 16px", color: "#64748b" }}>
+                    <td style={{ padding: "14px 16px", color: "var(--ml-text-secondary)" }}>
                       {new Date(p.paymentDate).toLocaleDateString("en-KE", {
                         day: "numeric",
                         month: "short",
                         year: "numeric",
                       })}
                     </td>
-                    <td style={{ padding: "14px 16px", textAlign: "right", fontWeight: 700, color: "#0f172a" }}>
+                    <td style={{ padding: "14px 16px", textAlign: "right", fontWeight: 700, color: "var(--ml-text-primary)" }}>
                       {formatKes(p.amount)}
                     </td>
-                    <td style={{ padding: "14px 16px", textAlign: "right", color: "#059669", fontWeight: 600 }}>
+                    <td style={{ padding: "14px 16px", textAlign: "right", color: "var(--ml-success)", fontWeight: 600 }}>
                       {formatKes(p.amountAllocated)}
                       {p.unallocatedAmount > 0 && (
-                        <div style={{ fontSize: 11, color: "#ea580c" }}>
+                        <div style={{ fontSize: 11, color: "var(--ml-amber-text)" }}>
                           +{formatKes(p.unallocatedAmount)} credit
                         </div>
                       )}
@@ -308,9 +308,9 @@ export default function RentPaymentsPage() {
                           fontWeight: 700,
                           padding: "3px 8px",
                           borderRadius: 6,
-                          background: isConfirmed ? "#ecfdf5" : "#fef2f2",
-                          color: isConfirmed ? "#059669" : "#dc2626",
-                          border: isConfirmed ? "1px solid #a7f3d0" : "1px solid #fecaca",
+                          background: isConfirmed ? "var(--ml-success-bg)" : "var(--ml-danger-bg)",
+                          color: isConfirmed ? "var(--ml-success)" : "var(--ml-danger-accent)",
+                          border: isConfirmed ? "1px solid var(--ml-success-border)" : "1px solid var(--ml-danger-border)",
                         }}
                       >
                         {p.paymentStatus}
@@ -326,10 +326,10 @@ export default function RentPaymentsPage() {
                           }}
                           style={{
                             padding: "4px 8px",
-                            background: "#fee2e2",
-                            border: "1px solid #fecaca",
+                            background: "var(--ml-danger-bg)",
+                            border: "1px solid var(--ml-danger-border)",
                             borderRadius: 6,
-                            color: "#dc2626",
+                            color: "var(--ml-danger-accent)",
                             fontSize: 11,
                             fontWeight: 600,
                             cursor: "pointer",
@@ -344,7 +344,7 @@ export default function RentPaymentsPage() {
               })}
               {filteredPayments.length === 0 && (
                 <tr>
-                  <td colSpan={9} style={{ padding: 32, textAlign: "center", color: "#94a3b8" }}>
+                  <td colSpan={9} style={{ padding: 32, textAlign: "center", color: "var(--ml-text-dim)" }}>
                     {loading ? "Loading payments..." : "No rent payments recorded yet."}
                   </td>
                 </tr>
@@ -371,7 +371,7 @@ export default function RentPaymentsPage() {
         >
           <div
             style={{
-              background: "#ffffff",
+              background: "var(--ml-surface-card)",
               borderRadius: 16,
               width: "100%",
               maxWidth: 520,
@@ -381,10 +381,10 @@ export default function RentPaymentsPage() {
               overflowY: "auto",
             }}
           >
-            <h2 style={{ fontSize: 18, fontWeight: 800, color: "#0f172a", margin: 0 }}>
+            <h2 style={{ fontSize: 18, fontWeight: 800, color: "var(--ml-text-primary)", margin: 0 }}>
               Record Rent Payment
             </h2>
-            <p style={{ fontSize: 13, color: "#64748b", margin: "4px 0 20px" }}>
+            <p style={{ fontSize: 13, color: "var(--ml-text-secondary)", margin: "4px 0 20px" }}>
               Applies payment automatically to oldest outstanding rent charges. Overpayments become tenant credit.
             </p>
 
@@ -392,10 +392,10 @@ export default function RentPaymentsPage() {
               <div
                 style={{
                   padding: "10px 14px",
-                  background: "#fef2f2",
-                  border: "1px solid #fecaca",
+                  background: "var(--ml-danger-bg)",
+                  border: "1px solid var(--ml-danger-border)",
                   borderRadius: 8,
-                  color: "#991b1b",
+                  color: "var(--ml-danger)",
                   fontSize: 13,
                   marginBottom: 16,
                 }}
@@ -409,16 +409,16 @@ export default function RentPaymentsPage() {
                 <div
                   style={{
                     padding: 16,
-                    background: "#ecfdf5",
-                    border: "1px solid #a7f3d0",
+                    background: "var(--ml-success-bg)",
+                    border: "1px solid var(--ml-success-border)",
                     borderRadius: 10,
                     marginBottom: 16,
                   }}
                 >
-                  <div style={{ fontWeight: 700, color: "#065f46", fontSize: 14, marginBottom: 8 }}>
+                  <div style={{ fontWeight: 700, color: "var(--ml-success)", fontSize: 14, marginBottom: 8 }}>
                     Payment Recorded Successfully!
                   </div>
-                  <div style={{ fontSize: 13, color: "#047857", lineHeight: 1.6 }}>
+                  <div style={{ fontSize: 13, color: "var(--ml-success)", lineHeight: 1.6 }}>
                     Receipt Number: <strong>{paymentSuccess.receiptNumber}</strong>
                     <br />
                     Payment Reference: <strong>{paymentSuccess.paymentReference}</strong>
@@ -439,7 +439,7 @@ export default function RentPaymentsPage() {
                   style={{
                     width: "100%",
                     padding: "10px 16px",
-                    background: "var(--gradient-brand, #0284c7)",
+                    background: "var(--gradient-brand, var(--ml-accent-link))",
                     color: "#ffffff",
                     border: "none",
                     borderRadius: 8,
@@ -453,7 +453,7 @@ export default function RentPaymentsPage() {
             ) : (
               <form onSubmit={handleRecordPayment}>
                 <div style={{ marginBottom: 14 }}>
-                  <label style={{ display: "block", fontSize: 12, fontWeight: 700, color: "#334155", marginBottom: 6 }}>
+                  <label style={{ display: "block", fontSize: 12, fontWeight: 700, color: "var(--ml-text-secondary)", marginBottom: 6 }}>
                     Active Lease / Unit *
                   </label>
                   <select
@@ -464,9 +464,9 @@ export default function RentPaymentsPage() {
                       width: "100%",
                       padding: "9px 12px",
                       borderRadius: 8,
-                      border: "1px solid #cbd5e1",
+                      border: "1px solid var(--ml-input-border)",
                       fontSize: 14,
-                      background: "#ffffff",
+                      background: "var(--ml-surface-card)",
                     }}
                   >
                     <option value="">Select Tenancy...</option>
@@ -480,7 +480,7 @@ export default function RentPaymentsPage() {
 
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 14 }}>
                   <div>
-                    <label style={{ display: "block", fontSize: 12, fontWeight: 700, color: "#334155", marginBottom: 6 }}>
+                    <label style={{ display: "block", fontSize: 12, fontWeight: 700, color: "var(--ml-text-secondary)", marginBottom: 6 }}>
                       Amount (KES) *
                     </label>
                     <input
@@ -495,13 +495,13 @@ export default function RentPaymentsPage() {
                         width: "100%",
                         padding: "9px 12px",
                         borderRadius: 8,
-                        border: "1px solid #cbd5e1",
+                        border: "1px solid var(--ml-input-border)",
                         fontSize: 14,
                       }}
                     />
                   </div>
                   <div>
-                    <label style={{ display: "block", fontSize: 12, fontWeight: 700, color: "#334155", marginBottom: 6 }}>
+                    <label style={{ display: "block", fontSize: 12, fontWeight: 700, color: "var(--ml-text-secondary)", marginBottom: 6 }}>
                       Payment Method *
                     </label>
                     <select
@@ -511,9 +511,9 @@ export default function RentPaymentsPage() {
                         width: "100%",
                         padding: "9px 12px",
                         borderRadius: 8,
-                        border: "1px solid #cbd5e1",
+                        border: "1px solid var(--ml-input-border)",
                         fontSize: 14,
-                        background: "#ffffff",
+                        background: "var(--ml-surface-card)",
                       }}
                     >
                       <option value="Mpesa">M-Pesa</option>
@@ -526,7 +526,7 @@ export default function RentPaymentsPage() {
 
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 14 }}>
                   <div>
-                    <label style={{ display: "block", fontSize: 12, fontWeight: 700, color: "#334155", marginBottom: 6 }}>
+                    <label style={{ display: "block", fontSize: 12, fontWeight: 700, color: "var(--ml-text-secondary)", marginBottom: 6 }}>
                       Payment Date *
                     </label>
                     <input
@@ -538,13 +538,13 @@ export default function RentPaymentsPage() {
                         width: "100%",
                         padding: "9px 12px",
                         borderRadius: 8,
-                        border: "1px solid #cbd5e1",
+                        border: "1px solid var(--ml-input-border)",
                         fontSize: 14,
                       }}
                     />
                   </div>
                   <div>
-                    <label style={{ display: "block", fontSize: 12, fontWeight: 700, color: "#334155", marginBottom: 6 }}>
+                    <label style={{ display: "block", fontSize: 12, fontWeight: 700, color: "var(--ml-text-secondary)", marginBottom: 6 }}>
                       Transaction Ref (M-Pesa / Bank)
                     </label>
                     <input
@@ -556,7 +556,7 @@ export default function RentPaymentsPage() {
                         width: "100%",
                         padding: "9px 12px",
                         borderRadius: 8,
-                        border: "1px solid #cbd5e1",
+                        border: "1px solid var(--ml-input-border)",
                         fontSize: 14,
                         fontFamily: "monospace",
                       }}
@@ -566,7 +566,7 @@ export default function RentPaymentsPage() {
 
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 14 }}>
                   <div>
-                    <label style={{ display: "block", fontSize: 12, fontWeight: 700, color: "#334155", marginBottom: 6 }}>
+                    <label style={{ display: "block", fontSize: 12, fontWeight: 700, color: "var(--ml-text-secondary)", marginBottom: 6 }}>
                       Payer Name
                     </label>
                     <input
@@ -578,13 +578,13 @@ export default function RentPaymentsPage() {
                         width: "100%",
                         padding: "9px 12px",
                         borderRadius: 8,
-                        border: "1px solid #cbd5e1",
+                        border: "1px solid var(--ml-input-border)",
                         fontSize: 14,
                       }}
                     />
                   </div>
                   <div>
-                    <label style={{ display: "block", fontSize: 12, fontWeight: 700, color: "#334155", marginBottom: 6 }}>
+                    <label style={{ display: "block", fontSize: 12, fontWeight: 700, color: "var(--ml-text-secondary)", marginBottom: 6 }}>
                       Payer Phone
                     </label>
                     <input
@@ -596,7 +596,7 @@ export default function RentPaymentsPage() {
                         width: "100%",
                         padding: "9px 12px",
                         borderRadius: 8,
-                        border: "1px solid #cbd5e1",
+                        border: "1px solid var(--ml-input-border)",
                         fontSize: 14,
                       }}
                     />
@@ -604,7 +604,7 @@ export default function RentPaymentsPage() {
                 </div>
 
                 <div style={{ marginBottom: 20 }}>
-                  <label style={{ display: "block", fontSize: 12, fontWeight: 700, color: "#334155", marginBottom: 6 }}>
+                  <label style={{ display: "block", fontSize: 12, fontWeight: 700, color: "var(--ml-text-secondary)", marginBottom: 6 }}>
                     Notes / Remarks
                   </label>
                   <input
@@ -616,7 +616,7 @@ export default function RentPaymentsPage() {
                       width: "100%",
                       padding: "9px 12px",
                       borderRadius: 8,
-                      border: "1px solid #cbd5e1",
+                      border: "1px solid var(--ml-input-border)",
                       fontSize: 14,
                     }}
                   />
@@ -628,10 +628,10 @@ export default function RentPaymentsPage() {
                     onClick={() => setShowModal(false)}
                     style={{
                       padding: "9px 16px",
-                      background: "#f1f5f9",
+                      background: "var(--ml-surface-soft)",
                       border: "none",
                       borderRadius: 8,
-                      color: "#475569",
+                      color: "var(--ml-text-secondary)",
                       fontWeight: 600,
                       cursor: "pointer",
                     }}
@@ -643,7 +643,7 @@ export default function RentPaymentsPage() {
                     disabled={submitting}
                     style={{
                       padding: "9px 18px",
-                      background: "var(--gradient-brand, #0284c7)",
+                      background: "var(--gradient-brand, var(--ml-accent-link))",
                       color: "#ffffff",
                       border: "none",
                       borderRadius: 8,
@@ -677,17 +677,17 @@ export default function RentPaymentsPage() {
         >
           <div
             style={{
-              background: "#ffffff",
+              background: "var(--ml-surface-card)",
               borderRadius: 16,
               width: "100%",
               maxWidth: 440,
               padding: 24,
             }}
           >
-            <h2 style={{ fontSize: 18, fontWeight: 800, color: "#dc2626", margin: 0 }}>
+            <h2 style={{ fontSize: 18, fontWeight: 800, color: "var(--ml-danger-accent)", margin: 0 }}>
               Reverse Payment {reversingPayment.receiptNumber}
             </h2>
-            <p style={{ fontSize: 13, color: "#64748b", margin: "6px 0 16px" }}>
+            <p style={{ fontSize: 13, color: "var(--ml-text-secondary)", margin: "6px 0 16px" }}>
               Reversing this payment of <strong>{formatKes(reversingPayment.amount)}</strong> will undo all charge allocations and recalculate tenant balances as unpaid.
             </p>
 
@@ -695,10 +695,10 @@ export default function RentPaymentsPage() {
               <div
                 style={{
                   padding: "10px 14px",
-                  background: "#fef2f2",
-                  border: "1px solid #fecaca",
+                  background: "var(--ml-danger-bg)",
+                  border: "1px solid var(--ml-danger-border)",
                   borderRadius: 8,
-                  color: "#991b1b",
+                  color: "var(--ml-danger)",
                   fontSize: 13,
                   marginBottom: 16,
                 }}
@@ -709,7 +709,7 @@ export default function RentPaymentsPage() {
 
             <form onSubmit={handleReverse}>
               <div style={{ marginBottom: 20 }}>
-                <label style={{ display: "block", fontSize: 12, fontWeight: 700, color: "#334155", marginBottom: 6 }}>
+                <label style={{ display: "block", fontSize: 12, fontWeight: 700, color: "var(--ml-text-secondary)", marginBottom: 6 }}>
                   Reversal Reason *
                 </label>
                 <textarea
@@ -722,7 +722,7 @@ export default function RentPaymentsPage() {
                     width: "100%",
                     padding: "9px 12px",
                     borderRadius: 8,
-                    border: "1px solid #cbd5e1",
+                    border: "1px solid var(--ml-input-border)",
                     fontSize: 14,
                   }}
                 />
@@ -734,10 +734,10 @@ export default function RentPaymentsPage() {
                   onClick={() => setReversingPayment(null)}
                   style={{
                     padding: "9px 16px",
-                    background: "#f1f5f9",
+                    background: "var(--ml-surface-soft)",
                     border: "none",
                     borderRadius: 8,
-                    color: "#475569",
+                    color: "var(--ml-text-secondary)",
                     fontWeight: 600,
                     cursor: "pointer",
                   }}
@@ -749,7 +749,7 @@ export default function RentPaymentsPage() {
                   disabled={reversing}
                   style={{
                     padding: "9px 18px",
-                    background: "#dc2626",
+                    background: "var(--ml-danger-accent)",
                     color: "#ffffff",
                     border: "none",
                     borderRadius: 8,

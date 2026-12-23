@@ -259,17 +259,24 @@ public class GetIntegrationStatusHandler : IRequestHandler<GetIntegrationStatusQ
             DateTime.UtcNow));
 
         // SMS gateway status
+        var smsTypeName = _smsGatewayService?.GetType().Name ?? string.Empty;
         var smsLive = _smsGatewayService != null &&
-                      !_smsGatewayService.GetType().Name.Contains("Placeholder", StringComparison.OrdinalIgnoreCase);
+                      !smsTypeName.Contains("Placeholder", StringComparison.OrdinalIgnoreCase);
+        var isAdvanta = smsTypeName.Contains("Advanta", StringComparison.OrdinalIgnoreCase);
+        var smsProviderTitle = !smsLive
+            ? "SMS Token Gateway (Advanta Africa / Africa's Talking)"
+            : isAdvanta
+                ? "Advanta Africa SMS Gateway"
+                : "Africa's Talking SMS Gateway";
         var smsCount = await _db.SmsDeliveryRecords.AsNoTracking().CountAsync(ct);
         list.Add(new IntegrationStatusDto(
-            "Africa's Talking / SMS Gateway",
+            smsProviderTitle,
             "Messaging Service",
             smsLive ? "Operational" : "Placeholder",
             smsLive ? "Configured" : "Sandbox",
             smsLive
-                ? $"Live Africa's Talking SMS adapter active · {smsCount} logged dispatches"
-                : $"Simulated mode (set SmsGateway:Enabled = true and add Username/ApiKey in User Secrets) · {smsCount} logged",
+                ? $"Live {(isAdvanta ? "Advanta Africa Bulk SMS" : "Africa's Talking SMS")} adapter active · {smsCount} logged dispatches"
+                : $"Simulated mode (set SmsGateway:Enabled = true with Provider = AdvantaAfrica, PartnerId, SenderId, ApiKey in User Secrets) · {smsCount} logged",
             DateTime.UtcNow));
 
         // STS Token Vending Engine status

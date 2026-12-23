@@ -116,10 +116,10 @@ export default function StsLiveVendingPanel({ onTokenIssued }: { onTokenIssued?:
   return (
     <div
       style={{
-        background: "#ffffff",
+        background: "var(--ml-surface-card)",
         borderRadius: 18,
-        border: "1px solid #bae6fd",
-        boxShadow: "0 8px 24px -6px rgba(2, 132, 199, 0.14)",
+        border: "1px solid var(--ml-input-border)",
+        boxShadow: "0 8px 24px -6px rgba(11,37,69,0.14)",
         padding: 24,
       }}
     >
@@ -132,7 +132,7 @@ export default function StsLiveVendingPanel({ onTokenIssued }: { onTokenIssued?:
           gap: 12,
           marginBottom: 18,
           paddingBottom: 14,
-          borderBottom: "1px solid #f1f5f9",
+          borderBottom: "1px solid var(--ml-surface-soft)",
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
@@ -141,7 +141,7 @@ export default function StsLiveVendingPanel({ onTokenIssued }: { onTokenIssued?:
               width: 38,
               height: 38,
               borderRadius: 10,
-              background: "linear-gradient(135deg, #0284c7, #0ea5e9)",
+              background: "linear-gradient(135deg, #0B2545, #12345C)",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -151,10 +151,10 @@ export default function StsLiveVendingPanel({ onTokenIssued }: { onTokenIssued?:
             <Zap size={18} />
           </div>
           <div>
-            <h2 style={{ fontSize: 16, fontWeight: 800, color: "#0f172a", margin: 0 }}>
+            <h2 style={{ fontSize: 16, fontWeight: 800, color: "var(--ml-text-primary)", margin: 0 }}>
               Direct STS Token Vending &amp; Maintenance
             </h2>
-            <p style={{ fontSize: 12, color: "#64748b", margin: "2px 0 0" }}>
+            <p style={{ fontSize: 12, color: "var(--ml-text-secondary)", margin: "2px 0 0" }}>
               Generate recharge, clear-credit, and clear-tamper 20-digit STS tokens directly from MajiLedger
             </p>
           </div>
@@ -166,9 +166,9 @@ export default function StsLiveVendingPanel({ onTokenIssued }: { onTokenIssued?:
             borderRadius: 20,
             fontSize: 11,
             fontWeight: 800,
-            background: isLive ? "#ecfdf5" : "#fffbeb",
-            color: isLive ? "#059669" : "#d97706",
-            border: `1px solid ${isLive ? "#a7f3d0" : "#fde68a"}`,
+            background: isLive ? "var(--ml-success-bg)" : "var(--ml-cream)",
+            color: isLive ? "var(--ml-success)" : "var(--ml-amber-text)",
+            border: `1px solid ${isLive ? "var(--ml-success-border)" : "#F2A93B"}`,
           }}
         >
           {isLive ? "● Live STS API Connected" : "● Placeholder Mode"}
@@ -182,10 +182,10 @@ export default function StsLiveVendingPanel({ onTokenIssued }: { onTokenIssued?:
             alignItems: "center",
             gap: 8,
             padding: "10px 14px",
-            background: "#fef2f2",
-            border: "1px solid #fecaca",
+            background: "var(--ml-danger-bg)",
+            border: "1px solid var(--ml-danger-border)",
             borderRadius: 10,
-            color: "#b91c1c",
+            color: "var(--ml-danger)",
             fontSize: 13,
             marginBottom: 16,
           }}
@@ -206,21 +206,21 @@ export default function StsLiveVendingPanel({ onTokenIssued }: { onTokenIssued?:
         <form
           onSubmit={handleVend}
           style={{
-            background: "#f8fafc",
+            background: "var(--ml-surface-tint)",
             borderRadius: 14,
             padding: 18,
-            border: "1px solid #e2e8f0",
+            border: "1px solid var(--ml-border)",
             display: "flex",
             flexDirection: "column",
             gap: 12,
           }}
         >
-          <div style={{ fontSize: 12, fontWeight: 800, color: "#0369a1", textTransform: "uppercase", letterSpacing: "0.06em" }}>
+          <div style={{ fontSize: 12, fontWeight: 800, color: "var(--ml-text-primary)", textTransform: "uppercase", letterSpacing: "0.06em" }}>
             1. Vend Water Recharge Token
           </div>
 
           <div>
-            <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "#334155", marginBottom: 4 }}>
+            <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "var(--ml-text-secondary)", marginBottom: 4 }}>
               Meter Code *
             </label>
             <div style={{ display: "flex", gap: 8 }}>
@@ -234,11 +234,11 @@ export default function StsLiveVendingPanel({ onTokenIssued }: { onTokenIssued?:
                   flex: 1,
                   padding: "9px 12px",
                   borderRadius: 8,
-                  border: "1.5px solid #cbd5e1",
+                  border: "1.5px solid var(--ml-input-border)",
                   fontSize: 13,
                   fontFamily: "monospace",
-                  background: "#fff",
-                  color: "#0f172a",
+                  background: "var(--ml-surface-card)",
+                  color: "var(--ml-text-primary)",
                 }}
               />
               {meters.length > 0 && (
@@ -250,10 +250,10 @@ export default function StsLiveVendingPanel({ onTokenIssued }: { onTokenIssued?:
                   style={{
                     padding: "9px 10px",
                     borderRadius: 8,
-                    border: "1.5px solid #cbd5e1",
+                    border: "1.5px solid var(--ml-input-border)",
                     fontSize: 12,
-                    background: "#fff",
-                    color: "#334155",
+                    background: "var(--ml-surface-card)",
+                    color: "var(--ml-text-secondary)",
                     maxWidth: 150,
                   }}
                 >
@@ -270,7 +270,7 @@ export default function StsLiveVendingPanel({ onTokenIssued }: { onTokenIssued?:
 
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
             <div>
-              <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "#334155", marginBottom: 4 }}>
+              <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "var(--ml-text-secondary)", marginBottom: 4 }}>
                 Vend By
               </label>
               <select
@@ -280,10 +280,10 @@ export default function StsLiveVendingPanel({ onTokenIssued }: { onTokenIssued?:
                   width: "100%",
                   padding: "9px 10px",
                   borderRadius: 8,
-                  border: "1.5px solid #cbd5e1",
+                  border: "1.5px solid var(--ml-input-border)",
                   fontSize: 13,
-                  background: "#fff",
-                  color: "#0f172a",
+                  background: "var(--ml-surface-card)",
+                  color: "var(--ml-text-primary)",
                 }}
               >
                 <option value={1}>Quantity (m³)</option>
@@ -291,7 +291,7 @@ export default function StsLiveVendingPanel({ onTokenIssued }: { onTokenIssued?:
               </select>
             </div>
             <div>
-              <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "#334155", marginBottom: 4 }}>
+              <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "var(--ml-text-secondary)", marginBottom: 4 }}>
                 {vendingType === 1 ? "Water (m³) *" : "Amount (KES) *"}
               </label>
               <input
@@ -305,17 +305,17 @@ export default function StsLiveVendingPanel({ onTokenIssued }: { onTokenIssued?:
                   width: "100%",
                   padding: "9px 12px",
                   borderRadius: 8,
-                  border: "1.5px solid #cbd5e1",
+                  border: "1.5px solid var(--ml-input-border)",
                   fontSize: 13,
-                  background: "#fff",
-                  color: "#0f172a",
+                  background: "var(--ml-surface-card)",
+                  color: "var(--ml-text-primary)",
                 }}
               />
             </div>
           </div>
 
           <div>
-            <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "#334155", marginBottom: 4 }}>
+            <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "var(--ml-text-secondary)", marginBottom: 4 }}>
               Send Token via SMS (Optional)
             </label>
             <input
@@ -327,10 +327,10 @@ export default function StsLiveVendingPanel({ onTokenIssued }: { onTokenIssued?:
                 width: "100%",
                 padding: "9px 12px",
                 borderRadius: 8,
-                border: "1.5px solid #cbd5e1",
+                border: "1.5px solid var(--ml-input-border)",
                 fontSize: 13,
-                background: "#fff",
-                color: "#0f172a",
+                background: "var(--ml-surface-card)",
+                color: "var(--ml-text-primary)",
               }}
             />
           </div>
@@ -346,7 +346,7 @@ export default function StsLiveVendingPanel({ onTokenIssued }: { onTokenIssued?:
               padding: "10px 16px",
               borderRadius: 10,
               border: "none",
-              background: "linear-gradient(135deg, #0284c7, #0ea5e9)",
+              background: "linear-gradient(135deg, #0B2545, #12345C)",
               color: "#fff",
               fontSize: 13,
               fontWeight: 700,
@@ -361,15 +361,15 @@ export default function StsLiveVendingPanel({ onTokenIssued }: { onTokenIssued?:
           {result && (
             <div
               style={{
-                background: "#ecfdf5",
-                border: "1.5px solid #6ee7b7",
+                background: "var(--ml-success-bg)",
+                border: "1.5px solid var(--ml-success-border)",
                 borderRadius: 12,
                 padding: 14,
                 marginTop: 4,
               }}
             >
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
-                <span style={{ fontSize: 11, fontWeight: 800, color: "#059669", textTransform: "uppercase" }}>
+                <span style={{ fontSize: 11, fontWeight: 800, color: "var(--ml-success)", textTransform: "uppercase" }}>
                   Token Issued ({result.mode})
                 </span>
                 <button
@@ -381,9 +381,9 @@ export default function StsLiveVendingPanel({ onTokenIssued }: { onTokenIssued?:
                     gap: 4,
                     padding: "4px 10px",
                     borderRadius: 6,
-                    border: "1px solid #6ee7b7",
-                    background: "#fff",
-                    color: "#059669",
+                    border: "1px solid var(--ml-success-border)",
+                    background: "var(--ml-surface-card)",
+                    color: "var(--ml-success)",
                     fontSize: 11,
                     fontWeight: 700,
                     cursor: "pointer",
@@ -398,26 +398,26 @@ export default function StsLiveVendingPanel({ onTokenIssued }: { onTokenIssued?:
                   fontFamily: "monospace",
                   fontSize: 18,
                   fontWeight: 900,
-                  color: "#064e3b",
+                  color: "var(--ml-success)",
                   letterSpacing: "1px",
                 }}
               >
                 {result.token}
               </div>
               {(result.vendingAmount != null || result.vendingQuantity != null || result.tariff) && (
-                <div style={{ fontSize: 11, color: "#047857", marginTop: 6, display: "flex", gap: 12, flexWrap: "wrap" }}>
+                <div style={{ fontSize: 11, color: "var(--ml-success)", marginTop: 6, display: "flex", gap: 12, flexWrap: "wrap" }}>
                   {result.vendingQuantity != null && <span>Qty: {result.vendingQuantity} m³</span>}
                   {result.vendingAmount != null && <span>Amount: KES {result.vendingAmount}</span>}
                   {result.tariff && <span>Tariff: {result.tariff}</span>}
                 </div>
               )}
               {result.smsSent && (
-                <div style={{ fontSize: 11, color: "#047857", marginTop: 6, fontWeight: 600 }}>
+                <div style={{ fontSize: 11, color: "var(--ml-success)", marginTop: 6, fontWeight: 600 }}>
                   ✓ SMS dispatched {result.smsReference ? `(${result.smsReference})` : ""}
                 </div>
               )}
               {result.smsError && (
-                <div style={{ fontSize: 11, color: "#b91c1c", marginTop: 6 }}>
+                <div style={{ fontSize: 11, color: "var(--ml-danger)", marginTop: 6 }}>
                   SMS warning: {result.smsError}
                 </div>
               )}
@@ -428,20 +428,20 @@ export default function StsLiveVendingPanel({ onTokenIssued }: { onTokenIssued?:
         {/* ── Right: Maintenance Tokens (Clear Credit & Clear Tamper) ── */}
         <div
           style={{
-            background: "#f8fafc",
+            background: "var(--ml-surface-tint)",
             borderRadius: 14,
             padding: 18,
-            border: "1px solid #e2e8f0",
+            border: "1px solid var(--ml-border)",
             display: "flex",
             flexDirection: "column",
             gap: 12,
           }}
         >
-          <div style={{ fontSize: 12, fontWeight: 800, color: "#475569", textTransform: "uppercase", letterSpacing: "0.06em" }}>
+          <div style={{ fontSize: 12, fontWeight: 800, color: "var(--ml-text-secondary)", textTransform: "uppercase", letterSpacing: "0.06em" }}>
             2. Maintenance &amp; Reset Tokens
           </div>
-          <p style={{ fontSize: 12, color: "#64748b", margin: 0, lineHeight: 1.5 }}>
-            Generate official STS engineering tokens for meter <strong style={{ color: "#0f172a" }}>{meterCode || "—"}</strong> to clear tamper flags or reset credit before reassignment.
+          <p style={{ fontSize: 12, color: "var(--ml-text-secondary)", margin: 0, lineHeight: 1.5 }}>
+            Generate official STS engineering tokens for meter <strong style={{ color: "var(--ml-text-primary)", background: "var(--ml-surface-card)" }}>{meterCode || "—"}</strong> to clear tamper flags or reset credit before reassignment.
           </p>
 
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
@@ -456,9 +456,9 @@ export default function StsLiveVendingPanel({ onTokenIssued }: { onTokenIssued?:
                 gap: 6,
                 padding: "11px 12px",
                 borderRadius: 10,
-                border: "1.5px solid #fed7aa",
-                background: "#fffbeb",
-                color: "#b45309",
+                border: "1.5px solid #F2A93B",
+                background: "var(--ml-cream)",
+                color: "var(--ml-amber-text)",
                 fontSize: 12,
                 fontWeight: 700,
                 cursor: maintLoading ? "wait" : "pointer",
@@ -479,9 +479,9 @@ export default function StsLiveVendingPanel({ onTokenIssued }: { onTokenIssued?:
                 gap: 6,
                 padding: "11px 12px",
                 borderRadius: 10,
-                border: "1.5px solid #fecaca",
-                background: "#fef2f2",
-                color: "#b91c1c",
+                border: "1.5px solid var(--ml-danger-border)",
+                background: "var(--ml-danger-bg)",
+                color: "var(--ml-danger)",
                 fontSize: 12,
                 fontWeight: 700,
                 cursor: maintLoading ? "wait" : "pointer",
@@ -495,14 +495,14 @@ export default function StsLiveVendingPanel({ onTokenIssued }: { onTokenIssued?:
           {maintResult && (
             <div
               style={{
-                background: "#fff",
-                border: "1.5px solid #cbd5e1",
+                background: "var(--ml-surface-card)",
+                border: "1.5px solid var(--ml-input-border)",
                 borderRadius: 12,
                 padding: 14,
               }}
             >
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
-                <span style={{ fontSize: 11, fontWeight: 800, color: "#334155", textTransform: "uppercase" }}>
+                <span style={{ fontSize: 11, fontWeight: 800, color: "var(--ml-text-secondary)", textTransform: "uppercase" }}>
                   {maintResult.type}
                 </span>
                 <button
@@ -514,9 +514,9 @@ export default function StsLiveVendingPanel({ onTokenIssued }: { onTokenIssued?:
                     gap: 4,
                     padding: "4px 10px",
                     borderRadius: 6,
-                    border: "1px solid #cbd5e1",
-                    background: "#f8fafc",
-                    color: "#0f172a",
+                    border: "1px solid var(--ml-input-border)",
+                    background: "var(--ml-surface-tint)",
+                    color: "var(--ml-text-primary)",
                     fontSize: 11,
                     fontWeight: 700,
                     cursor: "pointer",
@@ -526,10 +526,10 @@ export default function StsLiveVendingPanel({ onTokenIssued }: { onTokenIssued?:
                   {copied === "maint" ? "Copied" : "Copy"}
                 </button>
               </div>
-              <div style={{ fontFamily: "monospace", fontSize: 18, fontWeight: 900, color: "#0f172a", letterSpacing: "1px" }}>
+              <div style={{ fontFamily: "monospace", fontSize: 18, fontWeight: 900, color: "var(--ml-text-primary)", letterSpacing: "1px" }}>
                 {maintResult.token}
               </div>
-              <div style={{ fontSize: 11, color: "#64748b", marginTop: 4 }}>
+              <div style={{ fontSize: 11, color: "var(--ml-text-secondary)", marginTop: 4 }}>
                 <Gauge size={11} style={{ verticalAlign: "middle", marginRight: 4 }} />
                 Enter on CIU keypad for meter {maintResult.meter} and press ↵
               </div>

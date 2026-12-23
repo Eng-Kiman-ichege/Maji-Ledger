@@ -44,8 +44,8 @@ export default function LandlordLayout({ children }: { children: ReactNode }) {
       {/* Top Secondary Navigation Header */}
       <div
         style={{
-          background: "#ffffff",
-          borderBottom: "1px solid #e2e8f0",
+          background: "var(--ml-surface-card)",
+          borderBottom: "1px solid var(--ml-border)",
           padding: "12px 24px 0",
           display: "flex",
           alignItems: "center",
@@ -82,9 +82,9 @@ export default function LandlordLayout({ children }: { children: ReactNode }) {
                   borderRadius: 8,
                   fontSize: 13,
                   fontWeight: isActive || isTabLoading ? 600 : 500,
-                  color: isActive || isTabLoading ? "#0284c7" : "#64748b",
-                  background: isTabLoading ? "#e0f2fe" : isActive ? "#f0f9ff" : "transparent",
-                  border: isActive || isTabLoading ? "1px solid #bae6fd" : "1px solid transparent",
+                  color: isActive || isTabLoading ? "var(--ml-accent-link)" : "var(--ml-text-secondary)",
+                  background: isTabLoading ? "var(--ml-surface-soft)" : isActive ? "var(--ml-surface-soft)" : "transparent",
+                  border: isActive || isTabLoading ? "1px solid var(--ml-input-border)" : "1px solid transparent",
                   textDecoration: "none",
                   whiteSpace: "nowrap",
                   transition: "all 0.15s ease",
@@ -99,7 +99,7 @@ export default function LandlordLayout({ children }: { children: ReactNode }) {
       </div>
 
       {/* Main Content Area */}
-      <div style={{ padding: 24, flex: 1, background: "#f8fafc" }}>
+      <div style={{ padding: 24, flex: 1, background: "var(--ml-surface-tint)" }}>
         {children}
       </div>
     </div>

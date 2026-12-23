@@ -8,65 +8,65 @@ const STATUS_CONFIG: Record<
 > = {
   Confirmed: {
     label: "Confirmed",
-    color: "#047857",
-    bg: "#ecfdf5",
-    border: "#a7f3d0",
-    dot: "#10b981",
+    color: "var(--ml-success)",
+    bg: "var(--ml-success-bg)",
+    border: "var(--ml-success-border)",
+    dot: "var(--ml-success)",
   },
   Initiated: {
     label: "Initiated",
-    color: "#0369a1",
-    bg: "#f0f9ff",
-    border: "#bae6fd",
-    dot: "#0ea5e9",
+    color: "var(--ml-text-primary)",
+    bg: "var(--ml-surface-soft)",
+    border: "var(--ml-input-border)",
+    dot: "var(--ml-accent-link)",
   },
   Failed: {
     label: "Failed",
-    color: "#be123c",
-    bg: "#fff1f2",
-    border: "#fecdd3",
-    dot: "#f43f5e",
+    color: "var(--ml-danger)",
+    bg: "var(--ml-danger-bg)",
+    border: "var(--ml-danger-border)",
+    dot: "var(--ml-danger-accent)",
   },
   Expired: {
     label: "Expired",
-    color: "#475569",
-    bg: "#f1f5f9",
-    border: "#cbd5e1",
-    dot: "#94a3b8",
+    color: "var(--ml-text-secondary)",
+    bg: "var(--ml-surface-tint)",
+    border: "var(--ml-border)",
+    dot: "var(--ml-text-dim)",
   },
   Reversed: {
     label: "Reversed",
-    color: "#b45309",
-    bg: "#fffbeb",
-    border: "#fde68a",
-    dot: "#f59e0b",
+    color: "var(--ml-amber-text)",
+    bg: "var(--ml-cream)",
+    border: "var(--ml-cream-border)",
+    dot: "#F2A93B",
   },
 };
 
 const CHANNEL_CONFIG: Record<PaymentChannel, { label: string; color: string; bg: string; border: string }> = {
   MpesaPaybill: {
     label: "M-Pesa Paybill",
-    color: "#15803d",
-    bg: "#f0fdf4",
-    border: "#bbf7d0",
+    color: "var(--ml-success)",
+    bg: "var(--ml-success-bg)",
+    border: "var(--ml-success-border)",
   },
   ScanToPay: {
     label: "Scan-to-Pay",
-    color: "#0369a1",
-    bg: "#f0f9ff",
-    border: "#bae6fd",
+    color: "var(--ml-amber-text)",
+    bg: "var(--ml-cream)",
+    border: "var(--ml-cream-border)",
   },
   AirtelMoneyPaybill: {
     label: "Airtel Money",
-    color: "#b91c1c",
-    bg: "#fef2f2",
-    border: "#fecaca",
+    color: "var(--ml-danger)",
+    bg: "var(--ml-danger-bg)",
+    border: "var(--ml-danger-border)",
   },
   Ussd: {
     label: "USSD",
-    color: "#6d28d9",
-    bg: "#f5f3ff",
-    border: "#ddd6fe",
+    color: "var(--ml-text-primary)",
+    bg: "var(--ml-surface-soft)",
+    border: "var(--ml-input-border)",
   },
 };
 
@@ -105,9 +105,9 @@ export function StatusBadge({ status }: { status: PaymentAttemptStatus }) {
 export function ChannelBadge({ channel }: { channel: PaymentChannel }) {
   const cfg = CHANNEL_CONFIG[channel] ?? {
     label: channel,
-    color: "#475569",
-    bg: "#f1f5f9",
-    border: "#e2e8f0",
+    color: "var(--ml-text-secondary)",
+    bg: "var(--ml-surface-tint)",
+    border: "var(--ml-border)",
   };
 
   return (

@@ -65,7 +65,7 @@ export default function LandlordPropertiesPage() {
       {/* ── HERO BANNER ── */}
       <div
         style={{
-          background: "linear-gradient(135deg, #1e1b4b 0%, #312e81 35%, #4338ca 70%, #6366f1 100%)",
+          background: "linear-gradient(135deg, #071A33 0%, #0B2545 55%, #12345C 100%)",
           borderRadius: 20,
           padding: "32px 36px",
           position: "relative",
@@ -83,7 +83,7 @@ export default function LandlordPropertiesPage() {
               <div style={{ background: "rgba(255,255,255,0.15)", borderRadius: 8, padding: "5px 12px", fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase" }}>
                 🏢 PropertyLedger
               </div>
-              <div style={{ background: "rgba(99,102,241,0.5)", borderRadius: 6, padding: "4px 10px", fontSize: 11, fontWeight: 800, border: "1px solid rgba(255,255,255,0.2)" }}>
+              <div style={{ background: "rgba(242,169,59,0.22)", borderRadius: 6, padding: "4px 10px", fontSize: 11, fontWeight: 800, border: "1px solid rgba(255,255,255,0.2)" }}>
                 Portfolio
               </div>
             </div>
@@ -153,10 +153,10 @@ export default function LandlordPropertiesPage() {
       {/* ── SEARCH & STATS BAR ── */}
       <div
         style={{
-          background: "#ffffff",
+          background: "var(--ml-surface-card)",
           borderRadius: 14,
           padding: "16px 20px",
-          border: "1px solid #e2e8f0",
+          border: "1px solid var(--ml-border)",
           boxShadow: "0 2px 10px -2px rgba(0,0,0,0.04)",
           display: "flex",
           justifyContent: "space-between",
@@ -166,7 +166,7 @@ export default function LandlordPropertiesPage() {
         }}
       >
         <div style={{ position: "relative", minWidth: 280, flex: 1 }}>
-          <Search size={15} color="#94a3b8" style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)" }} />
+          <Search size={15} color="var(--ml-text-dim)" style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)" }} />
           <input
             type="text"
             placeholder="Search properties by name, town, or county..."
@@ -176,35 +176,35 @@ export default function LandlordPropertiesPage() {
               width: "100%",
               padding: "9px 14px 9px 36px",
               borderRadius: 8,
-              border: "1.5px solid #e2e8f0",
+              border: "1.5px solid var(--ml-border)",
               fontSize: 13,
               outline: "none",
-              background: "#f8fafc",
-              color: "#0f172a",
+              background: "var(--ml-surface-tint)",
+              color: "var(--ml-text-primary)",
               boxSizing: "border-box",
             }}
           />
         </div>
 
-        <div style={{ fontSize: 13, color: "#64748b", fontWeight: 600 }}>
-          Showing <span style={{ color: "#0f172a", fontWeight: 800 }}>{filtered.length}</span> properties in portfolio
+        <div style={{ fontSize: 13, color: "var(--ml-text-secondary)", fontWeight: 600 }}>
+          Showing <span style={{ color: "var(--ml-text-primary)", fontWeight: 800 }}>{filtered.length}</span> properties in portfolio
         </div>
       </div>
 
       {/* ── PROPERTY CARDS GRID ── */}
       {loading ? (
-        <div style={{ padding: 60, textAlign: "center", background: "#ffffff", borderRadius: 16, border: "1px solid #e2e8f0" }}>
-          <div style={{ width: 44, height: 44, borderRadius: "50%", border: "3px solid #e0e7ff", borderTopColor: "#6366f1", animation: "spin 0.8s linear infinite", margin: "0 auto 14px" }} />
-          <p style={{ color: "#6366f1", fontWeight: 700, margin: 0 }}>Loading properties...</p>
+        <div style={{ padding: 60, textAlign: "center", background: "var(--ml-surface-card)", borderRadius: 16, border: "1px solid var(--ml-border)" }}>
+          <div style={{ width: 44, height: 44, borderRadius: "50%", border: "3px solid var(--ml-surface-soft)", borderTopColor: "var(--ml-accent-link)", animation: "spin 0.8s linear infinite", margin: "0 auto 14px" }} />
+          <p style={{ color: "var(--ml-accent-link)", fontWeight: 700, margin: 0 }}>Loading properties...</p>
           <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
         </div>
       ) : filtered.length === 0 ? (
-        <div style={{ padding: 60, textAlign: "center", background: "#ffffff", borderRadius: 16, border: "1px solid #e2e8f0" }}>
-          <div style={{ width: 64, height: 64, borderRadius: 16, background: "#f0f0ff", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 16px" }}>
-            <Building2 size={32} color="#6366f1" />
+        <div style={{ padding: 60, textAlign: "center", background: "var(--ml-surface-card)", borderRadius: 16, border: "1px solid var(--ml-border)" }}>
+          <div style={{ width: 64, height: 64, borderRadius: 16, background: "var(--ml-surface-soft)", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 16px" }}>
+            <Building2 size={32} color="var(--ml-accent-link)" />
           </div>
-          <h3 style={{ fontSize: 18, fontWeight: 800, color: "#0f172a", marginBottom: 6 }}>No Properties Found</h3>
-          <p style={{ fontSize: 13, color: "#64748b", maxWidth: 420, margin: "0 auto" }}>
+          <h3 style={{ fontSize: 18, fontWeight: 800, color: "var(--ml-text-primary)", marginBottom: 6 }}>No Properties Found</h3>
+          <p style={{ fontSize: 13, color: "var(--ml-text-secondary)", maxWidth: 420, margin: "0 auto" }}>
             No properties match your search term or are assigned to your landlord profile.
           </p>
         </div>
@@ -213,10 +213,10 @@ export default function LandlordPropertiesPage() {
           {filtered.map((p, idx) => {
             const occupancyRate = p.apartmentCount > 0 ? Math.round((p.occupiedUnits / p.apartmentCount) * 100) : 0;
             const colors = [
-              { grad: "linear-gradient(135deg, #4f46e5 0%, #6366f1 100%)", iconBg: "#e0e7ff", iconColor: "#4f46e5" },
-              { grad: "linear-gradient(135deg, #0284c7 0%, #38bdf8 100%)", iconBg: "#e0f2fe", iconColor: "#0284c7" },
-              { grad: "linear-gradient(135deg, #059669 0%, #10b981 100%)", iconBg: "#ecfdf5", iconColor: "#059669" },
-              { grad: "linear-gradient(135deg, #7c3aed 0%, #a855f7 100%)", iconBg: "#f5f3ff", iconColor: "#7c3aed" },
+              { grad: "__PROTECT_1__", iconBg: "#EEF3F8", iconColor: "#2563EB" },
+              { grad: "__PROTECT_2__", iconBg: "#EEF3F8", iconColor: "#3B82F6" },
+              { grad: "__PROTECT_3__", iconBg: "#E7F5EE", iconColor: "#1F7A4D" },
+              { grad: "__PROTECT_4__", iconBg: "#FDF0DA", iconColor: "#9A5A0B" },
             ];
             const theme = colors[idx % colors.length];
 
@@ -224,9 +224,9 @@ export default function LandlordPropertiesPage() {
               <div
                 key={p.id}
                 style={{
-                  background: "#ffffff",
+                  background: "var(--ml-surface-card)",
                   borderRadius: 16,
-                  border: "1px solid #e2e8f0",
+                  border: "1px solid var(--ml-border)",
                   overflow: "hidden",
                   boxShadow: "0 4px 20px -4px rgba(0,0,0,0.06)",
                   display: "flex",
@@ -240,7 +240,7 @@ export default function LandlordPropertiesPage() {
                   <div
                     style={{
                       padding: "20px 22px",
-                      borderBottom: "1px solid #f1f5f9",
+                      borderBottom: "1px solid var(--ml-surface-soft)",
                       display: "flex",
                       justifyContent: "space-between",
                       alignItems: "flex-start",
@@ -263,9 +263,9 @@ export default function LandlordPropertiesPage() {
                         <Building2 size={22} />
                       </div>
                       <div>
-                        <h2 style={{ fontSize: 17, fontWeight: 800, color: "#0f172a", margin: 0 }}>{p.name}</h2>
-                        <div style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 12, color: "#64748b", marginTop: 3 }}>
-                          <MapPin size={12} color="#94a3b8" />
+                        <h2 style={{ fontSize: 17, fontWeight: 800, color: "var(--ml-text-primary)", margin: 0 }}>{p.name}</h2>
+                        <div style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 12, color: "var(--ml-text-secondary)", marginTop: 3 }}>
+                          <MapPin size={12} color="var(--ml-text-dim)" />
                           <span>{[p.address, p.town, p.county].filter(Boolean).join(", ") || "Location unassigned"}</span>
                         </div>
                       </div>
@@ -279,11 +279,11 @@ export default function LandlordPropertiesPage() {
                           gap: 4,
                           fontSize: 11,
                           fontWeight: 700,
-                          color: "#059669",
-                          background: "#ecfdf5",
+                          color: "var(--ml-success)",
+                          background: "var(--ml-success-bg)",
                           padding: "4px 8px",
                           borderRadius: 6,
-                          border: "1px solid #a7f3d0",
+                          border: "1px solid var(--ml-success-border)",
                         }}
                       >
                         <CheckCircle2 size={11} /> Active
@@ -296,11 +296,11 @@ export default function LandlordPropertiesPage() {
                           gap: 4,
                           fontSize: 11,
                           fontWeight: 700,
-                          color: "#dc2626",
-                          background: "#fef2f2",
+                          color: "var(--ml-danger-accent)",
+                          background: "var(--ml-danger-bg)",
                           padding: "4px 8px",
                           borderRadius: 6,
-                          border: "1px solid #fecaca",
+                          border: "1px solid var(--ml-danger-border)",
                         }}
                       >
                         <XCircle size={11} /> Inactive
@@ -313,17 +313,17 @@ export default function LandlordPropertiesPage() {
                     {/* Occupancy bar */}
                     <div style={{ marginBottom: 16 }}>
                       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
-                        <span style={{ fontSize: 12, fontWeight: 700, color: "#475569" }}>Occupancy Rate</span>
-                        <span style={{ fontSize: 13, fontWeight: 800, color: occupancyRate >= 80 ? "#059669" : occupancyRate >= 50 ? "#d97706" : "#dc2626" }}>
+                        <span style={{ fontSize: 12, fontWeight: 700, color: "var(--ml-text-secondary)" }}>Occupancy Rate</span>
+                        <span style={{ fontSize: 13, fontWeight: 800, color: occupancyRate >= 80 ? "var(--ml-success)" : occupancyRate >= 50 ? "var(--ml-amber-text)" : "var(--ml-danger-accent)" }}>
                           {occupancyRate}% ({p.occupiedUnits}/{p.apartmentCount} units)
                         </span>
                       </div>
-                      <div style={{ background: "#f1f5f9", borderRadius: 8, height: 7, overflow: "hidden" }}>
+                      <div style={{ background: "var(--ml-surface-soft)", borderRadius: 8, height: 7, overflow: "hidden" }}>
                         <div
                           style={{
                             width: `${occupancyRate}%`,
                             height: "100%",
-                            background: occupancyRate >= 80 ? "#059669" : occupancyRate >= 50 ? "#d97706" : "#dc2626",
+                            background: occupancyRate >= 80 ? "var(--ml-success)" : occupancyRate >= 50 ? "#F2A93B" : "var(--ml-danger-accent)",
                             borderRadius: 8,
                           }}
                         />
@@ -331,30 +331,30 @@ export default function LandlordPropertiesPage() {
                     </div>
 
                     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
-                      <div style={{ background: "#f8fafc", padding: "10px 14px", borderRadius: 10, border: "1px solid #f1f5f9" }}>
-                        <div style={{ fontSize: 11, color: "#64748b", fontWeight: 600 }}>Buildings / Units</div>
-                        <div style={{ fontSize: 14, fontWeight: 800, color: "#0f172a", marginTop: 2 }}>
+                      <div style={{ background: "var(--ml-surface-tint)", padding: "10px 14px", borderRadius: 10, border: "1px solid var(--ml-surface-soft)" }}>
+                        <div style={{ fontSize: 11, color: "var(--ml-text-secondary)", fontWeight: 600 }}>Buildings / Units</div>
+                        <div style={{ fontSize: 14, fontWeight: 800, color: "var(--ml-text-primary)", marginTop: 2 }}>
                           {p.buildingCount} Blks · {p.apartmentCount} Units
                         </div>
                       </div>
 
-                      <div style={{ background: "#f8fafc", padding: "10px 14px", borderRadius: 10, border: "1px solid #f1f5f9" }}>
-                        <div style={{ fontSize: 11, color: "#64748b", fontWeight: 600 }}>Monthly Expected</div>
-                        <div style={{ fontSize: 14, fontWeight: 800, color: "#059669", marginTop: 2 }}>
+                      <div style={{ background: "var(--ml-surface-tint)", padding: "10px 14px", borderRadius: 10, border: "1px solid var(--ml-surface-soft)" }}>
+                        <div style={{ fontSize: 11, color: "var(--ml-text-secondary)", fontWeight: 600 }}>Monthly Expected</div>
+                        <div style={{ fontSize: 14, fontWeight: 800, color: "var(--ml-success)", marginTop: 2 }}>
                           {formatKes(p.monthlyExpectedRent)}
                         </div>
                       </div>
 
-                      <div style={{ background: "#f8fafc", padding: "10px 14px", borderRadius: 10, border: "1px solid #f1f5f9" }}>
-                        <div style={{ fontSize: 11, color: "#64748b", fontWeight: 600 }}>Active Leases</div>
-                        <div style={{ fontSize: 14, fontWeight: 800, color: "#4f46e5", marginTop: 2 }}>
+                      <div style={{ background: "var(--ml-surface-tint)", padding: "10px 14px", borderRadius: 10, border: "1px solid var(--ml-surface-soft)" }}>
+                        <div style={{ fontSize: 11, color: "var(--ml-text-secondary)", fontWeight: 600 }}>Active Leases</div>
+                        <div style={{ fontSize: 14, fontWeight: 800, color: "var(--ml-text-primary)", marginTop: 2 }}>
                           {p.activeTenancies} Tenants
                         </div>
                       </div>
 
-                      <div style={{ background: "#f8fafc", padding: "10px 14px", borderRadius: 10, border: "1px solid #f1f5f9" }}>
-                        <div style={{ fontSize: 11, color: "#64748b", fontWeight: 600 }}>Vacant Available</div>
-                        <div style={{ fontSize: 14, fontWeight: 800, color: p.vacantUnits > 0 ? "#ea580c" : "#059669", marginTop: 2 }}>
+                      <div style={{ background: "var(--ml-surface-tint)", padding: "10px 14px", borderRadius: 10, border: "1px solid var(--ml-surface-soft)" }}>
+                        <div style={{ fontSize: 11, color: "var(--ml-text-secondary)", fontWeight: 600 }}>Vacant Available</div>
+                        <div style={{ fontSize: 14, fontWeight: 800, color: p.vacantUnits > 0 ? "var(--ml-amber-text)" : "var(--ml-success)", marginTop: 2 }}>
                           {p.vacantUnits} Units Free
                         </div>
                       </div>
@@ -373,12 +373,12 @@ export default function LandlordPropertiesPage() {
                       gap: 6,
                       padding: "11px 18px",
                       borderRadius: 10,
-                      background: "linear-gradient(135deg, #4f46e5 0%, #6366f1 100%)",
+                      background: "linear-gradient(135deg, #0B2545 0%, #12345C 100%)",
                       color: "#ffffff",
                       fontSize: 13,
                       fontWeight: 700,
                       textDecoration: "none",
-                      boxShadow: "0 4px 14px rgba(79, 70, 229, 0.25)",
+                      boxShadow: "0 4px 14px rgba(11,37,69,0.25)",
                     }}
                   >
                     Manage Property Portfolio <ArrowUpRight size={15} />

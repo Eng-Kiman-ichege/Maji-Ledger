@@ -37,7 +37,7 @@ export default function TenantLayout({
           flexWrap: "wrap",
           gap: 16,
           marginBottom: 24,
-          borderBottom: "1px solid #e2e8f0",
+          borderBottom: "1px solid var(--ml-border)",
           paddingBottom: 16,
         }}
       >
@@ -49,8 +49,8 @@ export default function TenantLayout({
               fontWeight: 700,
               textTransform: "uppercase",
               letterSpacing: "0.08em",
-              color: "#0284c7",
-              background: "#e0f2fe",
+              color: "var(--ml-accent-link)",
+              background: "var(--ml-surface-soft)",
               padding: "3px 8px",
               borderRadius: 6,
               marginBottom: 6,
@@ -62,7 +62,7 @@ export default function TenantLayout({
             style={{
               fontSize: 24,
               fontWeight: 800,
-              color: "#0f172a",
+              color: "var(--ml-text-primary)",
               letterSpacing: "-0.03em",
               margin: 0,
             }}
@@ -94,11 +94,11 @@ export default function TenantLayout({
                   fontWeight: isActive ? 600 : 500,
                   textDecoration: "none",
                   transition: "all 0.15s ease",
-                  background: isActive ? "#0284c7" : "#ffffff",
-                  color: isActive ? "#ffffff" : "#475569",
-                  border: isActive ? "1px solid #0284c7" : "1px solid #e2e8f0",
+                  background: isActive ? "var(--ml-panel-cta-bg)" : "var(--ml-surface-card)",
+                  color: isActive ? "#ffffff" : "var(--ml-text-secondary)",
+                  border: isActive ? "1px solid var(--ml-accent-link)" : "1px solid var(--ml-border)",
                   boxShadow: isActive
-                    ? "0 2px 4px rgba(2, 132, 199, 0.2)"
+                    ? "0 2px 4px rgba(11,37,69,0.2)"
                     : "0 1px 2px rgba(0, 0, 0, 0.03)",
                 }}
               >

@@ -12,14 +12,18 @@ public class SmsGatewayOptions
     public const string SectionName = "SmsGateway";
 
     public bool Enabled { get; set; }
+    /// <summary>"AdvantaAfrica" or "AfricasTalking".</summary>
     public string Provider { get; set; } = "AfricasTalking";
     /// <summary>"Sandbox" or "Production".</summary>
     public string Environment { get; set; } = "Sandbox";
-    /// <summary>Optional URL override; defaults to Africa's Talking Sandbox or Live messaging endpoint.</summary>
+    /// <summary>Optional URL override; defaults to the configured provider endpoint.</summary>
     public string BaseUrl { get; set; } = string.Empty;
+    /// <summary>Advanta Africa Partner ID (e.g. 18082).</summary>
+    public string PartnerId { get; set; } = string.Empty;
+    /// <summary>Africa's Talking username (e.g. "sandbox").</summary>
     public string Username { get; set; } = "sandbox";
     public string ApiKey { get; set; } = string.Empty;
-    /// <summary>Optional approved Sender ID / Shortcode.</summary>
+    /// <summary>Approved Sender ID / Shortcode.</summary>
     public string SenderId { get; set; } = string.Empty;
     public int TimeoutSeconds { get; set; } = 20;
 
@@ -27,6 +31,9 @@ public class SmsGatewayOptions
     {
         if (!string.IsNullOrWhiteSpace(BaseUrl))
             return BaseUrl.Trim();
+
+        if (Provider.Contains("Advanta", StringComparison.OrdinalIgnoreCase))
+            return "https://quicksms.advantasms.com/api/services/sendsms/";
 
         return string.Equals(Environment, "Production", StringComparison.OrdinalIgnoreCase)
             ? "https://api.africastalking.com/version1/messaging"

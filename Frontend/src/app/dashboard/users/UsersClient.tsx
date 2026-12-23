@@ -228,7 +228,7 @@ export default function UsersClient() {
   if (currentUser && !isAdmin) {
     return (
       <div style={{ padding: "40px 24px", maxWidth: 680, margin: "0 auto" }}>
-        <div style={{ background: "#fef2f2", border: "1px solid #fecaca", borderRadius: 14, padding: 24, color: "#991b1b" }}>
+        <div style={{ background: "var(--ml-danger-bg)", border: "1px solid var(--ml-danger-border)", borderRadius: 14, padding: 24, color: "var(--ml-danger)" }}>
           <h2 style={{ margin: "0 0 8px", fontSize: 18, fontWeight: 800 }}>Administrator Access Required</h2>
           <p style={{ margin: 0, fontSize: 14 }}>
             Only platform Administrators can provision user accounts, reset passwords, and assign property access.
@@ -258,35 +258,35 @@ export default function UsersClient() {
                 display: "inline-flex",
                 alignItems: "center",
                 gap: 5,
-                background: "#f0f9ff",
-                color: "#0284c7",
+                background: "var(--ml-surface-soft)",
+                color: "var(--ml-accent-link)",
                 padding: "3px 10px",
                 borderRadius: 9999,
                 fontSize: 12,
                 fontWeight: 700,
-                border: "1px solid #bae6fd",
+                border: "1px solid var(--ml-input-border)",
               }}
             >
               <ShieldCheck size={14} />
               SYSTEM ADMINISTRATION
             </span>
-            <span style={{ fontSize: 13, color: "#64748b" }}>•</span>
-            <span style={{ fontSize: 13, color: "#059669", fontWeight: 600 }}>Access Control & Provisioning</span>
+            <span style={{ fontSize: 13, color: "var(--ml-text-secondary)" }}>•</span>
+            <span style={{ fontSize: 13, color: "var(--ml-success)", fontWeight: 600 }}>Access Control & Provisioning</span>
           </div>
 
           <h1
             style={{
-              fontFamily: "'Plus Jakarta Sans', sans-serif",
+              fontFamily: "var(--font-serif), 'Source Serif 4', Georgia, serif",
               fontSize: 28,
               fontWeight: 800,
               letterSpacing: "-0.5px",
-              color: "#0f172a",
+              color: "var(--ml-text-primary)",
               margin: "6px 0",
             }}
           >
             User Management & Credentials
           </h1>
-          <p style={{ fontSize: 14, color: "#64748b", margin: 0 }}>
+          <p style={{ fontSize: 14, color: "var(--ml-text-secondary)", margin: 0 }}>
             Create logins for Property Owners and Administrators, assign scoped rental properties, and manage passwords.
           </p>
         </div>
@@ -316,15 +316,15 @@ export default function UsersClient() {
       {error && (
         <div
           style={{
-            background: "#fff1f2",
-            border: "1px solid #fecdd3",
+            background: "var(--ml-danger-bg)",
+            border: "1px solid var(--ml-danger-border)",
             borderRadius: 12,
             padding: "16px 20px",
             marginBottom: 24,
             display: "flex",
             alignItems: "center",
             gap: 12,
-            color: "#be123c",
+            color: "var(--ml-danger)",
           }}
         >
           <AlertCircle size={20} />
@@ -338,8 +338,8 @@ export default function UsersClient() {
         style={{
           padding: "16px 20px",
           marginBottom: 24,
-          background: "#ffffff",
-          border: "1px solid #e2e8f0",
+          background: "var(--ml-surface-card)",
+          border: "1px solid var(--ml-border)",
           borderRadius: 12,
           display: "flex",
           justifyContent: "space-between",
@@ -352,7 +352,7 @@ export default function UsersClient() {
           <div style={{ position: "relative", flex: 1, maxWidth: 380 }}>
             <Search
               size={16}
-              color="#94a3b8"
+              color="var(--ml-text-dim)"
               style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)" }}
             />
             <input
@@ -366,7 +366,7 @@ export default function UsersClient() {
           </div>
 
           <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-            <Filter size={15} color="#64748b" />
+            <Filter size={15} color="var(--ml-text-secondary)" />
             <select
               value={roleFilter}
               onChange={(e) => setRoleFilter(e.target.value as "All" | "Admin" | "Owner")}
@@ -380,7 +380,7 @@ export default function UsersClient() {
           </div>
         </div>
 
-        <div style={{ fontSize: 13, color: "#64748b" }}>
+        <div style={{ fontSize: 13, color: "var(--ml-text-secondary)" }}>
           Showing <strong>{filteredUsers.length}</strong> of {users.length} users
         </div>
       </div>
@@ -389,8 +389,8 @@ export default function UsersClient() {
       <div
         className="glass-card"
         style={{
-          background: "#ffffff",
-          border: "1px solid #e2e8f0",
+          background: "var(--ml-surface-card)",
+          border: "1px solid var(--ml-border)",
           borderRadius: 16,
           overflow: "hidden",
           boxShadow: "0 2px 12px -2px rgba(15, 23, 42, 0.06)",
@@ -399,18 +399,18 @@ export default function UsersClient() {
         <div style={{ overflowX: "auto" }}>
           <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
             <thead>
-              <tr style={{ background: "#f8fafc", borderBottom: "1px solid #e2e8f0" }}>
-                <th style={{ textAlign: "left", padding: "14px 18px", color: "#475569", fontWeight: 700 }}>User</th>
-                <th style={{ textAlign: "left", padding: "14px 18px", color: "#475569", fontWeight: 700 }}>Role</th>
-                <th style={{ textAlign: "left", padding: "14px 18px", color: "#475569", fontWeight: 700 }}>Phone</th>
-                <th style={{ textAlign: "left", padding: "14px 18px", color: "#475569", fontWeight: 700 }}>
+              <tr style={{ background: "var(--ml-surface-tint)", borderBottom: "1px solid var(--ml-border)" }}>
+                <th style={{ textAlign: "left", padding: "14px 18px", color: "var(--ml-text-secondary)", fontWeight: 700 }}>User</th>
+                <th style={{ textAlign: "left", padding: "14px 18px", color: "var(--ml-text-secondary)", fontWeight: 700 }}>Role</th>
+                <th style={{ textAlign: "left", padding: "14px 18px", color: "var(--ml-text-secondary)", fontWeight: 700 }}>Phone</th>
+                <th style={{ textAlign: "left", padding: "14px 18px", color: "var(--ml-text-secondary)", fontWeight: 700 }}>
                   Assigned Properties (Scoped Access)
                 </th>
-                <th style={{ textAlign: "left", padding: "14px 18px", color: "#475569", fontWeight: 700 }}>Status</th>
-                <th style={{ textAlign: "left", padding: "14px 18px", color: "#475569", fontWeight: 700 }}>
+                <th style={{ textAlign: "left", padding: "14px 18px", color: "var(--ml-text-secondary)", fontWeight: 700 }}>Status</th>
+                <th style={{ textAlign: "left", padding: "14px 18px", color: "var(--ml-text-secondary)", fontWeight: 700 }}>
                   Created Date
                 </th>
-                <th style={{ textAlign: "right", padding: "14px 18px", color: "#475569", fontWeight: 700 }}>
+                <th style={{ textAlign: "right", padding: "14px 18px", color: "var(--ml-text-secondary)", fontWeight: 700 }}>
                   Actions
                 </th>
               </tr>
@@ -418,16 +418,16 @@ export default function UsersClient() {
             <tbody>
               {loading && users.length === 0 ? (
                 <tr>
-                  <td colSpan={7} style={{ padding: "48px 20px", textAlign: "center", color: "#64748b" }}>
+                  <td colSpan={7} style={{ padding: "48px 20px", textAlign: "center", color: "var(--ml-text-secondary)" }}>
                     <div style={{ fontWeight: 600 }}>Loading users & permissions...</div>
                   </td>
                 </tr>
               ) : filteredUsers.length === 0 ? (
                 <tr>
-                  <td colSpan={7} style={{ padding: "48px 20px", textAlign: "center", color: "#64748b" }}>
+                  <td colSpan={7} style={{ padding: "48px 20px", textAlign: "center", color: "var(--ml-text-secondary)" }}>
                     <div style={{ fontSize: 32, marginBottom: 8 }}>👥</div>
-                    <div style={{ fontWeight: 600, color: "#334155" }}>No users match the criteria.</div>
-                    <div style={{ fontSize: 12, color: "#94a3b8", marginTop: 4 }}>
+                    <div style={{ fontWeight: 600, color: "var(--ml-text-secondary)" }}>No users match the criteria.</div>
+                    <div style={{ fontSize: 12, color: "var(--ml-text-dim)", marginTop: 4 }}>
                       Create an Owner user here and assign properties so they can log in to the Owner Portal.
                     </div>
                   </td>
@@ -436,7 +436,7 @@ export default function UsersClient() {
                 filteredUsers.map((u) => {
                   const isUserAdmin = u.role === "Admin";
                   return (
-                    <tr key={u.id} style={{ borderBottom: "1px solid #f1f5f9" }}>
+                    <tr key={u.id} style={{ borderBottom: "1px solid var(--ml-surface-soft)" }}>
                       <td style={{ padding: "14px 18px" }}>
                         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                           <div
@@ -444,14 +444,14 @@ export default function UsersClient() {
                               width: 34,
                               height: 34,
                               borderRadius: "50%",
-                              background: isUserAdmin ? "#e0f2fe" : "#ecfdf5",
-                              border: isUserAdmin ? "1px solid #bae6fd" : "1px solid #a7f3d0",
+                              background: isUserAdmin ? "var(--ml-surface-soft)" : "var(--ml-success-bg)",
+                              border: isUserAdmin ? "1px solid var(--ml-input-border)" : "1px solid var(--ml-success-border)",
                               display: "flex",
                               alignItems: "center",
                               justifyContent: "center",
                               fontSize: 12,
                               fontWeight: 700,
-                              color: isUserAdmin ? "#0369a1" : "#047857",
+                              color: isUserAdmin ? "var(--ml-text-primary)" : "var(--ml-success)",
                             }}
                           >
                             {u.fullName
@@ -462,8 +462,8 @@ export default function UsersClient() {
                               .toUpperCase()}
                           </div>
                           <div>
-                            <div style={{ fontWeight: 700, color: "#0f172a" }}>{u.fullName}</div>
-                            <div style={{ fontSize: 12, color: "#64748b" }}>{u.email}</div>
+                            <div style={{ fontWeight: 700, color: "var(--ml-text-primary)" }}>{u.fullName}</div>
+                            <div style={{ fontSize: 12, color: "var(--ml-text-secondary)" }}>{u.email}</div>
                           </div>
                         </div>
                       </td>
@@ -478,9 +478,9 @@ export default function UsersClient() {
                             borderRadius: 6,
                             fontSize: 11,
                             fontWeight: 700,
-                            background: isUserAdmin ? "#f0f9ff" : "#ecfdf5",
-                            color: isUserAdmin ? "#0284c7" : "#059669",
-                            border: isUserAdmin ? "1px solid #bae6fd" : "1px solid #a7f3d0",
+                            background: isUserAdmin ? "var(--ml-surface-soft)" : "var(--ml-success-bg)",
+                            color: isUserAdmin ? "var(--ml-accent-link)" : "var(--ml-success)",
+                            border: isUserAdmin ? "1px solid var(--ml-input-border)" : "1px solid var(--ml-success-border)",
                           }}
                         >
                           {isUserAdmin ? <ShieldCheck size={12} /> : <UserCheck size={12} />}
@@ -488,15 +488,15 @@ export default function UsersClient() {
                         </span>
                       </td>
 
-                      <td style={{ padding: "14px 18px", color: "#334155", fontWeight: 500 }}>{u.phoneNumber}</td>
+                      <td style={{ padding: "14px 18px", color: "var(--ml-text-secondary)", fontWeight: 500 }}>{u.phoneNumber}</td>
 
                       <td style={{ padding: "14px 18px" }}>
                         {isUserAdmin ? (
-                          <span style={{ fontSize: 12, color: "#64748b", fontStyle: "italic" }}>
+                          <span style={{ fontSize: 12, color: "var(--ml-text-secondary)", fontStyle: "italic" }}>
                             All Portfolio Properties (Unrestricted Admin)
                           </span>
                         ) : u.assignedProperties.length === 0 ? (
-                          <span style={{ fontSize: 12, color: "#d97706", fontWeight: 500 }}>
+                          <span style={{ fontSize: 12, color: "var(--ml-amber-text)", fontWeight: 500 }}>
                             ⚠️ No properties linked yet
                           </span>
                         ) : (
@@ -509,9 +509,9 @@ export default function UsersClient() {
                                   fontWeight: 600,
                                   padding: "2px 8px",
                                   borderRadius: 4,
-                                  background: "#f1f5f9",
-                                  color: "#334155",
-                                  border: "1px solid #e2e8f0",
+                                  background: "var(--ml-surface-soft)",
+                                  color: "var(--ml-text-secondary)",
+                                  border: "1px solid var(--ml-border)",
                                 }}
                               >
                                 🏢 {p.propertyName}
@@ -529,7 +529,7 @@ export default function UsersClient() {
                             gap: 5,
                             fontSize: 12,
                             fontWeight: 600,
-                            color: u.isActive ? "#059669" : "#94a3b8",
+                            color: u.isActive ? "var(--ml-success)" : "var(--ml-text-dim)",
                           }}
                         >
                           <span
@@ -537,14 +537,14 @@ export default function UsersClient() {
                               width: 7,
                               height: 7,
                               borderRadius: "50%",
-                              background: u.isActive ? "#10b981" : "#cbd5e1",
+                              background: u.isActive ? "var(--ml-success)" : "var(--ml-input-border)",
                             }}
                           />
                           {u.isActive ? "Active" : "Disabled"}
                         </span>
                       </td>
 
-                      <td style={{ padding: "14px 18px", color: "#64748b", fontSize: 12 }}>
+                      <td style={{ padding: "14px 18px", color: "var(--ml-text-secondary)", fontSize: 12 }}>
                         {new Date(u.createdAt).toLocaleDateString("en-KE", {
                           day: "numeric",
                           month: "short",
@@ -563,9 +563,9 @@ export default function UsersClient() {
                                 fontSize: 11,
                                 fontWeight: 600,
                                 borderRadius: 6,
-                                border: "1px solid #c7d2fe",
-                                background: "#eef2ff",
-                                color: "#4338ca",
+                                border: "1px solid var(--ml-input-border)",
+                                background: "var(--ml-surface-soft)",
+                                color: "var(--ml-text-primary)",
                                 cursor: "pointer",
                               }}
                             >
@@ -580,9 +580,9 @@ export default function UsersClient() {
                               fontSize: 11,
                               fontWeight: 600,
                               borderRadius: 6,
-                              border: "1px solid #cbd5e1",
-                              background: u.isActive ? "#fef2f2" : "#f0fdf4",
-                              color: u.isActive ? "#b91c1c" : "#166534",
+                              border: "1px solid var(--ml-input-border)",
+                              background: u.isActive ? "var(--ml-danger-bg)" : "var(--ml-success-bg)",
+                              color: u.isActive ? "var(--ml-danger)" : "var(--ml-success)",
                               cursor: "pointer",
                             }}
                           >
@@ -596,9 +596,9 @@ export default function UsersClient() {
                               fontSize: 11,
                               fontWeight: 600,
                               borderRadius: 6,
-                              border: "1px solid #bae6fd",
-                              background: "#f0f9ff",
-                              color: "#0369a1",
+                              border: "1px solid var(--ml-input-border)",
+                              background: "var(--ml-surface-soft)",
+                              color: "var(--ml-text-primary)",
                               cursor: "pointer",
                             }}
                           >
@@ -632,21 +632,21 @@ export default function UsersClient() {
         >
           <div
             style={{
-              background: "#ffffff",
+              background: "var(--ml-surface-card)",
               borderRadius: 16,
               width: "100%",
               maxWidth: 580,
               maxHeight: "90vh",
               overflowY: "auto",
               boxShadow: "0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1)",
-              border: "1px solid #e2e8f0",
+              border: "1px solid var(--ml-border)",
             }}
           >
             {/* Modal Header */}
             <div
               style={{
                 padding: "20px 24px",
-                borderBottom: "1px solid #e2e8f0",
+                borderBottom: "1px solid var(--ml-border)",
                 display: "flex",
                 justifyContent: "space-between",
                 alignItems: "center",
@@ -657,14 +657,14 @@ export default function UsersClient() {
                   style={{
                     fontSize: 18,
                     fontWeight: 800,
-                    color: "#0f172a",
+                    color: "var(--ml-text-primary)",
                     margin: 0,
-                    fontFamily: "'Plus Jakarta Sans', sans-serif",
+                    fontFamily: "var(--font-serif), 'Source Serif 4', Georgia, serif",
                   }}
                 >
                   Create New Platform User
                 </h3>
-                <p style={{ fontSize: 13, color: "#64748b", margin: "4px 0 0" }}>
+                <p style={{ fontSize: 13, color: "var(--ml-text-secondary)", margin: "4px 0 0" }}>
                   Provision an account for a Property Owner or System Administrator.
                 </p>
               </div>
@@ -674,7 +674,7 @@ export default function UsersClient() {
                   background: "none",
                   border: "none",
                   cursor: "pointer",
-                  color: "#94a3b8",
+                  color: "var(--ml-text-dim)",
                   padding: 4,
                 }}
               >
@@ -687,30 +687,30 @@ export default function UsersClient() {
               <div style={{ padding: "24px" }}>
                 <div
                   style={{
-                    background: "#ecfdf5",
-                    border: "1px solid #a7f3d0",
+                    background: "var(--ml-success-bg)",
+                    border: "1px solid var(--ml-success-border)",
                     borderRadius: 12,
                     padding: "20px",
                     marginBottom: 20,
                   }}
                 >
                   <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
-                    <CheckCircle2 size={22} color="#059669" />
-                    <span style={{ fontSize: 16, fontWeight: 700, color: "#065f46" }}>
+                    <CheckCircle2 size={22} color="var(--ml-success)" />
+                    <span style={{ fontSize: 16, fontWeight: 700, color: "var(--ml-success)" }}>
                       User Account Created Successfully!
                     </span>
                   </div>
-                  <p style={{ fontSize: 13, color: "#047857", marginBottom: 16 }}>
+                  <p style={{ fontSize: 13, color: "var(--ml-success)", marginBottom: 16 }}>
                     Share these login details with the user. They will only see information relevant to their role and
                     assigned properties.
                   </p>
 
                   <div
                     style={{
-                      background: "#ffffff",
+                      background: "var(--ml-surface-card)",
                       borderRadius: 8,
                       padding: "14px 16px",
-                      border: "1px solid #bbf7d0",
+                      border: "1px solid var(--ml-success-border)",
                       fontSize: 13,
                       display: "flex",
                       flexDirection: "column",
@@ -718,22 +718,22 @@ export default function UsersClient() {
                     }}
                   >
                     <div>
-                      <span style={{ color: "#64748b", fontWeight: 600 }}>Name: </span>
-                      <strong style={{ color: "#0f172a" }}>{createdCredentials.fullName}</strong>
+                      <span style={{ color: "var(--ml-text-secondary)", fontWeight: 600 }}>Name: </span>
+                      <strong style={{ color: "var(--ml-text-primary)", background: "var(--ml-surface-card)" }}>{createdCredentials.fullName}</strong>
                     </div>
                     <div>
-                      <span style={{ color: "#64748b", fontWeight: 600 }}>Login Email: </span>
-                      <strong style={{ color: "#0284c7" }}>{createdCredentials.email}</strong>
+                      <span style={{ color: "var(--ml-text-secondary)", fontWeight: 600 }}>Login Email: </span>
+                      <strong style={{ color: "var(--ml-accent-link)" }}>{createdCredentials.email}</strong>
                     </div>
                     <div>
-                      <span style={{ color: "#64748b", fontWeight: 600 }}>Password: </span>
+                      <span style={{ color: "var(--ml-text-secondary)", fontWeight: 600 }}>Password: </span>
                       <code
                         style={{
-                          background: "#f1f5f9",
+                          background: "var(--ml-surface-soft)",
                           padding: "2px 8px",
                           borderRadius: 4,
                           fontWeight: 700,
-                          color: "#0f172a",
+                          color: "var(--ml-text-primary)",
                           fontSize: 13,
                         }}
                       >
@@ -741,11 +741,11 @@ export default function UsersClient() {
                       </code>
                     </div>
                     <div>
-                      <span style={{ color: "#64748b", fontWeight: 600 }}>Assigned Role: </span>
+                      <span style={{ color: "var(--ml-text-secondary)", fontWeight: 600 }}>Assigned Role: </span>
                       <span
                         style={{
-                          background: createdCredentials.role === "Admin" ? "#f0f9ff" : "#ecfdf5",
-                          color: createdCredentials.role === "Admin" ? "#0284c7" : "#059669",
+                          background: createdCredentials.role === "Admin" ? "var(--ml-surface-soft)" : "var(--ml-success-bg)",
+                          color: createdCredentials.role === "Admin" ? "var(--ml-accent-link)" : "var(--ml-success)",
                           padding: "2px 6px",
                           borderRadius: 4,
                           fontSize: 11,
@@ -781,12 +781,12 @@ export default function UsersClient() {
                 {formError && (
                   <div
                     style={{
-                      background: "#fff1f2",
-                      border: "1px solid #fecdd3",
+                      background: "var(--ml-danger-bg)",
+                      border: "1px solid var(--ml-danger-border)",
                       borderRadius: 8,
                       padding: "10px 14px",
                       marginBottom: 16,
-                      color: "#be123c",
+                      color: "var(--ml-danger)",
                       fontSize: 13,
                     }}
                   >
@@ -796,7 +796,7 @@ export default function UsersClient() {
 
                 {/* Role Switcher */}
                 <div style={{ marginBottom: 18 }}>
-                  <label style={{ display: "block", fontSize: 13, fontWeight: 700, color: "#334155", marginBottom: 6 }}>
+                  <label style={{ display: "block", fontSize: 13, fontWeight: 700, color: "var(--ml-text-secondary)", marginBottom: 6 }}>
                     User Role
                   </label>
                   <div style={{ display: "flex", gap: 10 }}>
@@ -807,26 +807,26 @@ export default function UsersClient() {
                         flex: 1,
                         padding: "10px 14px",
                         borderRadius: 10,
-                        border: role === "Owner" ? "2px solid #059669" : "1px solid #e2e8f0",
-                        background: role === "Owner" ? "#ecfdf5" : "#ffffff",
+                        border: role === "Owner" ? "2px solid var(--ml-success)" : "1px solid var(--ml-border)",
+                        background: role === "Owner" ? "var(--ml-success-bg)" : "var(--ml-surface-card)",
                         cursor: "pointer",
                         display: "flex",
                         alignItems: "center",
                         gap: 10,
                       }}
                     >
-                      <UserCheck size={18} color={role === "Owner" ? "#059669" : "#64748b"} />
+                      <UserCheck size={18} color={role === "Owner" ? "var(--ml-success)" : "var(--ml-text-secondary)"} />
                       <div style={{ textAlign: "left" }}>
                         <div
                           style={{
                             fontSize: 13,
                             fontWeight: 700,
-                            color: role === "Owner" ? "#065f46" : "#334155",
+                            color: role === "Owner" ? "var(--ml-success)" : "var(--ml-text-secondary)",
                           }}
                         >
                           Property Owner
                         </div>
-                        <div style={{ fontSize: 11, color: "#64748b" }}>Only sees water used & collections</div>
+                        <div style={{ fontSize: 11, color: "var(--ml-text-secondary)" }}>Only sees water used & collections</div>
                       </div>
                     </button>
 
@@ -837,26 +837,26 @@ export default function UsersClient() {
                         flex: 1,
                         padding: "10px 14px",
                         borderRadius: 10,
-                        border: role === "Admin" ? "2px solid #0284c7" : "1px solid #e2e8f0",
-                        background: role === "Admin" ? "#f0f9ff" : "#ffffff",
+                        border: role === "Admin" ? "2px solid var(--ml-accent-link)" : "1px solid var(--ml-border)",
+                        background: role === "Admin" ? "var(--ml-surface-soft)" : "var(--ml-surface-card)",
                         cursor: "pointer",
                         display: "flex",
                         alignItems: "center",
                         gap: 10,
                       }}
                     >
-                      <ShieldCheck size={18} color={role === "Admin" ? "#0284c7" : "#64748b"} />
+                      <ShieldCheck size={18} color={role === "Admin" ? "var(--ml-accent-link)" : "var(--ml-text-secondary)"} />
                       <div style={{ textAlign: "left" }}>
                         <div
                           style={{
                             fontSize: 13,
                             fontWeight: 700,
-                            color: role === "Admin" ? "#0369a1" : "#334155",
+                            color: role === "Admin" ? "var(--ml-text-primary)" : "var(--ml-text-secondary)",
                           }}
                         >
                           Administrator
                         </div>
-                        <div style={{ fontSize: 11, color: "#64748b" }}>Full management, STS & QR analytics</div>
+                        <div style={{ fontSize: 11, color: "var(--ml-text-secondary)" }}>Full management, STS & QR analytics</div>
                       </div>
                     </button>
                   </div>
@@ -864,7 +864,7 @@ export default function UsersClient() {
 
                 {/* Full Name */}
                 <div style={{ marginBottom: 14 }}>
-                  <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#334155", marginBottom: 4 }}>
+                  <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "var(--ml-text-secondary)", marginBottom: 4 }}>
                     Full Name
                   </label>
                   <input
@@ -880,13 +880,13 @@ export default function UsersClient() {
 
                 {/* Email Address */}
                 <div style={{ marginBottom: 14 }}>
-                  <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#334155", marginBottom: 4 }}>
+                  <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "var(--ml-text-secondary)", marginBottom: 4 }}>
                     Email Address (Login Username)
                   </label>
                   <div style={{ position: "relative" }}>
                     <Mail
                       size={15}
-                      color="#94a3b8"
+                      color="var(--ml-text-dim)"
                       style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)" }}
                     />
                     <input
@@ -903,13 +903,13 @@ export default function UsersClient() {
 
                 {/* Phone Number */}
                 <div style={{ marginBottom: 14 }}>
-                  <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#334155", marginBottom: 4 }}>
+                  <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "var(--ml-text-secondary)", marginBottom: 4 }}>
                     Phone Number (Disbursement M-Pesa)
                   </label>
                   <div style={{ position: "relative" }}>
                     <Phone
                       size={15}
-                      color="#94a3b8"
+                      color="var(--ml-text-dim)"
                       style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)" }}
                     />
                     <input
@@ -927,14 +927,14 @@ export default function UsersClient() {
                 {/* Password Setting with Generator */}
                 <div style={{ marginBottom: 18 }}>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 4 }}>
-                    <label style={{ fontSize: 13, fontWeight: 600, color: "#334155" }}>Assign Password</label>
+                    <label style={{ fontSize: 13, fontWeight: 600, color: "var(--ml-text-secondary)" }}>Assign Password</label>
                     <button
                       type="button"
                       onClick={generatePassword}
                       style={{
                         background: "none",
                         border: "none",
-                        color: "#0284c7",
+                        color: "var(--ml-accent-link)",
                         fontSize: 12,
                         fontWeight: 600,
                         cursor: "pointer",
@@ -967,13 +967,13 @@ export default function UsersClient() {
                         background: "none",
                         border: "none",
                         cursor: "pointer",
-                        color: "#94a3b8",
+                        color: "var(--ml-text-dim)",
                       }}
                     >
                       {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                     </button>
                   </div>
-                  <div style={{ fontSize: 11, color: "#64748b", marginTop: 4 }}>
+                  <div style={{ fontSize: 11, color: "var(--ml-text-secondary)", marginTop: 4 }}>
                     The user will use their email and this password to sign into their portal.
                   </div>
                 </div>
@@ -981,10 +981,10 @@ export default function UsersClient() {
                 {/* Property Assignment (Only when Role is Owner) */}
                 {role === "Owner" && (
                   <div style={{ marginBottom: 20 }}>
-                    <label style={{ display: "block", fontSize: 13, fontWeight: 700, color: "#334155", marginBottom: 6 }}>
+                    <label style={{ display: "block", fontSize: 13, fontWeight: 700, color: "var(--ml-text-secondary)", marginBottom: 6 }}>
                       Map Properties (Strict Landlord Scope)
                     </label>
-                    <p style={{ fontSize: 12, color: "#64748b", margin: "0 0 10px" }}>
+                    <p style={{ fontSize: 12, color: "var(--ml-text-secondary)", margin: "0 0 10px" }}>
                       Select the properties this owner manages. They will strictly only see water used and collections
                       for these properties.
                     </p>
@@ -992,7 +992,7 @@ export default function UsersClient() {
                     {/* Optional link to existing Owner entity */}
                     {owners.length > 0 && (
                       <div style={{ marginBottom: 12 }}>
-                        <label style={{ fontSize: 12, color: "#475569", fontWeight: 600, display: "block", marginBottom: 4 }}>
+                        <label style={{ fontSize: 12, color: "var(--ml-text-secondary)", fontWeight: 600, display: "block", marginBottom: 4 }}>
                           Link to Registered Owner Record (Optional):
                         </label>
                         <select
@@ -1015,17 +1015,17 @@ export default function UsersClient() {
                       style={{
                         maxHeight: 160,
                         overflowY: "auto",
-                        border: "1px solid #e2e8f0",
+                        border: "1px solid var(--ml-border)",
                         borderRadius: 8,
                         padding: 8,
-                        background: "#f8fafc",
+                        background: "var(--ml-surface-tint)",
                         display: "flex",
                         flexDirection: "column",
                         gap: 6,
                       }}
                     >
                       {properties.length === 0 ? (
-                        <div style={{ fontSize: 12, color: "#94a3b8", padding: 8 }}>
+                        <div style={{ fontSize: 12, color: "var(--ml-text-dim)", padding: 8 }}>
                           No properties registered in portfolio yet.
                         </div>
                       ) : (
@@ -1040,8 +1040,8 @@ export default function UsersClient() {
                                 gap: 10,
                                 padding: "6px 10px",
                                 borderRadius: 6,
-                                background: isSelected ? "#e0f2fe" : "#ffffff",
-                                border: isSelected ? "1px solid #bae6fd" : "1px solid #e2e8f0",
+                                background: isSelected ? "var(--ml-surface-soft)" : "var(--ml-surface-card)",
+                                border: isSelected ? "1px solid var(--ml-input-border)" : "1px solid var(--ml-border)",
                                 cursor: "pointer",
                                 fontSize: 13,
                               }}
@@ -1052,8 +1052,8 @@ export default function UsersClient() {
                                 onChange={() => handleToggleProperty(p.id)}
                               />
                               <div style={{ flex: 1 }}>
-                                <strong style={{ color: "#0f172a" }}>{p.name}</strong>
-                                <span style={{ fontSize: 11, color: "#64748b", marginLeft: 6 }}>
+                                <strong style={{ color: "var(--ml-text-primary)", background: "var(--ml-surface-card)" }}>{p.name}</strong>
+                                <span style={{ fontSize: 11, color: "var(--ml-text-secondary)", marginLeft: 6 }}>
                                   ({p.town || "Kenya"} • {p.county || p.type})
                                 </span>
                               </div>
@@ -1107,40 +1107,40 @@ export default function UsersClient() {
         >
           <div
             style={{
-              background: "#ffffff",
+              background: "var(--ml-surface-card)",
               borderRadius: 16,
               width: "100%",
               maxWidth: 500,
               overflow: "hidden",
               boxShadow: "0 20px 25px -5px rgba(0, 0, 0, 0.1)",
-              border: "1px solid #e2e8f0",
+              border: "1px solid var(--ml-border)",
             }}
           >
-            <div style={{ padding: "18px 22px", borderBottom: "1px solid #e2e8f0", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <div style={{ padding: "18px 22px", borderBottom: "1px solid var(--ml-border)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <div>
-                <h3 style={{ margin: 0, fontSize: 17, fontWeight: 800, color: "#0f172a" }}>Assign Owner Properties</h3>
-                <p style={{ margin: "3px 0 0", fontSize: 12, color: "#64748b" }}>
+                <h3 style={{ margin: 0, fontSize: 17, fontWeight: 800, color: "var(--ml-text-primary)" }}>Assign Owner Properties</h3>
+                <p style={{ margin: "3px 0 0", fontSize: 12, color: "var(--ml-text-secondary)" }}>
                   {assignModalUser.fullName} ({assignModalUser.email})
                 </p>
               </div>
-              <button onClick={() => setAssignModalUser(null)} style={{ background: "none", border: "none", cursor: "pointer", color: "#94a3b8" }}>
+              <button onClick={() => setAssignModalUser(null)} style={{ background: "none", border: "none", cursor: "pointer", color: "var(--ml-text-dim)" }}>
                 <X size={20} />
               </button>
             </div>
             <div style={{ padding: "18px 22px" }}>
               {assignError && (
-                <div style={{ background: "#fff1f2", border: "1px solid #fecdd3", color: "#be123c", padding: "10px 12px", borderRadius: 8, fontSize: 13, marginBottom: 14 }}>
+                <div style={{ background: "var(--ml-danger-bg)", border: "1px solid var(--ml-danger-border)", color: "var(--ml-danger)", padding: "10px 12px", borderRadius: 8, fontSize: 13, marginBottom: 14 }}>
                   {assignError}
                 </div>
               )}
-              <div style={{ maxHeight: 240, overflowY: "auto", border: "1px solid #e2e8f0", borderRadius: 8, padding: 8, background: "#f8fafc", display: "flex", flexDirection: "column", gap: 6 }}>
+              <div style={{ maxHeight: 240, overflowY: "auto", border: "1px solid var(--ml-border)", borderRadius: 8, padding: 8, background: "var(--ml-surface-tint)", display: "flex", flexDirection: "column", gap: 6 }}>
                 {properties.length === 0 ? (
-                  <div style={{ padding: 12, fontSize: 12, color: "#64748b" }}>No active properties found. Create a property first.</div>
+                  <div style={{ padding: 12, fontSize: 12, color: "var(--ml-text-secondary)" }}>No active properties found. Create a property first.</div>
                 ) : (
                   properties.map((p) => {
                     const checked = assignPropertyIds.includes(p.id);
                     return (
-                      <label key={p.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", borderRadius: 6, background: checked ? "#eef2ff" : "#fff", border: checked ? "1px solid #c7d2fe" : "1px solid #e2e8f0", cursor: "pointer", fontSize: 13 }}>
+                      <label key={p.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", borderRadius: 6, background: checked ? "var(--ml-surface-soft)" : "var(--ml-surface-card)", border: checked ? "1px solid var(--ml-input-border)" : "1px solid var(--ml-border)", cursor: "pointer", fontSize: 13 }}>
                         <input
                           type="checkbox"
                           checked={checked}
@@ -1150,8 +1150,8 @@ export default function UsersClient() {
                             )
                           }
                         />
-                        <span style={{ fontWeight: 700, color: "#0f172a" }}>{p.name}</span>
-                        <span style={{ fontSize: 11, color: "#64748b" }}>({p.town || p.type})</span>
+                        <span style={{ fontWeight: 700, color: "var(--ml-text-primary)" }}>{p.name}</span>
+                        <span style={{ fontSize: 11, color: "var(--ml-text-secondary)" }}>({p.town || p.type})</span>
                       </label>
                     );
                   })

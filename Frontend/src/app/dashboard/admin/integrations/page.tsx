@@ -299,20 +299,20 @@ export default function AdminIntegrationsPage() {
     <div className="dashboard-page-container" style={{ padding: "28px 36px", maxWidth: 1200, margin: "0 auto", display: "flex", flexDirection: "column", gap: 24 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12 }}>
         <div>
-          <span style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.08em", color: "#0369a1", background: "#e0f2fe", padding: "3px 8px", borderRadius: 6 }}>
+          <span style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.08em", color: "var(--ml-text-primary)", background: "var(--ml-surface-soft)", padding: "3px 8px", borderRadius: 6 }}>
             Infrastructure &amp; Gateways
           </span>
-          <h1 style={{ margin: "6px 0 2px", fontSize: 24, fontWeight: 800, color: "#0f172a" }}>
+          <h1 style={{ margin: "6px 0 2px", fontSize: 24, fontWeight: 800, color: "var(--ml-text-primary)" }}>
             M-Pesa Daraja, SMS &amp; Hardware Gateways
           </h1>
-          <p style={{ margin: 0, fontSize: 13, color: "#64748b" }}>
+          <p style={{ margin: 0, fontSize: 13, color: "var(--ml-text-secondary)" }}>
             Monitor and test Safaricom M-Pesa Daraja (STK Push &amp; C2B), Africa&apos;s Talking SMS delivery, and STS token vending.
           </p>
         </div>
 
         <button
           onClick={fetchAll}
-          style={{ display: "flex", alignItems: "center", gap: 6, padding: "8px 14px", background: "#ffffff", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 13, fontWeight: 600, color: "#334155", cursor: "pointer" }}
+          style={{ display: "flex", alignItems: "center", gap: 6, padding: "8px 14px", background: "var(--ml-surface-card)", border: "1px solid var(--ml-input-border)", borderRadius: 8, fontSize: 13, fontWeight: 600, color: "var(--ml-text-secondary)", cursor: "pointer" }}
         >
           <RefreshCw size={14} /> Refresh Health
         </button>
@@ -321,11 +321,11 @@ export default function AdminIntegrationsPage() {
       {/* Status Cards */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 260px), 1fr))", gap: 16 }}>
         {loading ? (
-          <div style={{ padding: 40, textAlign: "center", color: "#64748b", gridColumn: "1 / -1" }}>
+          <div style={{ padding: 40, textAlign: "center", color: "var(--ml-text-secondary)", gridColumn: "1 / -1" }}>
             Diagnosing connectors...
           </div>
         ) : integrations.length === 0 ? (
-          <div style={{ padding: 40, textAlign: "center", color: "#94a3b8", gridColumn: "1 / -1" }}>
+          <div style={{ padding: 40, textAlign: "center", color: "var(--ml-text-dim)", gridColumn: "1 / -1" }}>
             No integration providers configured.
           </div>
         ) : (
@@ -336,10 +336,10 @@ export default function AdminIntegrationsPage() {
               <div
                 key={idx}
                 style={{
-                  background: "#ffffff",
+                  background: "var(--ml-surface-card)",
                   borderRadius: 12,
                   padding: 20,
-                  border: "1px solid #e2e8f0",
+                  border: "1px solid var(--ml-border)",
                   boxShadow: "0 1px 3px rgba(0,0,0,0.03)",
                   display: "flex",
                   flexDirection: "column",
@@ -348,8 +348,8 @@ export default function AdminIntegrationsPage() {
               >
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 8 }}>
                   <div>
-                    <div style={{ fontSize: 15, fontWeight: 700, color: "#0f172a" }}>{item.name}</div>
-                    <div style={{ fontSize: 12, color: "#64748b" }}>{item.type}</div>
+                    <div style={{ fontSize: 15, fontWeight: 700, color: "var(--ml-text-primary)" }}>{item.name}</div>
+                    <div style={{ fontSize: 12, color: "var(--ml-text-secondary)" }}>{item.type}</div>
                   </div>
                   <span
                     style={{
@@ -357,19 +357,19 @@ export default function AdminIntegrationsPage() {
                       fontWeight: 700,
                       padding: "3px 8px",
                       borderRadius: 6,
-                      background: isHealthy ? "#dcfce7" : isPlaceholder ? "#fef3c7" : "#fee2e2",
-                      color: isHealthy ? "#166534" : isPlaceholder ? "#92400e" : "#991b1b",
+                      background: isHealthy ? "var(--ml-success-bg)" : isPlaceholder ? "var(--ml-cream)" : "var(--ml-danger-bg)",
+                      color: isHealthy ? "var(--ml-success)" : isPlaceholder ? "var(--ml-amber-text)" : "var(--ml-danger)",
                     }}
                   >
                     {item.status}
                   </span>
                 </div>
 
-                <div style={{ fontSize: 12, color: "#475569", background: "#f8fafc", padding: "10px 12px", borderRadius: 8, lineHeight: 1.45 }}>
+                <div style={{ fontSize: 12, color: "var(--ml-text-secondary)", background: "var(--ml-surface-tint)", padding: "10px 12px", borderRadius: 8, lineHeight: 1.45 }}>
                   {item.details ?? "Operational"}
                 </div>
 
-                <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, color: "#94a3b8", marginTop: 2 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, color: "var(--ml-text-dim)", marginTop: 2 }}>
                   <span>Env: <strong>{item.environment ?? "Production"}</strong></span>
                   <span>{new Date(item.lastChecked).toLocaleTimeString()}</span>
                 </div>
@@ -382,15 +382,15 @@ export default function AdminIntegrationsPage() {
       {/* M-Pesa Daraja + Africa's Talking Interactive Test Panels */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 420px), 1fr))", gap: 20 }}>
         {/* Daraja Panel */}
-        <div style={{ background: "#ffffff", borderRadius: 14, border: "1px solid #e2e8f0", padding: 22, display: "flex", flexDirection: "column", gap: 16 }}>
+        <div style={{ background: "var(--ml-surface-card)", borderRadius: 14, border: "1px solid var(--ml-border)", padding: 22, display: "flex", flexDirection: "column", gap: 16 }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-              <div style={{ width: 38, height: 38, borderRadius: 10, background: "#dcfce7", color: "#15803d", display: "flex", alignItems: "center", justifyContent: "center" }}>
+              <div style={{ width: 38, height: 38, borderRadius: 10, background: "var(--ml-success-bg)", color: "var(--ml-success)", display: "flex", alignItems: "center", justifyContent: "center" }}>
                 <Smartphone size={20} />
               </div>
               <div>
-                <h2 style={{ margin: 0, fontSize: 16, fontWeight: 800, color: "#0f172a" }}>M-Pesa Daraja Test Bench</h2>
-                <p style={{ margin: 0, fontSize: 12, color: "#64748b" }}>Verify OAuth credentials, register C2B URLs, and test STK Push</p>
+                <h2 style={{ margin: 0, fontSize: 16, fontWeight: 800, color: "var(--ml-text-primary)" }}>M-Pesa Daraja Test Bench</h2>
+                <p style={{ margin: 0, fontSize: 12, color: "var(--ml-text-secondary)" }}>Verify OAuth credentials, register C2B URLs, and test STK Push</p>
               </div>
             </div>
           </div>
@@ -401,9 +401,9 @@ export default function AdminIntegrationsPage() {
                 padding: "10px 12px",
                 borderRadius: 8,
                 fontSize: 12,
-                background: darajaFeedback.ok ? "#f0fdf4" : "#fef2f2",
-                border: darajaFeedback.ok ? "1px solid #bbf7d0" : "1px solid #fecaca",
-                color: darajaFeedback.ok ? "#166534" : "#991b1b",
+                background: darajaFeedback.ok ? "var(--ml-success-bg)" : "var(--ml-danger-bg)",
+                border: darajaFeedback.ok ? "1px solid var(--ml-success-border)" : "1px solid var(--ml-danger-border)",
+                color: darajaFeedback.ok ? "var(--ml-success)" : "var(--ml-danger)",
               }}
             >
               {darajaFeedback.text}
@@ -415,7 +415,7 @@ export default function AdminIntegrationsPage() {
               type="button"
               disabled={darajaBusy}
               onClick={handleTestDarajaOAuth}
-              style={{ padding: "8px 12px", borderRadius: 8, border: "1px solid #16a34a", background: "#f0fdf4", color: "#15803d", fontSize: 12, fontWeight: 700, cursor: "pointer" }}
+              style={{ padding: "8px 12px", borderRadius: 8, border: "1px solid var(--ml-success)", background: "var(--ml-success-bg)", color: "var(--ml-success)", fontSize: 12, fontWeight: 700, cursor: "pointer" }}
             >
               Test Daraja OAuth
             </button>
@@ -423,7 +423,7 @@ export default function AdminIntegrationsPage() {
               type="button"
               disabled={darajaBusy}
               onClick={handleRegisterC2B}
-              style={{ padding: "8px 12px", borderRadius: 8, border: "1px solid #cbd5e1", background: "#f8fafc", color: "#334155", fontSize: 12, fontWeight: 700, cursor: "pointer" }}
+              style={{ padding: "8px 12px", borderRadius: 8, border: "1px solid var(--ml-input-border)", background: "var(--ml-surface-tint)", color: "var(--ml-text-secondary)", fontSize: 12, fontWeight: 700, cursor: "pointer" }}
             >
               Register C2B URLs
             </button>
@@ -432,20 +432,20 @@ export default function AdminIntegrationsPage() {
                 type="button"
                 disabled={darajaBusy}
                 onClick={handleSyncStk}
-                style={{ padding: "8px 12px", borderRadius: 8, border: "1px solid #0284c7", background: "#e0f2fe", color: "#0369a1", fontSize: 12, fontWeight: 700, cursor: "pointer" }}
+                style={{ padding: "8px 12px", borderRadius: 8, border: "1px solid var(--ml-accent-link)", background: "var(--ml-surface-soft)", color: "var(--ml-text-primary)", fontSize: 12, fontWeight: 700, cursor: "pointer" }}
               >
                 Sync STK Status
               </button>
             )}
           </div>
 
-          <form onSubmit={handleTestStkPush} style={{ display: "flex", flexDirection: "column", gap: 10, paddingTop: 6, borderTop: "1px solid #f1f5f9" }}>
-            <div style={{ fontSize: 12, fontWeight: 700, color: "#334155" }}>Trigger Test STK Push</div>
+          <form onSubmit={handleTestStkPush} style={{ display: "flex", flexDirection: "column", gap: 10, paddingTop: 6, borderTop: "1px solid var(--ml-surface-soft)" }}>
+            <div style={{ fontSize: 12, fontWeight: 700, color: "var(--ml-text-secondary)" }}>Trigger Test STK Push</div>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
               <select
                 value={stkMeterId}
                 onChange={(e) => setStkMeterId(e.target.value)}
-                style={{ padding: "8px 10px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 12 }}
+                style={{ padding: "8px 10px", borderRadius: 8, border: "1px solid var(--ml-input-border)", fontSize: 12 }}
               >
                 {meters.length === 0 ? (
                   <option value="">No meters available</option>
@@ -460,7 +460,7 @@ export default function AdminIntegrationsPage() {
               <select
                 value={stkConfigId}
                 onChange={(e) => setStkConfigId(e.target.value)}
-                style={{ padding: "8px 10px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 12 }}
+                style={{ padding: "8px 10px", borderRadius: 8, border: "1px solid var(--ml-input-border)", fontSize: 12 }}
               >
                 {configs.length === 0 ? (
                   <option value="">No Paybill config</option>
@@ -480,7 +480,7 @@ export default function AdminIntegrationsPage() {
                 onChange={(e) => setStkPhone(e.target.value)}
                 placeholder="0712345678"
                 required
-                style={{ padding: "8px 10px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 13 }}
+                style={{ padding: "8px 10px", borderRadius: 8, border: "1px solid var(--ml-input-border)", fontSize: 13 }}
               />
               <input
                 type="number"
@@ -489,12 +489,12 @@ export default function AdminIntegrationsPage() {
                 onChange={(e) => setStkAmount(e.target.value)}
                 placeholder="KES"
                 required
-                style={{ padding: "8px 10px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 13 }}
+                style={{ padding: "8px 10px", borderRadius: 8, border: "1px solid var(--ml-input-border)", fontSize: 13 }}
               />
               <button
                 type="submit"
                 disabled={darajaBusy || !stkMeterId || !stkConfigId}
-                style={{ padding: "8px 14px", borderRadius: 8, border: "none", background: "#16a34a", color: "#fff", fontSize: 12, fontWeight: 700, cursor: "pointer" }}
+                style={{ padding: "8px 14px", borderRadius: 8, border: "none", background: "var(--ml-success)", color: "#fff", fontSize: 12, fontWeight: 700, cursor: "pointer" }}
               >
                 Send STK
               </button>
@@ -503,14 +503,14 @@ export default function AdminIntegrationsPage() {
         </div>
 
         {/* Africa's Talking SMS Test Panel */}
-        <div style={{ background: "#ffffff", borderRadius: 14, border: "1px solid #e2e8f0", padding: 22, display: "flex", flexDirection: "column", gap: 16 }}>
+        <div style={{ background: "var(--ml-surface-card)", borderRadius: 14, border: "1px solid var(--ml-border)", padding: 22, display: "flex", flexDirection: "column", gap: 16 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <div style={{ width: 38, height: 38, borderRadius: 10, background: "#e0f2fe", color: "#0284c7", display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <div style={{ width: 38, height: 38, borderRadius: 10, background: "var(--ml-surface-soft)", color: "var(--ml-accent-link)", display: "flex", alignItems: "center", justifyContent: "center" }}>
               <MessageSquare size={20} />
             </div>
             <div>
-              <h2 style={{ margin: 0, fontSize: 16, fontWeight: 800, color: "#0f172a" }}>Africa&apos;s Talking SMS Dispatch</h2>
-              <p style={{ margin: 0, fontSize: 12, color: "#64748b" }}>Send a live or sandbox test SMS to verify token notifications</p>
+              <h2 style={{ margin: 0, fontSize: 16, fontWeight: 800, color: "var(--ml-text-primary)" }}>Advanta Africa &amp; SMS Dispatch</h2>
+              <p style={{ margin: 0, fontSize: 12, color: "var(--ml-text-secondary)" }}>Send a live test SMS to verify water token delivery after M-Pesa payments</p>
             </div>
           </div>
 
@@ -520,9 +520,9 @@ export default function AdminIntegrationsPage() {
                 padding: "10px 12px",
                 borderRadius: 8,
                 fontSize: 12,
-                background: smsFeedback.ok ? "#f0fdf4" : "#fef2f2",
-                border: smsFeedback.ok ? "1px solid #bbf7d0" : "1px solid #fecaca",
-                color: smsFeedback.ok ? "#166534" : "#991b1b",
+                background: smsFeedback.ok ? "var(--ml-success-bg)" : "var(--ml-danger-bg)",
+                border: smsFeedback.ok ? "1px solid var(--ml-success-border)" : "1px solid var(--ml-danger-border)",
+                color: smsFeedback.ok ? "var(--ml-success)" : "var(--ml-danger)",
               }}
             >
               {smsFeedback.text}
@@ -531,7 +531,7 @@ export default function AdminIntegrationsPage() {
 
           <form onSubmit={handleSendTestSms} style={{ display: "flex", flexDirection: "column", gap: 10 }}>
             <div>
-              <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "#334155", marginBottom: 4 }}>
+              <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "var(--ml-text-secondary)", marginBottom: 4 }}>
                 Recipient Phone Number
               </label>
               <input
@@ -540,11 +540,11 @@ export default function AdminIntegrationsPage() {
                 onChange={(e) => setSmsPhone(e.target.value)}
                 placeholder="+254712345678 or 0712345678"
                 required
-                style={{ width: "100%", padding: "8px 12px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 13 }}
+                style={{ width: "100%", padding: "8px 12px", borderRadius: 8, border: "1px solid var(--ml-input-border)", fontSize: 13 }}
               />
             </div>
             <div>
-              <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "#334155", marginBottom: 4 }}>
+              <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "var(--ml-text-secondary)", marginBottom: 4 }}>
                 Test Message
               </label>
               <textarea
@@ -552,7 +552,7 @@ export default function AdminIntegrationsPage() {
                 value={smsMessage}
                 onChange={(e) => setSmsMessage(e.target.value)}
                 required
-                style={{ width: "100%", padding: "8px 12px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 13, fontFamily: "inherit" }}
+                style={{ width: "100%", padding: "8px 12px", borderRadius: 8, border: "1px solid var(--ml-input-border)", fontSize: 13, fontFamily: "inherit" }}
               />
             </div>
             <button
@@ -566,7 +566,7 @@ export default function AdminIntegrationsPage() {
                 padding: "9px 14px",
                 borderRadius: 8,
                 border: "none",
-                background: "#0284c7",
+                background: "var(--ml-panel-cta-bg)",
                 color: "#fff",
                 fontSize: 13,
                 fontWeight: 700,
@@ -580,17 +580,17 @@ export default function AdminIntegrationsPage() {
       </div>
 
       {/* Webhook Callback URLs + User Secrets Setup Guide */}
-      <div style={{ background: "#ffffff", borderRadius: 14, border: "1px solid #e2e8f0", padding: 22, display: "flex", flexDirection: "column", gap: 14 }}>
-        <h3 style={{ margin: 0, fontSize: 15, fontWeight: 800, color: "#0f172a" }}>Paybill / Till ShortCode Configurations</h3>
+      <div style={{ background: "var(--ml-surface-card)", borderRadius: 14, border: "1px solid var(--ml-border)", padding: 22, display: "flex", flexDirection: "column", gap: 14 }}>
+        <h3 style={{ margin: 0, fontSize: 15, fontWeight: 800, color: "var(--ml-text-primary)" }}>Paybill / Till ShortCode Configurations</h3>
         {cfgFeedback && (
           <div
             style={{
               padding: "10px 12px",
               borderRadius: 8,
               fontSize: 12,
-              background: cfgFeedback.ok ? "#f0fdf4" : "#fef2f2",
-              border: cfgFeedback.ok ? "1px solid #bbf7d0" : "1px solid #fecaca",
-              color: cfgFeedback.ok ? "#166534" : "#991b1b",
+              background: cfgFeedback.ok ? "var(--ml-success-bg)" : "var(--ml-danger-bg)",
+              border: cfgFeedback.ok ? "1px solid var(--ml-success-border)" : "1px solid var(--ml-danger-border)",
+              color: cfgFeedback.ok ? "var(--ml-success)" : "var(--ml-danger)",
             }}
           >
             {cfgFeedback.text}
@@ -598,31 +598,31 @@ export default function AdminIntegrationsPage() {
         )}
         <form onSubmit={handleAddPaymentConfig} style={{ display: "grid", gridTemplateColumns: "140px 1fr 130px auto", gap: 10, alignItems: "end" }}>
           <div>
-            <label style={{ display: "block", fontSize: 11, fontWeight: 700, color: "#64748b", marginBottom: 4 }}>ShortCode</label>
+            <label style={{ display: "block", fontSize: 11, fontWeight: 700, color: "var(--ml-text-secondary)", marginBottom: 4 }}>ShortCode</label>
             <input
               type="text"
               value={newShortCode}
               onChange={(e) => setNewShortCode(e.target.value)}
               required
-              style={{ width: "100%", padding: "8px 10px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 13 }}
+              style={{ width: "100%", padding: "8px 10px", borderRadius: 8, border: "1px solid var(--ml-input-border)", fontSize: 13 }}
             />
           </div>
           <div>
-            <label style={{ display: "block", fontSize: 11, fontWeight: 700, color: "#64748b", marginBottom: 4 }}>Display Name</label>
+            <label style={{ display: "block", fontSize: 11, fontWeight: 700, color: "var(--ml-text-secondary)", marginBottom: 4 }}>Display Name</label>
             <input
               type="text"
               value={newDisplayName}
               onChange={(e) => setNewDisplayName(e.target.value)}
               required
-              style={{ width: "100%", padding: "8px 10px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 13 }}
+              style={{ width: "100%", padding: "8px 10px", borderRadius: 8, border: "1px solid var(--ml-input-border)", fontSize: 13 }}
             />
           </div>
           <div>
-            <label style={{ display: "block", fontSize: 11, fontWeight: 700, color: "#64748b", marginBottom: 4 }}>Environment</label>
+            <label style={{ display: "block", fontSize: 11, fontWeight: 700, color: "var(--ml-text-secondary)", marginBottom: 4 }}>Environment</label>
             <select
               value={newEnvironment}
               onChange={(e) => setNewEnvironment(e.target.value as "Sandbox" | "Production")}
-              style={{ width: "100%", padding: "8px 10px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 13 }}
+              style={{ width: "100%", padding: "8px 10px", borderRadius: 8, border: "1px solid var(--ml-input-border)", fontSize: 13 }}
             >
               <option value="Sandbox">Sandbox</option>
               <option value="Production">Production</option>
@@ -631,7 +631,7 @@ export default function AdminIntegrationsPage() {
           <button
             type="submit"
             disabled={cfgBusy}
-            style={{ padding: "9px 16px", borderRadius: 8, border: "none", background: "#4f46e5", color: "#fff", fontSize: 12, fontWeight: 700, cursor: "pointer" }}
+            style={{ padding: "9px 16px", borderRadius: 8, border: "none", background: "var(--ml-navy-cta-bg)", color: "#fff", fontSize: 12, fontWeight: 700, cursor: "pointer" }}
           >
             Add ShortCode
           </button>
@@ -648,8 +648,8 @@ export default function AdminIntegrationsPage() {
                   gap: 10,
                   padding: "6px 12px",
                   borderRadius: 8,
-                  background: c.isActive ? "#f8fafc" : "#f1f5f9",
-                  border: "1px solid #e2e8f0",
+                  background: c.isActive ? "var(--ml-surface-tint)" : "var(--ml-surface-soft)",
+                  border: "1px solid var(--ml-border)",
                   fontSize: 12,
                   opacity: c.isActive ? 1 : 0.65,
                 }}
@@ -660,7 +660,7 @@ export default function AdminIntegrationsPage() {
                   <button
                     type="button"
                     onClick={() => handleDeactivateConfig(c.id)}
-                    style={{ background: "#fee2e2", color: "#991b1b", border: "none", borderRadius: 5, padding: "2px 7px", fontSize: 11, fontWeight: 700, cursor: "pointer" }}
+                    style={{ background: "var(--ml-danger-bg)", color: "var(--ml-danger)", border: "none", borderRadius: 5, padding: "2px 7px", fontSize: 11, fontWeight: 700, cursor: "pointer" }}
                   >
                     Deactivate
                   </button>
@@ -672,20 +672,20 @@ export default function AdminIntegrationsPage() {
       </div>
 
       {/* Webhook Callback URLs + User Secrets Setup Guide */}
-      <div style={{ background: "#ffffff", borderRadius: 14, border: "1px solid #e2e8f0", padding: 22, display: "flex", flexDirection: "column", gap: 14 }}>
+      <div style={{ background: "var(--ml-surface-card)", borderRadius: 14, border: "1px solid var(--ml-border)", padding: 22, display: "flex", flexDirection: "column", gap: 14 }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 10 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <Link2 size={18} color="#4f46e5" />
-            <h3 style={{ margin: 0, fontSize: 15, fontWeight: 800, color: "#0f172a" }}>Webhook URLs &amp; Secure Credentials Setup</h3>
+            <Link2 size={18} color="var(--ml-text-primary)" />
+            <h3 style={{ margin: 0, fontSize: 15, fontWeight: 800, color: "var(--ml-text-primary)" }}>Webhook URLs &amp; Secure Credentials Setup</h3>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 8, flex: "1 1 280px", maxWidth: 460 }}>
-            <label style={{ fontSize: 11, fontWeight: 700, color: "#64748b", whiteSpace: "nowrap" }}>Public HTTPS Base</label>
+            <label style={{ fontSize: 11, fontWeight: 700, color: "var(--ml-text-secondary)", whiteSpace: "nowrap" }}>Public HTTPS Base</label>
             <input
               type="url"
               value={publicBaseUrl}
               onChange={(e) => setPublicBaseUrl(e.target.value)}
               placeholder="https://your-tunnel-url.devtunnels.ms"
-              style={{ flex: 1, padding: "6px 10px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 12 }}
+              style={{ flex: 1, padding: "6px 10px", borderRadius: 8, border: "1px solid var(--ml-input-border)", fontSize: 12 }}
             />
           </div>
         </div>
@@ -695,20 +695,20 @@ export default function AdminIntegrationsPage() {
             { key: "val", label: "Daraja C2B Validation URL", value: c2bValidationUrl },
             { key: "conf", label: "Daraja C2B Confirmation URL", value: c2bConfirmUrl },
           ].map((u) => (
-            <div key={u.key} style={{ background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 8, padding: "10px 12px" }}>
-              <div style={{ fontSize: 11, fontWeight: 700, color: "#64748b", marginBottom: 4 }}>{u.label}</div>
+            <div key={u.key} style={{ background: "var(--ml-surface-tint)", border: "1px solid var(--ml-border)", borderRadius: 8, padding: "10px 12px" }}>
+              <div style={{ fontSize: 11, fontWeight: 700, color: "var(--ml-text-secondary)", marginBottom: 4 }}>{u.label}</div>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-                <code style={{ fontSize: 11, color: "#0f172a", wordBreak: "break-all" }}>{u.value}</code>
-                <button onClick={() => copyText(u.key, u.value)} style={{ background: "none", border: "none", cursor: "pointer", color: "#0284c7", flexShrink: 0 }}>
-                  {copiedKey === u.key ? <CheckCircle2 size={14} color="#16a34a" /> : <Copy size={14} />}
+                <code style={{ fontSize: 11, color: "var(--ml-text-primary)", wordBreak: "break-all" }}>{u.value}</code>
+                <button onClick={() => copyText(u.key, u.value)} style={{ background: "none", border: "none", cursor: "pointer", color: "var(--ml-accent-link)", flexShrink: 0 }}>
+                  {copiedKey === u.key ? <CheckCircle2 size={14} color="var(--ml-success)" /> : <Copy size={14} />}
                 </button>
               </div>
             </div>
           ))}
         </div>
 
-        <div style={{ background: "#0f172a", color: "#e2e8f0", borderRadius: 10, padding: 14, fontSize: 12, fontFamily: "monospace", overflowX: "auto" }}>
-          <div style={{ color: "#94a3b8", marginBottom: 6, display: "flex", alignItems: "center", gap: 6 }}>
+        <div style={{ background: "var(--ml-navy-cta-bg)", color: "var(--ml-border)", borderRadius: 10, padding: 14, fontSize: 12, fontFamily: "monospace", overflowX: "auto" }}>
+          <div style={{ color: "var(--ml-text-dim)", marginBottom: 6, display: "flex", alignItems: "center", gap: 6 }}>
             <Terminal size={13} /> Run inside Backend/WebAPI to add live keys safely via dotnet user-secrets:
           </div>
           <pre style={{ margin: 0, lineHeight: 1.55 }}>{`dotnet user-secrets set "MpesaDaraja:Enabled" "true"
@@ -720,27 +720,29 @@ dotnet user-secrets set "MpesaDaraja:Passkey" "<YOUR_DARAJA_PASSKEY>"
 dotnet user-secrets set "MpesaDaraja:CallbackUrl" "${stkCallbackUrl}"
 
 dotnet user-secrets set "SmsGateway:Enabled" "true"
-dotnet user-secrets set "SmsGateway:Environment" "Sandbox"
-dotnet user-secrets set "SmsGateway:Username" "sandbox"
-dotnet user-secrets set "SmsGateway:ApiKey" "<YOUR_AFRICASTALKING_API_KEY>"`}</pre>
+dotnet user-secrets set "SmsGateway:Provider" "AdvantaAfrica"
+dotnet user-secrets set "SmsGateway:Environment" "Production"
+dotnet user-secrets set "SmsGateway:PartnerId" "18082"
+dotnet user-secrets set "SmsGateway:SenderId" "<YOUR_ADVANTA_SENDER_ID>"
+dotnet user-secrets set "SmsGateway:ApiKey" "<YOUR_ADVANTA_API_KEY>"`}</pre>
         </div>
       </div>
 
       {/* Recent Token SMS Delivery Logs */}
-      <div style={{ background: "#ffffff", borderRadius: 14, border: "1px solid #e2e8f0", overflow: "hidden" }}>
-        <div style={{ padding: "16px 20px", borderBottom: "1px solid #f1f5f9", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <h3 style={{ margin: 0, fontSize: 15, fontWeight: 800, color: "#0f172a" }}>Recent SMS Delivery Records</h3>
-          <span style={{ fontSize: 12, color: "#64748b" }}>{smsLogs.length} records</span>
+      <div style={{ background: "var(--ml-surface-card)", borderRadius: 14, border: "1px solid var(--ml-border)", overflow: "hidden" }}>
+        <div style={{ padding: "16px 20px", borderBottom: "1px solid var(--ml-surface-soft)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <h3 style={{ margin: 0, fontSize: 15, fontWeight: 800, color: "var(--ml-text-primary)" }}>Recent SMS Delivery Records</h3>
+          <span style={{ fontSize: 12, color: "var(--ml-text-secondary)" }}>{smsLogs.length} records</span>
         </div>
         {smsLogs.length === 0 ? (
-          <div style={{ padding: 28, textAlign: "center", fontSize: 13, color: "#94a3b8" }}>
+          <div style={{ padding: 28, textAlign: "center", fontSize: 13, color: "var(--ml-text-dim)" }}>
             No automated token SMS deliveries logged yet.
           </div>
         ) : (
           <div style={{ overflowX: "auto" }}>
             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12, textAlign: "left" }}>
               <thead>
-                <tr style={{ background: "#f8fafc", borderBottom: "1px solid #e2e8f0", color: "#475569" }}>
+                <tr style={{ background: "var(--ml-surface-tint)", borderBottom: "1px solid var(--ml-border)", color: "var(--ml-text-secondary)" }}>
                   <th style={{ padding: "10px 16px" }}>Recipient</th>
                   <th style={{ padding: "10px 16px" }}>Gateway Ref</th>
                   <th style={{ padding: "10px 16px" }}>Message</th>
@@ -750,10 +752,10 @@ dotnet user-secrets set "SmsGateway:ApiKey" "<YOUR_AFRICASTALKING_API_KEY>"`}</p
               </thead>
               <tbody>
                 {smsLogs.map((l) => (
-                  <tr key={l.id} style={{ borderBottom: "1px solid #f1f5f9" }}>
-                    <td style={{ padding: "10px 16px", fontWeight: 700, color: "#0f172a" }}>{l.recipientPhone}</td>
-                    <td style={{ padding: "10px 16px", fontFamily: "monospace", color: "#0284c7" }}>{l.gatewayRef || "—"}</td>
-                    <td style={{ padding: "10px 16px", color: "#475569", maxWidth: 380 }}>{l.messageBody}</td>
+                  <tr key={l.id} style={{ borderBottom: "1px solid var(--ml-surface-soft)" }}>
+                    <td style={{ padding: "10px 16px", fontWeight: 700, color: "var(--ml-text-primary)" }}>{l.recipientPhone}</td>
+                    <td style={{ padding: "10px 16px", fontFamily: "monospace", color: "var(--ml-accent-link)" }}>{l.gatewayRef || "—"}</td>
+                    <td style={{ padding: "10px 16px", color: "var(--ml-text-secondary)", maxWidth: 380 }}>{l.messageBody}</td>
                     <td style={{ padding: "10px 16px" }}>
                       <span
                         style={{
@@ -761,14 +763,14 @@ dotnet user-secrets set "SmsGateway:ApiKey" "<YOUR_AFRICASTALKING_API_KEY>"`}</p
                           borderRadius: 6,
                           fontSize: 11,
                           fontWeight: 700,
-                          background: l.status === "Delivered" || l.status === "Sent" ? "#dcfce7" : "#fee2e2",
-                          color: l.status === "Delivered" || l.status === "Sent" ? "#166534" : "#991b1b",
+                          background: l.status === "Delivered" || l.status === "Sent" ? "var(--ml-success-bg)" : "var(--ml-danger-bg)",
+                          color: l.status === "Delivered" || l.status === "Sent" ? "var(--ml-success)" : "var(--ml-danger)",
                         }}
                       >
                         {l.status}
                       </span>
                     </td>
-                    <td style={{ padding: "10px 16px", color: "#64748b", whiteSpace: "nowrap" }}>
+                    <td style={{ padding: "10px 16px", color: "var(--ml-text-secondary)", whiteSpace: "nowrap" }}>
                       {new Date(l.sentAt).toLocaleString()}
                     </td>
                   </tr>

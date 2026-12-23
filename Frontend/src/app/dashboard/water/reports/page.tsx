@@ -115,21 +115,21 @@ export default function WaterReportsPage() {
               style={{
                 fontSize: 12,
                 fontWeight: 700,
-                color: "#0284c7",
-                background: "#f0f9ff",
+                color: "var(--ml-accent-link)",
+                background: "var(--ml-surface-soft)",
                 padding: "3px 8px",
                 borderRadius: 4,
-                border: "1px solid #bae6fd",
+                border: "1px solid var(--ml-input-border)",
                 textTransform: "uppercase",
               }}
             >
               Water Ledger
             </span>
           </div>
-          <h1 style={{ fontSize: 24, fontWeight: 800, color: "#0f172a", margin: 0 }}>
+          <h1 style={{ fontSize: 24, fontWeight: 800, color: "var(--ml-text-primary)", margin: 0 }}>
             Water Ledger Financial & Consumption Reports
           </h1>
-          <p style={{ fontSize: 14, color: "#64748b", margin: "4px 0 0" }}>
+          <p style={{ fontSize: 14, color: "var(--ml-text-secondary)", margin: "4px 0 0" }}>
             Independent water revenue reporting, consumption metrics, and property efficiency analytics
           </p>
         </div>
@@ -142,7 +142,7 @@ export default function WaterReportsPage() {
             alignItems: "center",
             gap: 8,
             padding: "10px 18px",
-            background: "#0284c7",
+            background: "var(--ml-panel-cta-bg)",
             color: "#fff",
             borderRadius: 8,
             fontWeight: 600,
@@ -159,10 +159,10 @@ export default function WaterReportsPage() {
       {/* Date & Property Filter Bar */}
       <div
         style={{
-          background: "#fff",
+          background: "var(--ml-surface-card)",
           padding: 16,
           borderRadius: 12,
-          border: "1px solid #e2e8f0",
+          border: "1px solid var(--ml-border)",
           marginBottom: 24,
           display: "flex",
           gap: 14,
@@ -171,22 +171,22 @@ export default function WaterReportsPage() {
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <span style={{ fontSize: 13, fontWeight: 600, color: "#475569" }}>From:</span>
+          <span style={{ fontSize: 13, fontWeight: 600, color: "var(--ml-text-secondary)" }}>From:</span>
           <input
             type="date"
             value={startDate}
             onChange={(e) => setStartDate(e.target.value)}
-            style={{ padding: "8px 10px", borderRadius: 6, border: "1px solid #cbd5e1", fontSize: 13 }}
+            style={{ padding: "8px 10px", borderRadius: 6, border: "1px solid var(--ml-input-border)", fontSize: 13 }}
           />
         </div>
 
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <span style={{ fontSize: 13, fontWeight: 600, color: "#475569" }}>To:</span>
+          <span style={{ fontSize: 13, fontWeight: 600, color: "var(--ml-text-secondary)" }}>To:</span>
           <input
             type="date"
             value={endDate}
             onChange={(e) => setEndDate(e.target.value)}
-            style={{ padding: "8px 10px", borderRadius: 6, border: "1px solid #cbd5e1", fontSize: 13 }}
+            style={{ padding: "8px 10px", borderRadius: 6, border: "1px solid var(--ml-input-border)", fontSize: 13 }}
           />
         </div>
 
@@ -196,9 +196,9 @@ export default function WaterReportsPage() {
           style={{
             padding: "8px 12px",
             borderRadius: 6,
-            border: "1px solid #cbd5e1",
+            border: "1px solid var(--ml-input-border)",
             fontSize: 13,
-            background: "#fff",
+            background: "var(--ml-surface-card)",
             minWidth: 200,
           }}
         >
@@ -217,13 +217,13 @@ export default function WaterReportsPage() {
             alignItems: "center",
             gap: 6,
             padding: "8px 14px",
-            background: "#f8fafc",
-            border: "1px solid #cbd5e1",
+            background: "var(--ml-surface-tint)",
+            border: "1px solid var(--ml-input-border)",
             borderRadius: 6,
             fontSize: 13,
             fontWeight: 500,
             cursor: "pointer",
-            color: "#475569",
+            color: "var(--ml-text-secondary)",
           }}
         >
           <RefreshCw size={14} /> Run Report
@@ -240,36 +240,36 @@ export default function WaterReportsPage() {
             marginBottom: 24,
           }}
         >
-          <div style={{ background: "#fff", padding: "16px 20px", borderRadius: 12, border: "1px solid #e2e8f0" }}>
-            <div style={{ fontSize: 12, fontWeight: 600, color: "#64748b" }}>Total Water Revenue</div>
-            <div style={{ fontSize: 22, fontWeight: 800, color: "#059669", marginTop: 4 }}>
+          <div style={{ background: "var(--ml-surface-card)", padding: "16px 20px", borderRadius: 12, border: "1px solid var(--ml-border)" }}>
+            <div style={{ fontSize: 12, fontWeight: 600, color: "var(--ml-text-secondary)" }}>Total Water Revenue</div>
+            <div style={{ fontSize: 22, fontWeight: 800, color: "var(--ml-success)", marginTop: 4 }}>
               {formatKes(data.totalRevenue)}
             </div>
-            <div style={{ fontSize: 12, color: "#64748b", marginTop: 2 }}>Strictly isolated from rent</div>
+            <div style={{ fontSize: 12, color: "var(--ml-text-secondary)", marginTop: 2 }}>Strictly isolated from rent</div>
           </div>
 
-          <div style={{ background: "#fff", padding: "16px 20px", borderRadius: 12, border: "1px solid #e2e8f0" }}>
-            <div style={{ fontSize: 12, fontWeight: 600, color: "#64748b" }}>Prepaid Units Sold</div>
-            <div style={{ fontSize: 22, fontWeight: 800, color: "#0284c7", marginTop: 4 }}>
+          <div style={{ background: "var(--ml-surface-card)", padding: "16px 20px", borderRadius: 12, border: "1px solid var(--ml-border)" }}>
+            <div style={{ fontSize: 12, fontWeight: 600, color: "var(--ml-text-secondary)" }}>Prepaid Units Sold</div>
+            <div style={{ fontSize: 22, fontWeight: 800, color: "var(--ml-accent-link)", marginTop: 4 }}>
               {Number(data.totalUnitsSold).toFixed(2)} m³
             </div>
-            <div style={{ fontSize: 12, color: "#64748b", marginTop: 2 }}>Through token issuance</div>
+            <div style={{ fontSize: 12, color: "var(--ml-text-secondary)", marginTop: 2 }}>Through token issuance</div>
           </div>
 
-          <div style={{ background: "#fff", padding: "16px 20px", borderRadius: 12, border: "1px solid #e2e8f0" }}>
-            <div style={{ fontSize: 12, fontWeight: 600, color: "#64748b" }}>Recorded Consumption</div>
-            <div style={{ fontSize: 22, fontWeight: 800, color: "#0f172a", marginTop: 4 }}>
+          <div style={{ background: "var(--ml-surface-card)", padding: "16px 20px", borderRadius: 12, border: "1px solid var(--ml-border)" }}>
+            <div style={{ fontSize: 12, fontWeight: 600, color: "var(--ml-text-secondary)" }}>Recorded Consumption</div>
+            <div style={{ fontSize: 22, fontWeight: 800, color: "var(--ml-text-primary)", marginTop: 4 }}>
               {Number(data.totalConsumption).toFixed(2)} m³
             </div>
-            <div style={{ fontSize: 12, color: "#64748b", marginTop: 2 }}>Via meter readings</div>
+            <div style={{ fontSize: 12, color: "var(--ml-text-secondary)", marginTop: 2 }}>Via meter readings</div>
           </div>
 
-          <div style={{ background: "#fff", padding: "16px 20px", borderRadius: 12, border: "1px solid #e2e8f0" }}>
-            <div style={{ fontSize: 12, fontWeight: 600, color: "#64748b" }}>Active Fleet Utilization</div>
-            <div style={{ fontSize: 22, fontWeight: 800, color: "#2563eb", marginTop: 4 }}>
+          <div style={{ background: "var(--ml-surface-card)", padding: "16px 20px", borderRadius: 12, border: "1px solid var(--ml-border)" }}>
+            <div style={{ fontSize: 12, fontWeight: 600, color: "var(--ml-text-secondary)" }}>Active Fleet Utilization</div>
+            <div style={{ fontSize: 22, fontWeight: 800, color: "var(--ml-text-primary)", marginTop: 4 }}>
               {data.activeMeters} / {data.totalMeters}
             </div>
-            <div style={{ fontSize: 12, color: "#64748b", marginTop: 2 }}>
+            <div style={{ fontSize: 12, color: "var(--ml-text-secondary)", marginTop: 2 }}>
               {data.totalMeters > 0 ? ((data.activeMeters / data.totalMeters) * 100).toFixed(0) : 0}% active
             </div>
           </div>
@@ -279,25 +279,25 @@ export default function WaterReportsPage() {
       {/* Property Breakdown Table */}
       <div
         style={{
-          background: "#fff",
+          background: "var(--ml-surface-card)",
           borderRadius: 14,
-          border: "1px solid #e2e8f0",
+          border: "1px solid var(--ml-border)",
           overflow: "hidden",
         }}
       >
-        <div style={{ padding: "18px 20px", borderBottom: "1px solid #e2e8f0" }}>
-          <h2 style={{ fontSize: 16, fontWeight: 700, margin: 0, color: "#0f172a" }}>
+        <div style={{ padding: "18px 20px", borderBottom: "1px solid var(--ml-border)" }}>
+          <h2 style={{ fontSize: 16, fontWeight: 700, margin: 0, color: "var(--ml-text-primary)" }}>
             Water Revenue & Consumption Breakdown by Property
           </h2>
         </div>
 
         {loading ? (
-          <div style={{ padding: 48, textAlign: "center", color: "#64748b" }}>Loading report data...</div>
+          <div style={{ padding: 48, textAlign: "center", color: "var(--ml-text-secondary)" }}>Loading report data...</div>
         ) : !data || data.propertyBreakdowns.length === 0 ? (
           <div style={{ padding: 48, textAlign: "center" }}>
-            <BarChart3 size={40} style={{ color: "#cbd5e1", margin: "0 auto 12px" }} />
-            <div style={{ fontSize: 16, fontWeight: 600, color: "#334155" }}>No report data for this period</div>
-            <div style={{ fontSize: 14, color: "#64748b", marginTop: 4 }}>
+            <BarChart3 size={40} style={{ color: "#C9D6E5", margin: "0 auto 12px" }} />
+            <div style={{ fontSize: 16, fontWeight: 600, color: "var(--ml-text-secondary)" }}>No report data for this period</div>
+            <div style={{ fontSize: 14, color: "var(--ml-text-secondary)", marginTop: 4 }}>
               Adjust the date range or select a different property.
             </div>
           </div>
@@ -305,21 +305,21 @@ export default function WaterReportsPage() {
           <div style={{ overflowX: "auto" }}>
             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14 }}>
               <thead>
-                <tr style={{ background: "#f8fafc", borderBottom: "1px solid #e2e8f0", textAlign: "left" }}>
-                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "#475569" }}>Property Name</th>
-                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "#475569", textAlign: "center" }}>
+                <tr style={{ background: "var(--ml-surface-tint)", borderBottom: "1px solid var(--ml-border)", textAlign: "left" }}>
+                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "var(--ml-text-secondary)" }}>Property Name</th>
+                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "var(--ml-text-secondary)", textAlign: "center" }}>
                     Meters
                   </th>
-                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "#475569", textAlign: "right" }}>
+                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "var(--ml-text-secondary)", textAlign: "right" }}>
                     Revenue (KES)
                   </th>
-                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "#475569", textAlign: "right" }}>
+                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "var(--ml-text-secondary)", textAlign: "right" }}>
                     Prepaid Sold (m³)
                   </th>
-                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "#475569", textAlign: "right" }}>
+                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "var(--ml-text-secondary)", textAlign: "right" }}>
                     Recorded Cons. (m³)
                   </th>
-                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "#475569", textAlign: "right" }}>
+                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "var(--ml-text-secondary)", textAlign: "right" }}>
                     Avg Rate / m³
                   </th>
                 </tr>
@@ -328,11 +328,11 @@ export default function WaterReportsPage() {
                 {data.propertyBreakdowns.map((p) => {
                   const avgRate = p.unitsSold > 0 ? p.revenue / p.unitsSold : 0;
                   return (
-                    <tr key={p.propertyId} style={{ borderBottom: "1px solid #f1f5f9" }}>
-                      <td style={{ padding: "14px 16px", fontWeight: 700, color: "#0f172a" }}>
+                    <tr key={p.propertyId} style={{ borderBottom: "1px solid var(--ml-surface-soft)" }}>
+                      <td style={{ padding: "14px 16px", fontWeight: 700, color: "var(--ml-text-primary)" }}>
                         {p.propertyName}
                       </td>
-                      <td style={{ padding: "14px 16px", textAlign: "center", fontWeight: 600, color: "#475569" }}>
+                      <td style={{ padding: "14px 16px", textAlign: "center", fontWeight: 600, color: "var(--ml-text-secondary)" }}>
                         {p.meterCount}
                       </td>
                       <td
@@ -340,7 +340,7 @@ export default function WaterReportsPage() {
                           padding: "14px 16px",
                           textAlign: "right",
                           fontWeight: 700,
-                          color: "#059669",
+                          color: "var(--ml-success)",
                         }}
                       >
                         {formatKes(p.revenue)}
@@ -350,7 +350,7 @@ export default function WaterReportsPage() {
                           padding: "14px 16px",
                           textAlign: "right",
                           fontWeight: 600,
-                          color: "#0284c7",
+                          color: "var(--ml-accent-link)",
                         }}
                       >
                         {Number(p.unitsSold).toFixed(2)} m³
@@ -360,7 +360,7 @@ export default function WaterReportsPage() {
                           padding: "14px 16px",
                           textAlign: "right",
                           fontWeight: 600,
-                          color: "#0f172a",
+                          color: "var(--ml-text-primary)",
                         }}
                       >
                         {Number(p.consumption).toFixed(2)} m³
@@ -369,7 +369,7 @@ export default function WaterReportsPage() {
                         style={{
                           padding: "14px 16px",
                           textAlign: "right",
-                          color: "#64748b",
+                          color: "var(--ml-text-secondary)",
                         }}
                       >
                         {avgRate > 0 ? formatKes(avgRate) : "—"}

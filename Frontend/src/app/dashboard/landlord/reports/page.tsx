@@ -77,8 +77,8 @@ export default function LandlordReportsPage() {
     <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 16 }}>
         <div>
-          <h1 style={{ fontSize: 22, fontWeight: 800, color: "#0f172a", margin: 0 }}>Financial Reports & Analytics</h1>
-          <p style={{ fontSize: 13, color: "#64748b", margin: "4px 0 0" }}>
+          <h1 style={{ fontSize: 22, fontWeight: 800, color: "var(--ml-text-primary)", margin: 0 }}>Financial Reports & Analytics</h1>
+          <p style={{ fontSize: 13, color: "var(--ml-text-secondary)", margin: "4px 0 0" }}>
             Portfolio financial performance across Rent Invoicing, Rent Collections, and Property Maintenance.
           </p>
         </div>
@@ -90,10 +90,10 @@ export default function LandlordReportsPage() {
             style={{
               padding: "8px 12px",
               borderRadius: 8,
-              border: "1px solid #cbd5e1",
+              border: "1px solid var(--ml-input-border)",
               fontSize: 13,
-              background: "#ffffff",
-              color: "#0f172a",
+              background: "var(--ml-surface-card)",
+              color: "var(--ml-text-primary)",
               outline: "none",
             }}
           >
@@ -109,14 +109,14 @@ export default function LandlordReportsPage() {
             type="date"
             value={fromDate}
             onChange={(e) => setFromDate(e.target.value)}
-            style={{ padding: "7px 10px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 13 }}
+            style={{ padding: "7px 10px", borderRadius: 8, border: "1px solid var(--ml-input-border)", fontSize: 13 }}
           />
-          <span style={{ color: "#64748b", fontSize: 12 }}>to</span>
+          <span style={{ color: "var(--ml-text-secondary)", fontSize: 12 }}>to</span>
           <input
             type="date"
             value={toDate}
             onChange={(e) => setToDate(e.target.value)}
-            style={{ padding: "7px 10px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 13 }}
+            style={{ padding: "7px 10px", borderRadius: 8, border: "1px solid var(--ml-input-border)", fontSize: 13 }}
           />
 
           <button
@@ -126,13 +126,13 @@ export default function LandlordReportsPage() {
               display: "flex",
               alignItems: "center",
               gap: 6,
-              background: "#ffffff",
-              border: "1px solid #cbd5e1",
+              background: "var(--ml-surface-card)",
+              border: "1px solid var(--ml-input-border)",
               padding: "8px 14px",
               borderRadius: 8,
               fontSize: 13,
               fontWeight: 600,
-              color: "#0f172a",
+              color: "var(--ml-text-primary)",
               cursor: "pointer",
             }}
           >
@@ -143,58 +143,58 @@ export default function LandlordReportsPage() {
 
       {/* Aggregate KPI Cards */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 16 }}>
-        <div style={{ background: "#ffffff", padding: 18, borderRadius: 10, border: "1px solid #e2e8f0" }}>
-          <div style={{ fontSize: 12, color: "#64748b" }}>Total Rent Collected</div>
-          <div style={{ fontSize: 22, fontWeight: 800, color: "#16a34a", marginTop: 4 }}>
+        <div style={{ background: "var(--ml-surface-card)", padding: 18, borderRadius: 10, border: "1px solid var(--ml-border)" }}>
+          <div style={{ fontSize: 12, color: "var(--ml-text-secondary)" }}>Total Rent Collected</div>
+          <div style={{ fontSize: 22, fontWeight: 800, color: "var(--ml-success)", marginTop: 4 }}>
             {formatKes(statement?.totalCollectedRent || 0)}
           </div>
-          <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 2 }}>
+          <div style={{ fontSize: 11, color: "var(--ml-text-dim)", marginTop: 2 }}>
             Expected: {formatKes(statement?.totalExpectedRent || 0)}
           </div>
         </div>
 
-        <div style={{ background: "#ffffff", padding: 18, borderRadius: 10, border: "1px solid #e2e8f0" }}>
-          <div style={{ fontSize: 12, color: "#64748b" }}>Outstanding Rent Arrears</div>
-          <div style={{ fontSize: 22, fontWeight: 800, color: (statement?.totalOutstandingRent || 0) > 0 ? "#dc2626" : "#16a34a", marginTop: 4 }}>
+        <div style={{ background: "var(--ml-surface-card)", padding: 18, borderRadius: 10, border: "1px solid var(--ml-border)" }}>
+          <div style={{ fontSize: 12, color: "var(--ml-text-secondary)" }}>Outstanding Rent Arrears</div>
+          <div style={{ fontSize: 22, fontWeight: 800, color: (statement?.totalOutstandingRent || 0) > 0 ? "var(--ml-danger-accent)" : "var(--ml-success)", marginTop: 4 }}>
             {formatKes(statement?.totalOutstandingRent || 0)}
           </div>
-          <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 2 }}>Uncollected rental charges</div>
+          <div style={{ fontSize: 11, color: "var(--ml-text-dim)", marginTop: 2 }}>Uncollected rental charges</div>
         </div>
 
-        <div style={{ background: "#ffffff", padding: 18, borderRadius: 10, border: "1px solid #e2e8f0" }}>
-          <div style={{ fontSize: 12, color: "#64748b" }}>Maintenance Expenses</div>
-          <div style={{ fontSize: 22, fontWeight: 800, color: "#ea580c", marginTop: 4 }}>
+        <div style={{ background: "var(--ml-surface-card)", padding: 18, borderRadius: 10, border: "1px solid var(--ml-border)" }}>
+          <div style={{ fontSize: 12, color: "var(--ml-text-secondary)" }}>Maintenance Expenses</div>
+          <div style={{ fontSize: 22, fontWeight: 800, color: "var(--ml-amber-text)", marginTop: 4 }}>
             {formatKes(statement?.totalMaintenanceCost || 0)}
           </div>
-          <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 2 }}>Actual completed repairs</div>
+          <div style={{ fontSize: 11, color: "var(--ml-text-dim)", marginTop: 2 }}>Actual completed repairs</div>
         </div>
 
-        <div style={{ background: "#ffffff", padding: 18, borderRadius: 10, border: "1px solid #e2e8f0" }}>
-          <div style={{ fontSize: 12, color: "#64748b" }}>Net Operating Income</div>
-          <div style={{ fontSize: 22, fontWeight: 800, color: ((statement?.totalCollectedRent || 0) - (statement?.totalMaintenanceCost || 0)) >= 0 ? "#16a34a" : "#dc2626", marginTop: 4 }}>
+        <div style={{ background: "var(--ml-surface-card)", padding: 18, borderRadius: 10, border: "1px solid var(--ml-border)" }}>
+          <div style={{ fontSize: 12, color: "var(--ml-text-secondary)" }}>Net Operating Income</div>
+          <div style={{ fontSize: 22, fontWeight: 800, color: ((statement?.totalCollectedRent || 0) - (statement?.totalMaintenanceCost || 0)) >= 0 ? "var(--ml-success)" : "var(--ml-danger-accent)", marginTop: 4 }}>
             {formatKes((statement?.totalCollectedRent || 0) - (statement?.totalMaintenanceCost || 0))}
           </div>
-          <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 2 }}>Rent Collected - Repairs</div>
+          <div style={{ fontSize: 11, color: "var(--ml-text-dim)", marginTop: 2 }}>Rent Collected - Repairs</div>
         </div>
       </div>
 
       {/* Monthly Breakdown Table */}
-      <div style={{ background: "#ffffff", borderRadius: 12, border: "1px solid #e2e8f0", overflow: "hidden" }}>
-        <div style={{ padding: "16px 20px", borderBottom: "1px solid #e2e8f0", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <h2 style={{ fontSize: 15, fontWeight: 700, margin: 0, color: "#0f172a" }}>Monthly Rent Ledger Breakdown</h2>
-          <span style={{ fontSize: 12, color: "#64748b" }}>
+      <div style={{ background: "var(--ml-surface-card)", borderRadius: 12, border: "1px solid var(--ml-border)", overflow: "hidden" }}>
+        <div style={{ padding: "16px 20px", borderBottom: "1px solid var(--ml-border)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <h2 style={{ fontSize: 15, fontWeight: 700, margin: 0, color: "var(--ml-text-primary)" }}>Monthly Rent Ledger Breakdown</h2>
+          <span style={{ fontSize: 12, color: "var(--ml-text-secondary)" }}>
             {statement?.monthlyBreakdown?.length || 0} Billing Cycles
           </span>
         </div>
 
         {loading ? (
-          <div style={{ padding: 48, textAlign: "center", color: "#64748b" }}>Loading financial ledger...</div>
+          <div style={{ padding: 48, textAlign: "center", color: "var(--ml-text-secondary)" }}>Loading financial ledger...</div>
         ) : !statement || statement.monthlyBreakdown.length === 0 ? (
-          <div style={{ padding: 48, textAlign: "center", color: "#64748b" }}>No financial data found for this period.</div>
+          <div style={{ padding: 48, textAlign: "center", color: "var(--ml-text-secondary)" }}>No financial data found for this period.</div>
         ) : (
           <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left", fontSize: 13 }}>
             <thead>
-              <tr style={{ background: "#f8fafc", borderBottom: "1px solid #e2e8f0", color: "#475569" }}>
+              <tr style={{ background: "var(--ml-surface-tint)", borderBottom: "1px solid var(--ml-border)", color: "var(--ml-text-secondary)" }}>
                 <th style={{ padding: "12px 16px", fontWeight: 600 }}>Period</th>
                 <th style={{ padding: "12px 16px", fontWeight: 600 }}>Expected Rent</th>
                 <th style={{ padding: "12px 16px", fontWeight: 600 }}>Rent Collected</th>
@@ -205,19 +205,19 @@ export default function LandlordReportsPage() {
             </thead>
             <tbody>
               {statement.monthlyBreakdown.map((line) => (
-                <tr key={line.period} style={{ borderBottom: "1px solid #f1f5f9" }}>
-                  <td style={{ padding: "14px 16px", fontWeight: 700, color: "#0f172a" }}>{line.period}</td>
-                  <td style={{ padding: "14px 16px", color: "#64748b" }}>{formatKes(line.expectedRent)}</td>
-                  <td style={{ padding: "14px 16px", fontWeight: 600, color: "#16a34a" }}>
+                <tr key={line.period} style={{ borderBottom: "1px solid var(--ml-surface-soft)" }}>
+                  <td style={{ padding: "14px 16px", fontWeight: 700, color: "var(--ml-text-primary)" }}>{line.period}</td>
+                  <td style={{ padding: "14px 16px", color: "var(--ml-text-secondary)" }}>{formatKes(line.expectedRent)}</td>
+                  <td style={{ padding: "14px 16px", fontWeight: 600, color: "var(--ml-success)" }}>
                     {formatKes(line.collectedRent)}
                   </td>
-                  <td style={{ padding: "14px 16px", fontWeight: 600, color: line.outstandingRent > 0 ? "#dc2626" : "#16a34a" }}>
+                  <td style={{ padding: "14px 16px", fontWeight: 600, color: line.outstandingRent > 0 ? "var(--ml-danger-accent)" : "var(--ml-success)" }}>
                     {formatKes(line.outstandingRent)}
                   </td>
-                  <td style={{ padding: "14px 16px", fontWeight: 600, color: "#ea580c" }}>
+                  <td style={{ padding: "14px 16px", fontWeight: 600, color: "var(--ml-amber-text)" }}>
                     {formatKes(line.maintenanceCost)}
                   </td>
-                  <td style={{ padding: "14px 16px", fontWeight: 800, color: (line.collectedRent - line.maintenanceCost) >= 0 ? "#16a34a" : "#dc2626" }}>
+                  <td style={{ padding: "14px 16px", fontWeight: 800, color: (line.collectedRent - line.maintenanceCost) >= 0 ? "var(--ml-success)" : "var(--ml-danger-accent)" }}>
                     {formatKes(line.collectedRent - line.maintenanceCost)}
                   </td>
                 </tr>

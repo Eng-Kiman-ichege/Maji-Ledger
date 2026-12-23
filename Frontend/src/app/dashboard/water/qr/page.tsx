@@ -174,21 +174,21 @@ export default function WaterQrPage() {
               style={{
                 fontSize: 12,
                 fontWeight: 700,
-                color: "#0284c7",
-                background: "#f0f9ff",
+                color: "var(--ml-accent-link)",
+                background: "var(--ml-surface-soft)",
                 padding: "3px 8px",
                 borderRadius: 4,
-                border: "1px solid #bae6fd",
+                border: "1px solid var(--ml-input-border)",
                 textTransform: "uppercase",
               }}
             >
               Water Ledger
             </span>
           </div>
-          <h1 style={{ fontSize: 24, fontWeight: 800, color: "#0f172a", margin: 0 }}>
+          <h1 style={{ fontSize: 24, fontWeight: 800, color: "var(--ml-text-primary)", margin: 0 }}>
             Scan-to-Pay QR Management
           </h1>
-          <p style={{ fontSize: 14, color: "#64748b", margin: "4px 0 0" }}>
+          <p style={{ fontSize: 14, color: "var(--ml-text-secondary)", margin: "4px 0 0" }}>
             Generate scannable meter QR codes, preview/download stickers, and test customer Scan-to-Pay links
           </p>
         </div>
@@ -203,28 +203,28 @@ export default function WaterQrPage() {
           marginBottom: 24,
         }}
       >
-        <div style={{ background: "#fff", borderRadius: 12, padding: 18, border: "1px solid #e2e8f0" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 10, color: "#059669", fontSize: 12, fontWeight: 700, textTransform: "uppercase" }}>
+        <div style={{ background: "var(--ml-surface-card)", borderRadius: 12, padding: 18, border: "1px solid var(--ml-border)" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, color: "var(--ml-success)", fontSize: 12, fontWeight: 700, textTransform: "uppercase" }}>
             <QrCode size={16} /> Active QR Codes
           </div>
-          <div style={{ fontSize: 24, fontWeight: 800, color: "#0f172a", marginTop: 6 }}>{activeQrCount}</div>
-          <div style={{ fontSize: 12, color: "#64748b" }}>Meters enabled for mobile scan</div>
+          <div style={{ fontSize: 24, fontWeight: 800, color: "var(--ml-text-primary)", marginTop: 6 }}>{activeQrCount}</div>
+          <div style={{ fontSize: 12, color: "var(--ml-text-secondary)" }}>Meters enabled for mobile scan</div>
         </div>
 
-        <div style={{ background: "#fff", borderRadius: 12, padding: 18, border: "1px solid #e2e8f0" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 10, color: "#64748b", fontSize: 12, fontWeight: 700, textTransform: "uppercase" }}>
+        <div style={{ background: "var(--ml-surface-card)", borderRadius: 12, padding: 18, border: "1px solid var(--ml-border)" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, color: "var(--ml-text-secondary)", fontSize: 12, fontWeight: 700, textTransform: "uppercase" }}>
             <ShieldAlert size={16} /> Meters Without QR
           </div>
-          <div style={{ fontSize: 24, fontWeight: 800, color: "#0f172a", marginTop: 6 }}>{meters.length - activeQrCount}</div>
-          <div style={{ fontSize: 12, color: "#64748b" }}>Eligible for QR sticker generation</div>
+          <div style={{ fontSize: 24, fontWeight: 800, color: "var(--ml-text-primary)", marginTop: 6 }}>{meters.length - activeQrCount}</div>
+          <div style={{ fontSize: 12, color: "var(--ml-text-secondary)" }}>Eligible for QR sticker generation</div>
         </div>
 
-        <div style={{ background: "#fff", borderRadius: 12, padding: 18, border: "1px solid #e2e8f0" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 10, color: "#0284c7", fontSize: 12, fontWeight: 700, textTransform: "uppercase" }}>
+        <div style={{ background: "var(--ml-surface-card)", borderRadius: 12, padding: 18, border: "1px solid var(--ml-border)" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, color: "var(--ml-accent-link)", fontSize: 12, fontWeight: 700, textTransform: "uppercase" }}>
             <Building2 size={16} /> Total Tracked Meters
           </div>
-          <div style={{ fontSize: 24, fontWeight: 800, color: "#0f172a", marginTop: 6 }}>{meters.length}</div>
-          <div style={{ fontSize: 12, color: "#64748b" }}>Across portfolio</div>
+          <div style={{ fontSize: 24, fontWeight: 800, color: "var(--ml-text-primary)", marginTop: 6 }}>{meters.length}</div>
+          <div style={{ fontSize: 12, color: "var(--ml-text-secondary)" }}>Across portfolio</div>
         </div>
       </div>
 
@@ -232,10 +232,10 @@ export default function WaterQrPage() {
         <div
           style={{
             padding: "12px 16px",
-            background: "#fef2f2",
-            border: "1px solid #fecaca",
+            background: "var(--ml-danger-bg)",
+            border: "1px solid var(--ml-danger-border)",
             borderRadius: 10,
-            color: "#dc2626",
+            color: "var(--ml-danger-accent)",
             fontSize: 13,
             marginBottom: 16,
             display: "flex",
@@ -246,7 +246,7 @@ export default function WaterQrPage() {
           <span>{loadError}</span>
           <button
             onClick={loadMeters}
-            style={{ background: "#dc2626", color: "#fff", border: "none", borderRadius: 6, padding: "5px 12px", fontSize: 12, fontWeight: 700, cursor: "pointer" }}
+            style={{ background: "var(--ml-danger-accent)", color: "#fff", border: "none", borderRadius: 6, padding: "5px 12px", fontSize: 12, fontWeight: 700, cursor: "pointer" }}
           >
             Retry
           </button>
@@ -257,10 +257,10 @@ export default function WaterQrPage() {
         <div
           style={{
             padding: "12px 16px",
-            background: "#fef2f2",
-            border: "1px solid #fecaca",
+            background: "var(--ml-danger-bg)",
+            border: "1px solid var(--ml-danger-border)",
             borderRadius: 10,
-            color: "#dc2626",
+            color: "var(--ml-danger-accent)",
             fontSize: 14,
             marginBottom: 20,
             display: "flex",
@@ -275,10 +275,10 @@ export default function WaterQrPage() {
       {/* Filters */}
       <div
         style={{
-          background: "#fff",
+          background: "var(--ml-surface-card)",
           padding: 16,
           borderRadius: 12,
-          border: "1px solid #e2e8f0",
+          border: "1px solid var(--ml-border)",
           marginBottom: 20,
           display: "flex",
           gap: 12,
@@ -289,7 +289,7 @@ export default function WaterQrPage() {
         <div style={{ position: "relative", flex: 1, minWidth: 240 }}>
           <Search
             size={16}
-            style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: "#94a3b8" }}
+            style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: "var(--ml-text-dim)" }}
           />
           <input
             type="text"
@@ -300,7 +300,7 @@ export default function WaterQrPage() {
               width: "100%",
               padding: "9px 12px 9px 36px",
               borderRadius: 8,
-              border: "1px solid #cbd5e1",
+              border: "1px solid var(--ml-input-border)",
               fontSize: 14,
               outline: "none",
             }}
@@ -313,11 +313,11 @@ export default function WaterQrPage() {
           style={{
             padding: "9px 12px",
             borderRadius: 8,
-            border: "1px solid #cbd5e1",
+            border: "1px solid var(--ml-input-border)",
             fontSize: 14,
             outline: "none",
-            background: "#fff",
-            color: "#334155",
+            background: "var(--ml-surface-card)",
+            color: "var(--ml-text-secondary)",
           }}
         >
           <option value="">All Properties</option>
@@ -335,13 +335,13 @@ export default function WaterQrPage() {
             alignItems: "center",
             gap: 6,
             padding: "9px 14px",
-            background: "#f8fafc",
-            border: "1px solid #cbd5e1",
+            background: "var(--ml-surface-tint)",
+            border: "1px solid var(--ml-input-border)",
             borderRadius: 8,
             fontSize: 14,
             fontWeight: 500,
             cursor: "pointer",
-            color: "#475569",
+            color: "var(--ml-text-secondary)",
           }}
         >
           <RefreshCw size={14} /> Refresh
@@ -351,50 +351,50 @@ export default function WaterQrPage() {
       {/* Table */}
       <div
         style={{
-          background: "#fff",
+          background: "var(--ml-surface-card)",
           borderRadius: 12,
-          border: "1px solid #e2e8f0",
+          border: "1px solid var(--ml-border)",
           overflow: "hidden",
         }}
       >
         {loading ? (
-          <div style={{ padding: 48, textAlign: "center", color: "#64748b" }}>Loading QR records...</div>
+          <div style={{ padding: 48, textAlign: "center", color: "var(--ml-text-secondary)" }}>Loading QR records...</div>
         ) : filtered.length === 0 ? (
           <div style={{ padding: 48, textAlign: "center" }}>
-            <QrCode size={40} style={{ color: "#cbd5e1", margin: "0 auto 12px" }} />
-            <div style={{ fontSize: 16, fontWeight: 600, color: "#334155" }}>No meters found</div>
+            <QrCode size={40} style={{ color: "#C9D6E5", margin: "0 auto 12px" }} />
+            <div style={{ fontSize: 16, fontWeight: 600, color: "var(--ml-text-secondary)" }}>No meters found</div>
           </div>
         ) : (
           <div style={{ overflowX: "auto" }}>
             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14 }}>
               <thead>
-                <tr style={{ background: "#f8fafc", borderBottom: "1px solid #e2e8f0", textAlign: "left" }}>
-                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "#475569" }}>Meter #</th>
-                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "#475569" }}>Apartment & House #</th>
-                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "#475569" }}>QR Public Token</th>
-                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "#475569" }}>Scan-to-Pay URL</th>
-                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "#475569", textAlign: "right" }}>
+                <tr style={{ background: "var(--ml-surface-tint)", borderBottom: "1px solid var(--ml-border)", textAlign: "left" }}>
+                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "var(--ml-text-secondary)" }}>Meter #</th>
+                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "var(--ml-text-secondary)" }}>Apartment & House #</th>
+                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "var(--ml-text-secondary)" }}>QR Public Token</th>
+                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "var(--ml-text-secondary)" }}>Scan-to-Pay URL</th>
+                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "var(--ml-text-secondary)", textAlign: "right" }}>
                     Actions
                   </th>
                 </tr>
               </thead>
               <tbody>
                 {filtered.map((m) => (
-                  <tr key={m.id} style={{ borderBottom: "1px solid #f1f5f9" }}>
+                  <tr key={m.id} style={{ borderBottom: "1px solid var(--ml-surface-soft)" }}>
                     <td style={{ padding: "14px 16px" }}>
-                      <div style={{ fontWeight: 700, color: "#0f172a" }}>{m.meterNumber}</div>
-                      <div style={{ fontSize: 12, color: "#64748b" }}>{m.type} · {m.integrationType}</div>
+                      <div style={{ fontWeight: 700, color: "var(--ml-text-primary)" }}>{m.meterNumber}</div>
+                      <div style={{ fontSize: 12, color: "var(--ml-text-secondary)" }}>{m.type} · {m.integrationType}</div>
                     </td>
                     <td style={{ padding: "14px 16px" }}>
                       {m.propertyName ? (
                         <div>
-                          <div style={{ fontWeight: 600, color: "#0f172a" }}>{m.propertyName}</div>
-                          <div style={{ fontSize: 12, color: "#0284c7", fontWeight: 600 }}>
+                          <div style={{ fontWeight: 600, color: "var(--ml-text-primary)" }}>{m.propertyName}</div>
+                          <div style={{ fontSize: 12, color: "var(--ml-accent-link)", fontWeight: 600 }}>
                             {m.buildingName ? `${m.buildingName} · ` : ""}House/Unit {m.unitNumber}
                           </div>
                         </div>
                       ) : (
-                        <span style={{ color: "#94a3b8", fontStyle: "italic" }}>Unassigned (assign in Meters)</span>
+                        <span style={{ color: "var(--ml-text-dim)", fontStyle: "italic" }}>Unassigned (assign in Meters)</span>
                       )}
                     </td>
                     <td style={{ padding: "14px 16px" }}>
@@ -403,23 +403,23 @@ export default function WaterQrPage() {
                           style={{
                             fontSize: 12,
                             fontWeight: 600,
-                            color: "#059669",
-                            background: "#ecfdf5",
+                            color: "var(--ml-success)",
+                            background: "var(--ml-success-bg)",
                             padding: "3px 8px",
                             borderRadius: 4,
-                            border: "1px solid #a7f3d0",
+                            border: "1px solid var(--ml-success-border)",
                           }}
                         >
                           {m.activeQrCodeToken}
                         </code>
                       ) : (
-                        <span style={{ fontSize: 12, color: "#94a3b8" }}>No active QR</span>
+                        <span style={{ fontSize: 12, color: "var(--ml-text-dim)" }}>No active QR</span>
                       )}
                     </td>
                     <td style={{ padding: "14px 16px" }}>
                       {m.activeQrCodeToken ? (
                         <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                          <span style={{ fontSize: 12, color: "#64748b", fontFamily: "monospace" }}>
+                          <span style={{ fontSize: 12, color: "var(--ml-text-secondary)", fontFamily: "monospace" }}>
                             /pay/{m.activeQrCodeToken.slice(0, 12)}...
                           </span>
                           <button
@@ -428,7 +428,7 @@ export default function WaterQrPage() {
                               border: "none",
                               background: "none",
                               cursor: "pointer",
-                              color: copiedToken === m.activeQrCodeToken ? "#059669" : "#94a3b8",
+                              color: copiedToken === m.activeQrCodeToken ? "var(--ml-success)" : "var(--ml-text-dim)",
                             }}
                             title="Copy full payment URL"
                           >
@@ -442,14 +442,14 @@ export default function WaterQrPage() {
                             href={`/pay/${m.activeQrCodeToken}`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            style={{ color: "#0284c7" }}
+                            style={{ color: "var(--ml-accent-link)" }}
                             title="Open scan-to-pay landing page"
                           >
                             <ExternalLink size={14} />
                           </a>
                         </div>
                       ) : (
-                        <span style={{ fontSize: 12, color: "#94a3b8" }}>—</span>
+                        <span style={{ fontSize: 12, color: "var(--ml-text-dim)" }}>—</span>
                       )}
                     </td>
                     <td style={{ padding: "14px 16px", textAlign: "right" }}>
@@ -460,12 +460,12 @@ export default function WaterQrPage() {
                               onClick={() => handleOpenSticker(m)}
                               style={{
                                 padding: "6px 10px",
-                                background: "#f0f9ff",
-                                border: "1px solid #bae6fd",
+                                background: "var(--ml-surface-soft)",
+                                border: "1px solid var(--ml-input-border)",
                                 borderRadius: 6,
                                 fontSize: 12,
                                 fontWeight: 600,
-                                color: "#0284c7",
+                                color: "var(--ml-accent-link)",
                                 cursor: "pointer",
                                 display: "inline-flex",
                                 alignItems: "center",
@@ -479,12 +479,12 @@ export default function WaterQrPage() {
                               disabled={processingId === m.id}
                               style={{
                                 padding: "6px 10px",
-                                background: "#fef2f2",
-                                border: "1px solid #fecaca",
+                                background: "var(--ml-danger-bg)",
+                                border: "1px solid var(--ml-danger-border)",
                                 borderRadius: 6,
                                 fontSize: 12,
                                 fontWeight: 600,
-                                color: "#dc2626",
+                                color: "var(--ml-danger-accent)",
                                 cursor: "pointer",
                               }}
                             >
@@ -497,7 +497,7 @@ export default function WaterQrPage() {
                             disabled={processingId === m.id}
                             style={{
                               padding: "6px 12px",
-                              background: "#0284c7",
+                              background: "var(--ml-panel-cta-bg)",
                               border: "none",
                               borderRadius: 6,
                               fontSize: 12,
@@ -539,7 +539,7 @@ export default function WaterQrPage() {
           <div
             className="responsive-modal"
             style={{
-              background: "#fff",
+              background: "var(--ml-surface-card)",
               borderRadius: 16,
               maxWidth: 460,
               width: "100%",
@@ -548,7 +548,7 @@ export default function WaterQrPage() {
             }}
           >
             <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 16 }}>
-              <h2 style={{ fontSize: 16, fontWeight: 700, margin: 0, color: "#0f172a" }}>
+              <h2 style={{ fontSize: 16, fontWeight: 700, margin: 0, color: "var(--ml-text-primary)" }}>
                 Physical Meter QR Sticker
               </h2>
               <button
@@ -556,7 +556,7 @@ export default function WaterQrPage() {
                   setStickerMeter(null);
                   setStickerData(null);
                 }}
-                style={{ background: "none", border: "none", cursor: "pointer", color: "#64748b" }}
+                style={{ background: "none", border: "none", cursor: "pointer", color: "var(--ml-text-secondary)" }}
               >
                 <X size={20} />
               </button>
@@ -566,20 +566,20 @@ export default function WaterQrPage() {
             <div
               id="printable-sticker"
               style={{
-                border: "3px solid #0284c7",
+                border: "3px solid var(--ml-accent-link)",
                 borderRadius: 12,
                 padding: "20px 16px",
-                background: "#f0f9ff",
+                background: "var(--ml-surface-soft)",
                 margin: "0 auto 20px",
               }}
             >
-              <div style={{ fontSize: 13, fontWeight: 800, textTransform: "uppercase", color: "#0284c7", letterSpacing: "0.05em" }}>
+              <div style={{ fontSize: 13, fontWeight: 800, textTransform: "uppercase", color: "var(--ml-accent-link)", letterSpacing: "0.05em" }}>
                 MAJILEDGER · PREPAID WATER
               </div>
-              <div style={{ fontSize: 18, fontWeight: 800, color: "#0f172a", marginTop: 4 }}>
+              <div style={{ fontSize: 18, fontWeight: 800, color: "var(--ml-text-primary)", marginTop: 4 }}>
                 {stickerData?.propertyName || stickerMeter.propertyName || "Direct Water Meter"}
               </div>
-              <div style={{ fontSize: 14, fontWeight: 700, color: "#0284c7", marginBottom: 12 }}>
+              <div style={{ fontSize: 14, fontWeight: 700, color: "var(--ml-accent-link)", marginBottom: 12 }}>
                 {stickerData?.unitNumber && stickerData.unitNumber !== stickerData.meterNumber
                   ? `${stickerData.buildingName ? `${stickerData.buildingName} · ` : ""}HOUSE / UNIT ${stickerData.unitNumber}`
                   : stickerMeter.unitNumber
@@ -589,17 +589,17 @@ export default function WaterQrPage() {
 
               <div
                 style={{
-                  background: "#fff",
+                  background: "var(--ml-surface-card)",
                   padding: 14,
                   borderRadius: 12,
                   display: "inline-block",
                   boxShadow: "0 2px 8px rgba(0,0,0,0.06)",
-                  border: "1px solid #bae6fd",
+                  border: "1px solid var(--ml-input-border)",
                   margin: "6px 0",
                 }}
               >
                 {stickerLoading ? (
-                  <div style={{ width: 180, height: 180, display: "flex", alignItems: "center", justifyContent: "center", color: "#64748b", fontSize: 13 }}>
+                  <div style={{ width: 180, height: 180, display: "flex", alignItems: "center", justifyContent: "center", color: "var(--ml-text-secondary)", fontSize: 13 }}>
                     Generating QR SVG...
                   </div>
                 ) : stickerData?.qrCodeDataUri ? (
@@ -611,22 +611,22 @@ export default function WaterQrPage() {
                     style={{ display: "block" }}
                   />
                 ) : (
-                  <div style={{ width: 180, height: 180, display: "flex", alignItems: "center", justifyContent: "center", color: "#dc2626", fontSize: 12 }}>
+                  <div style={{ width: 180, height: 180, display: "flex", alignItems: "center", justifyContent: "center", color: "var(--ml-danger-accent)", fontSize: 12 }}>
                     QR image unavailable
                   </div>
                 )}
               </div>
 
               <div style={{ marginTop: 10 }}>
-                <div style={{ fontSize: 12, fontWeight: 700, color: "#475569" }}>
-                  METER: <span style={{ fontFamily: "monospace", color: "#0f172a" }}>{stickerMeter.meterNumber}</span>
+                <div style={{ fontSize: 12, fontWeight: 700, color: "var(--ml-text-secondary)" }}>
+                  METER: <span style={{ fontFamily: "monospace", color: "var(--ml-text-primary)" }}>{stickerMeter.meterNumber}</span>
                 </div>
                 {stickerData?.paymentUrl && (
-                  <div style={{ fontSize: 10, color: "#64748b", marginTop: 4, wordBreak: "break-all", fontFamily: "monospace" }}>
+                  <div style={{ fontSize: 10, color: "var(--ml-text-secondary)", marginTop: 4, wordBreak: "break-all", fontFamily: "monospace" }}>
                     {stickerData.paymentUrl}
                   </div>
                 )}
-                <div style={{ fontSize: 11, color: "#64748b", marginTop: 4 }}>
+                <div style={{ fontSize: 11, color: "var(--ml-text-secondary)", marginTop: 4 }}>
                   Scan with your phone camera to pay &amp; receive your water token
                 </div>
               </div>
@@ -637,7 +637,7 @@ export default function WaterQrPage() {
                 onClick={() => window.print()}
                 style={{
                   padding: "9px 14px",
-                  background: "#0284c7",
+                  background: "var(--ml-panel-cta-bg)",
                   border: "none",
                   borderRadius: 8,
                   fontWeight: 600,
@@ -656,7 +656,7 @@ export default function WaterQrPage() {
                   onClick={handleDownloadSvg}
                   style={{
                     padding: "9px 14px",
-                    background: "#0f172a",
+                    background: "var(--ml-navy-cta-bg)",
                     border: "none",
                     borderRadius: 8,
                     fontWeight: 600,
@@ -675,12 +675,12 @@ export default function WaterQrPage() {
                 onClick={() => handleCopyUrl(stickerMeter.activeQrCodeToken!)}
                 style={{
                   padding: "9px 14px",
-                  background: "#f1f5f9",
+                  background: "var(--ml-surface-soft)",
                   border: "none",
                   borderRadius: 8,
                   fontWeight: 600,
                   fontSize: 13,
-                  color: "#334155",
+                  color: "var(--ml-text-secondary)",
                   cursor: "pointer",
                   display: "inline-flex",
                   alignItems: "center",
@@ -695,12 +695,12 @@ export default function WaterQrPage() {
                 rel="noopener noreferrer"
                 style={{
                   padding: "9px 14px",
-                  background: "#ecfdf5",
-                  border: "1px solid #a7f3d0",
+                  background: "var(--ml-success-bg)",
+                  border: "1px solid var(--ml-success-border)",
                   borderRadius: 8,
                   fontWeight: 600,
                   fontSize: 13,
-                  color: "#059669",
+                  color: "var(--ml-success)",
                   textDecoration: "none",
                   display: "inline-flex",
                   alignItems: "center",

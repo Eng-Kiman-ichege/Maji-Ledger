@@ -64,13 +64,13 @@ export default function AdminSettingsPage() {
   return (
     <div style={{ padding: "28px 36px", maxWidth: 1200, margin: "0 auto", display: "flex", flexDirection: "column", gap: 24 }}>
       <div>
-        <span style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.08em", color: "#0369a1", background: "#e0f2fe", padding: "3px 8px", borderRadius: 6 }}>
+        <span style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.08em", color: "var(--ml-text-primary)", background: "var(--ml-surface-soft)", padding: "3px 8px", borderRadius: 6 }}>
           Platform Configuration
         </span>
-        <h1 style={{ margin: "6px 0 2px", fontSize: 24, fontWeight: 800, color: "#0f172a" }}>
+        <h1 style={{ margin: "6px 0 2px", fontSize: 24, fontWeight: 800, color: "var(--ml-text-primary)" }}>
           System Settings & Parameters
         </h1>
-        <p style={{ margin: 0, fontSize: 13, color: "#64748b" }}>
+        <p style={{ margin: 0, fontSize: 13, color: "var(--ml-text-secondary)" }}>
           Manage global thresholds, automated billing grace periods, and payment gateway configuration.
         </p>
       </div>
@@ -84,9 +84,9 @@ export default function AdminSettingsPage() {
             display: "flex",
             alignItems: "center",
             gap: 10,
-            background: msg.type === "success" ? "#f0fdf4" : "#fef2f2",
-            color: msg.type === "success" ? "#166534" : "#991b1b",
-            border: msg.type === "success" ? "1px solid #bbf7d0" : "1px solid #fecaca",
+            background: msg.type === "success" ? "var(--ml-success-bg)" : "var(--ml-danger-bg)",
+            color: msg.type === "success" ? "var(--ml-success)" : "var(--ml-danger)",
+            border: msg.type === "success" ? "1px solid var(--ml-success-border)" : "1px solid var(--ml-danger-border)",
           }}
         >
           {msg.type === "success" ? <CheckCircle2 size={16} /> : <AlertCircle size={16} />}
@@ -103,9 +103,9 @@ export default function AdminSettingsPage() {
             style={{
               padding: "7px 14px",
               borderRadius: 8,
-              border: selectedCategory === c ? "1px solid #0284c7" : "1px solid #e2e8f0",
-              background: selectedCategory === c ? "#0284c7" : "#ffffff",
-              color: selectedCategory === c ? "#ffffff" : "#475569",
+              border: selectedCategory === c ? "1px solid var(--ml-accent-link)" : "1px solid var(--ml-border)",
+              background: selectedCategory === c ? "var(--ml-panel-cta-bg)" : "var(--ml-surface-card)",
+              color: selectedCategory === c ? "#ffffff" : "var(--ml-text-secondary)",
               fontSize: 13,
               fontWeight: selectedCategory === c ? 600 : 500,
               cursor: "pointer",
@@ -117,15 +117,15 @@ export default function AdminSettingsPage() {
       </div>
 
       {/* Settings Table */}
-      <div style={{ background: "#ffffff", borderRadius: 12, border: "1px solid #e2e8f0", overflow: "hidden" }}>
+      <div style={{ background: "var(--ml-surface-card)", borderRadius: 12, border: "1px solid var(--ml-border)", overflow: "hidden" }}>
         {loading ? (
-          <div style={{ padding: 40, textAlign: "center", color: "#64748b" }}>Loading system settings...</div>
+          <div style={{ padding: 40, textAlign: "center", color: "var(--ml-text-secondary)" }}>Loading system settings...</div>
         ) : settings.length === 0 ? (
-          <div style={{ padding: 40, textAlign: "center", color: "#94a3b8" }}>No configuration settings found.</div>
+          <div style={{ padding: 40, textAlign: "center", color: "var(--ml-text-dim)" }}>No configuration settings found.</div>
         ) : (
           <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
             <thead>
-              <tr style={{ background: "#f8fafc", textAlign: "left", color: "#64748b", borderBottom: "1px solid #e2e8f0" }}>
+              <tr style={{ background: "var(--ml-surface-tint)", textAlign: "left", color: "var(--ml-text-secondary)", borderBottom: "1px solid var(--ml-border)" }}>
                 <th style={{ padding: "12px 18px" }}>Setting Key</th>
                 <th style={{ padding: "12px 18px" }}>Category</th>
                 <th style={{ padding: "12px 18px" }}>Value</th>
@@ -135,15 +135,15 @@ export default function AdminSettingsPage() {
             </thead>
             <tbody>
               {settings.map((s) => (
-                <tr key={s.id} style={{ borderBottom: "1px solid #f1f5f9" }}>
-                  <td style={{ padding: "14px 18px", fontWeight: 600, color: "#0f172a" }}>
+                <tr key={s.id} style={{ borderBottom: "1px solid var(--ml-surface-soft)" }}>
+                  <td style={{ padding: "14px 18px", fontWeight: 600, color: "var(--ml-text-primary)" }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                      {s.isEncrypted && <Lock size={13} color="#f59e0b" />}
+                      {s.isEncrypted && <Lock size={13} color="var(--ml-amber-text)" />}
                       <code>{s.key}</code>
                     </div>
                   </td>
-                  <td style={{ padding: "14px 18px", color: "#64748b" }}>
-                    <span style={{ background: "#f1f5f9", padding: "2px 8px", borderRadius: 4, fontSize: 11 }}>
+                  <td style={{ padding: "14px 18px", color: "var(--ml-text-secondary)" }}>
+                    <span style={{ background: "var(--ml-surface-soft)", padding: "2px 8px", borderRadius: 4, fontSize: 11 }}>
                       {s.category}
                     </span>
                   </td>
@@ -153,15 +153,15 @@ export default function AdminSettingsPage() {
                         type={s.isEncrypted ? "password" : "text"}
                         value={editValue}
                         onChange={(e) => setEditValue(e.target.value)}
-                        style={{ padding: "6px 10px", borderRadius: 6, border: "1px solid #0284c7", fontSize: 13, width: "100%", maxWidth: 260 }}
+                        style={{ padding: "6px 10px", borderRadius: 6, border: "1px solid var(--ml-accent-link)", fontSize: 13, width: "100%", maxWidth: 260 }}
                       />
                     ) : (
-                      <span style={{ fontWeight: 600, color: "#0f172a", fontFamily: "monospace" }}>
+                      <span style={{ fontWeight: 600, color: "var(--ml-text-primary)", fontFamily: "monospace" }}>
                         {s.isEncrypted ? "••••••••••••" : s.value}
                       </span>
                     )}
                   </td>
-                  <td style={{ padding: "14px 18px", color: "#64748b", maxWidth: 300 }}>
+                  <td style={{ padding: "14px 18px", color: "var(--ml-text-secondary)", maxWidth: 300 }}>
                     {s.description}
                   </td>
                   <td style={{ padding: "14px 18px", textAlign: "right" }}>
@@ -170,13 +170,13 @@ export default function AdminSettingsPage() {
                         <button
                           onClick={() => handleSave(s.key)}
                           disabled={saving}
-                          style={{ background: "#059669", color: "#ffffff", border: "none", borderRadius: 6, padding: "5px 10px", fontSize: 12, cursor: "pointer", display: "flex", alignItems: "center", gap: 4 }}
+                          style={{ background: "var(--ml-success)", color: "#ffffff", border: "none", borderRadius: 6, padding: "5px 10px", fontSize: 12, cursor: "pointer", display: "flex", alignItems: "center", gap: 4 }}
                         >
                           <Save size={13} /> Save
                         </button>
                         <button
                           onClick={cancelEdit}
-                          style={{ background: "#f1f5f9", color: "#475569", border: "1px solid #cbd5e1", borderRadius: 6, padding: "5px 10px", fontSize: 12, cursor: "pointer" }}
+                          style={{ background: "var(--ml-surface-soft)", color: "var(--ml-text-secondary)", border: "1px solid var(--ml-input-border)", borderRadius: 6, padding: "5px 10px", fontSize: 12, cursor: "pointer" }}
                         >
                           <X size={13} />
                         </button>
@@ -184,7 +184,7 @@ export default function AdminSettingsPage() {
                     ) : (
                       <button
                         onClick={() => startEdit(s)}
-                        style={{ background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 6, padding: "5px 10px", fontSize: 12, cursor: "pointer", color: "#0284c7", display: "inline-flex", alignItems: "center", gap: 4 }}
+                        style={{ background: "var(--ml-surface-tint)", border: "1px solid var(--ml-border)", borderRadius: 6, padding: "5px 10px", fontSize: 12, cursor: "pointer", color: "var(--ml-accent-link)", display: "inline-flex", alignItems: "center", gap: 4 }}
                       >
                         <Edit2 size={13} /> Edit
                       </button>

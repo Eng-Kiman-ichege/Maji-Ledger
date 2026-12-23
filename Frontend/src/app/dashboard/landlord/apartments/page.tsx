@@ -29,13 +29,13 @@ function formatKesFull(n: number) {
 }
 
 /** Donut SVG Chart */
-function DonutChart({ pct, color = "#6366f1", size = 76 }: { pct: number; color?: string; size?: number }) {
+function DonutChart({ pct, color = "var(--ml-accent-link)", size = 76 }: { pct: number; color?: string; size?: number }) {
   const r = (size - 14) / 2;
   const circ = 2 * Math.PI * r;
   const fill = Math.min(pct / 100, 1) * circ;
   return (
     <svg width={size} height={size} style={{ transform: "rotate(-90deg)" }}>
-      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#e2e8f0" strokeWidth={10} />
+      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--ml-border)" strokeWidth={10} />
       <circle
         cx={size / 2}
         cy={size / 2}
@@ -109,7 +109,7 @@ export default function LandlordApartmentsPage() {
       {/* ── HERO BANNER ── */}
       <div
         style={{
-          background: "linear-gradient(135deg, #1e1b4b 0%, #312e81 35%, #4338ca 70%, #6366f1 100%)",
+          background: "linear-gradient(135deg, #071A33 0%, #0B2545 55%, #12345C 100%)",
           borderRadius: 20,
           padding: "32px 36px",
           position: "relative",
@@ -127,7 +127,7 @@ export default function LandlordApartmentsPage() {
               <div style={{ background: "rgba(255,255,255,0.15)", borderRadius: 8, padding: "5px 12px", fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase" }}>
                 🏢 PropertyLedger
               </div>
-              <div style={{ background: "rgba(99,102,241,0.5)", borderRadius: 6, padding: "4px 10px", fontSize: 11, fontWeight: 800, border: "1px solid rgba(255,255,255,0.2)" }}>
+              <div style={{ background: "rgba(242,169,59,0.22)", borderRadius: 6, padding: "4px 10px", fontSize: 11, fontWeight: 800, border: "1px solid rgba(255,255,255,0.2)" }}>
                 Apartments & Occupancy
               </div>
             </div>
@@ -197,71 +197,71 @@ export default function LandlordApartmentsPage() {
       {/* ── KPI CARDS ── */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 18 }}>
         {/* Occupancy Donut */}
-        <div style={{ background: "#ffffff", borderRadius: 16, padding: 22, border: "1px solid #e2e8f0", boxShadow: "0 4px 18px -4px rgba(0,0,0,0.06)" }}>
+        <div style={{ background: "var(--ml-surface-card)", borderRadius: 16, padding: 22, border: "1px solid var(--ml-border)", boxShadow: "0 4px 18px -4px rgba(0,0,0,0.06)" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
             <div>
-              <div style={{ fontSize: 11, fontWeight: 700, color: "#6366f1", textTransform: "uppercase", letterSpacing: "0.07em" }}>
+              <div style={{ fontSize: 11, fontWeight: 700, color: "var(--ml-accent-link)", textTransform: "uppercase", letterSpacing: "0.07em" }}>
                 Portfolio Occupancy
               </div>
-              <div style={{ fontSize: 32, fontWeight: 900, color: "#0f172a", lineHeight: 1.1, marginTop: 4 }}>
-                {occupancyPct}<span style={{ fontSize: 18, color: "#64748b" }}>%</span>
+              <div style={{ fontSize: 32, fontWeight: 900, color: "var(--ml-text-primary)", lineHeight: 1.1, marginTop: 4 }}>
+                {occupancyPct}<span style={{ fontSize: 18, color: "var(--ml-text-secondary)" }}>%</span>
               </div>
-              <div style={{ fontSize: 12, color: "#64748b", marginTop: 4 }}>
+              <div style={{ fontSize: 12, color: "var(--ml-text-secondary)", marginTop: 4 }}>
                 {occupiedUnits} filled out of {totalUnits} total units
               </div>
             </div>
             <div style={{ position: "relative", width: 76, height: 76 }}>
-              <DonutChart pct={occupancyPct} color="#6366f1" size={76} />
-              <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13, fontWeight: 800, color: "#4f46e5" }}>
+              <DonutChart pct={occupancyPct} color="var(--ml-accent-link)" size={76} />
+              <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13, fontWeight: 800, color: "var(--ml-text-primary)" }}>
                 {occupancyPct}%
               </div>
             </div>
           </div>
-          <div style={{ background: "#f1f5f9", borderRadius: 8, height: 6, overflow: "hidden", marginTop: 16 }}>
-            <div style={{ width: `${occupancyPct}%`, height: "100%", background: "linear-gradient(90deg, #6366f1, #818cf8)", borderRadius: 8 }} />
+          <div style={{ background: "var(--ml-surface-soft)", borderRadius: 8, height: 6, overflow: "hidden", marginTop: 16 }}>
+            <div style={{ width: `${occupancyPct}%`, height: "100%", background: "linear-gradient(90deg, #F2A93B, #9A5A0B)", borderRadius: 8 }} />
           </div>
         </div>
 
         {/* Expected Monthly Revenue */}
-        <div style={{ background: "#ffffff", borderRadius: 16, padding: 22, border: "1px solid #e2e8f0", boxShadow: "0 4px 18px -4px rgba(0,0,0,0.06)" }}>
+        <div style={{ background: "var(--ml-surface-card)", borderRadius: 16, padding: 22, border: "1px solid var(--ml-border)", boxShadow: "0 4px 18px -4px rgba(0,0,0,0.06)" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 12 }}>
             <div>
-              <div style={{ fontSize: 11, fontWeight: 700, color: "#059669", textTransform: "uppercase", letterSpacing: "0.07em" }}>
+              <div style={{ fontSize: 11, fontWeight: 700, color: "var(--ml-success)", textTransform: "uppercase", letterSpacing: "0.07em" }}>
                 Total Unit Value
               </div>
-              <div style={{ fontSize: 28, fontWeight: 900, color: "#0f172a", lineHeight: 1.1, marginTop: 4 }}>
+              <div style={{ fontSize: 28, fontWeight: 900, color: "var(--ml-text-primary)", lineHeight: 1.1, marginTop: 4 }}>
                 {formatKes(totalRentalRoll)}
               </div>
-              <div style={{ fontSize: 12, color: "#64748b", marginTop: 2 }}>Monthly inventory rental value</div>
+              <div style={{ fontSize: 12, color: "var(--ml-text-secondary)", marginTop: 2 }}>Monthly inventory rental value</div>
             </div>
-            <div style={{ background: "linear-gradient(135deg, #ecfdf5, #d1fae5)", borderRadius: 12, padding: "10px 12px", border: "1px solid #a7f3d0" }}>
-              <TrendingUp size={22} color="#059669" />
+            <div style={{ background: "linear-gradient(135deg, var(--ml-success-bg), var(--ml-success-bg))", borderRadius: 12, padding: "10px 12px", border: "1px solid var(--ml-success-border)" }}>
+              <TrendingUp size={22} color="var(--ml-success)" />
             </div>
           </div>
-          <div style={{ background: "#f0fdf4", borderRadius: 8, padding: "8px 12px", fontSize: 12, color: "#166534", fontWeight: 600 }}>
+          <div style={{ background: "var(--ml-success-bg)", borderRadius: 8, padding: "8px 12px", fontSize: 12, color: "var(--ml-success)", fontWeight: 600 }}>
             Avg Rent: {totalUnits > 0 ? formatKes(Math.round(totalRentalRoll / totalUnits)) : "KES 0"} per unit / month
           </div>
         </div>
 
         {/* Vacancy Risk */}
-        <div style={{ background: "#ffffff", borderRadius: 16, padding: 22, border: `1px solid ${vacantUnits > 0 ? "#fed7aa" : "#e2e8f0"}`, boxShadow: "0 4px 18px -4px rgba(0,0,0,0.06)" }}>
+        <div style={{ background: "var(--ml-surface-card)", borderRadius: 16, padding: 22, border: `1px solid ${vacantUnits > 0 ? "#F2A93B" : "var(--ml-border)"}`, boxShadow: "0 4px 18px -4px rgba(0,0,0,0.06)" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 12 }}>
             <div>
-              <div style={{ fontSize: 11, fontWeight: 700, color: vacantUnits > 0 ? "#ea580c" : "#059669", textTransform: "uppercase", letterSpacing: "0.07em" }}>
+              <div style={{ fontSize: 11, fontWeight: 700, color: vacantUnits > 0 ? "var(--ml-amber-text)" : "var(--ml-success)", textTransform: "uppercase", letterSpacing: "0.07em" }}>
                 Vacant Units
               </div>
-              <div style={{ fontSize: 28, fontWeight: 900, color: vacantUnits > 0 ? "#ea580c" : "#0f172a", lineHeight: 1.1, marginTop: 4 }}>
-                {vacantUnits} <span style={{ fontSize: 16, color: "#64748b" }}>Units</span>
+              <div style={{ fontSize: 28, fontWeight: 900, color: vacantUnits > 0 ? "var(--ml-amber-text)" : "var(--ml-text-primary)", lineHeight: 1.1, marginTop: 4 }}>
+                {vacantUnits} <span style={{ fontSize: 16, color: "var(--ml-text-secondary)" }}>Units</span>
               </div>
-              <div style={{ fontSize: 12, color: "#64748b", marginTop: 2 }}>
+              <div style={{ fontSize: 12, color: "var(--ml-text-secondary)", marginTop: 2 }}>
                 {vacantUnits > 0 ? "Ready for new tenant leasing" : "100% Fully leased out!"}
               </div>
             </div>
-            <div style={{ background: vacantUnits > 0 ? "#fff7ed" : "#f0fdf4", borderRadius: 12, padding: "10px 12px", border: `1px solid ${vacantUnits > 0 ? "#fed7aa" : "#bbf7d0"}` }}>
-              {vacantUnits > 0 ? <AlertCircle size={22} color="#ea580c" /> : <CheckCircle2 size={22} color="#059669" />}
+            <div style={{ background: vacantUnits > 0 ? "var(--ml-cream)" : "var(--ml-success-bg)", borderRadius: 12, padding: "10px 12px", border: `1px solid ${vacantUnits > 0 ? "#F2A93B" : "var(--ml-success-border)"}` }}>
+              {vacantUnits > 0 ? <AlertCircle size={22} color="var(--ml-amber-text)" /> : <CheckCircle2 size={22} color="var(--ml-success)" />}
             </div>
           </div>
-          <div style={{ background: vacantUnits > 0 ? "#fff7ed" : "#f0fdf4", borderRadius: 8, padding: "8px 12px", fontSize: 12, color: vacantUnits > 0 ? "#9a3412" : "#166534", fontWeight: 600 }}>
+          <div style={{ background: vacantUnits > 0 ? "var(--ml-cream)" : "var(--ml-success-bg)", borderRadius: 8, padding: "8px 12px", fontSize: 12, color: vacantUnits > 0 ? "var(--ml-amber-text)" : "var(--ml-success)", fontWeight: 600 }}>
             {vacantUnits > 0 ? `Unrealized Rent: ~${formatKes(vacantUnits * (totalUnits > 0 ? Math.round(totalRentalRoll / totalUnits) : 0))}/mo` : "Zero vacancy revenue leakage"}
           </div>
         </div>
@@ -270,10 +270,10 @@ export default function LandlordApartmentsPage() {
       {/* ── FILTER & SEARCH BAR ── */}
       <div
         style={{
-          background: "#ffffff",
+          background: "var(--ml-surface-card)",
           borderRadius: 14,
           padding: "16px 20px",
-          border: "1px solid #e2e8f0",
+          border: "1px solid var(--ml-border)",
           boxShadow: "0 2px 10px -2px rgba(0,0,0,0.04)",
           display: "flex",
           justifyContent: "space-between",
@@ -284,7 +284,7 @@ export default function LandlordApartmentsPage() {
       >
         <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", flex: 1 }}>
           <div style={{ position: "relative", minWidth: 260, flex: 1 }}>
-            <Search size={15} color="#94a3b8" style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)" }} />
+            <Search size={15} color="var(--ml-text-dim)" style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)" }} />
             <input
               type="text"
               placeholder="Search by unit number, building, property, or tenant..."
@@ -294,28 +294,28 @@ export default function LandlordApartmentsPage() {
                 width: "100%",
                 padding: "9px 14px 9px 36px",
                 borderRadius: 8,
-                border: "1.5px solid #e2e8f0",
+                border: "1.5px solid var(--ml-border)",
                 fontSize: 13,
                 outline: "none",
-                background: "#f8fafc",
-                color: "#0f172a",
+                background: "var(--ml-surface-tint)",
+                color: "var(--ml-text-primary)",
                 boxSizing: "border-box",
               }}
             />
           </div>
 
           <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-            <Building2 size={15} color="#6366f1" />
+            <Building2 size={15} color="var(--ml-accent-link)" />
             <select
               value={selectedPropertyId}
               onChange={(e) => setSelectedPropertyId(e.target.value)}
               style={{
                 padding: "8px 12px",
                 borderRadius: 8,
-                border: "1.5px solid #e2e8f0",
+                border: "1.5px solid var(--ml-border)",
                 fontSize: 13,
-                background: "#f8fafc",
-                color: "#0f172a",
+                background: "var(--ml-surface-tint)",
+                color: "var(--ml-text-primary)",
                 outline: "none",
                 cursor: "pointer",
               }}
@@ -330,17 +330,17 @@ export default function LandlordApartmentsPage() {
           </div>
 
           <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-            <Filter size={15} color="#6366f1" />
+            <Filter size={15} color="var(--ml-accent-link)" />
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as "all" | "occupied" | "vacant")}
               style={{
                 padding: "8px 12px",
                 borderRadius: 8,
-                border: "1.5px solid #e2e8f0",
+                border: "1.5px solid var(--ml-border)",
                 fontSize: 13,
-                background: "#f8fafc",
-                color: "#0f172a",
+                background: "var(--ml-surface-tint)",
+                color: "var(--ml-text-primary)",
                 outline: "none",
                 cursor: "pointer",
               }}
@@ -352,65 +352,65 @@ export default function LandlordApartmentsPage() {
           </div>
         </div>
 
-        <div style={{ fontSize: 12, color: "#64748b", fontWeight: 600 }}>
-          Showing <span style={{ color: "#0f172a", fontWeight: 800 }}>{filtered.length}</span> of {totalUnits} units
+        <div style={{ fontSize: 12, color: "var(--ml-text-secondary)", fontWeight: 600 }}>
+          Showing <span style={{ color: "var(--ml-text-primary)", fontWeight: 800 }}>{filtered.length}</span> of {totalUnits} units
         </div>
       </div>
 
       {/* ── APARTMENTS TABLE ── */}
       {loading ? (
-        <div style={{ padding: 60, textAlign: "center", background: "#ffffff", borderRadius: 16, border: "1px solid #e2e8f0" }}>
-          <div style={{ width: 44, height: 44, borderRadius: "50%", border: "3px solid #e0e7ff", borderTopColor: "#6366f1", animation: "spin 0.8s linear infinite", margin: "0 auto 14px" }} />
-          <p style={{ color: "#6366f1", fontWeight: 700, margin: 0 }}>Loading apartment units...</p>
+        <div style={{ padding: 60, textAlign: "center", background: "var(--ml-surface-card)", borderRadius: 16, border: "1px solid var(--ml-border)" }}>
+          <div style={{ width: 44, height: 44, borderRadius: "50%", border: "3px solid var(--ml-surface-soft)", borderTopColor: "var(--ml-accent-link)", animation: "spin 0.8s linear infinite", margin: "0 auto 14px" }} />
+          <p style={{ color: "var(--ml-accent-link)", fontWeight: 700, margin: 0 }}>Loading apartment units...</p>
           <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
         </div>
       ) : filtered.length === 0 ? (
-        <div style={{ padding: 60, textAlign: "center", background: "#ffffff", borderRadius: 16, border: "1px solid #e2e8f0" }}>
-          <div style={{ width: 64, height: 64, borderRadius: 16, background: "#f0f0ff", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 16px" }}>
-            <Home size={32} color="#6366f1" />
+        <div style={{ padding: 60, textAlign: "center", background: "var(--ml-surface-card)", borderRadius: 16, border: "1px solid var(--ml-border)" }}>
+          <div style={{ width: 64, height: 64, borderRadius: 16, background: "var(--ml-surface-soft)", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 16px" }}>
+            <Home size={32} color="var(--ml-accent-link)" />
           </div>
-          <h3 style={{ fontSize: 18, fontWeight: 800, color: "#0f172a", marginBottom: 6 }}>No Apartments Match Filter</h3>
-          <p style={{ fontSize: 13, color: "#64748b", maxWidth: 420, margin: "0 auto" }}>
+          <h3 style={{ fontSize: 18, fontWeight: 800, color: "var(--ml-text-primary)", marginBottom: 6 }}>No Apartments Match Filter</h3>
+          <p style={{ fontSize: 13, color: "var(--ml-text-secondary)", maxWidth: 420, margin: "0 auto" }}>
             Try clearing the search query or changing the occupancy status filter to display your units.
           </p>
         </div>
       ) : (
-        <div style={{ background: "#ffffff", borderRadius: 16, border: "1px solid #e2e8f0", overflow: "hidden", boxShadow: "0 4px 20px -4px rgba(0,0,0,0.05)" }}>
+        <div style={{ background: "var(--ml-surface-card)", borderRadius: 16, border: "1px solid var(--ml-border)", overflow: "hidden", boxShadow: "0 4px 20px -4px rgba(0,0,0,0.05)" }}>
           <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left", fontSize: 13 }}>
             <thead>
-              <tr style={{ background: "#f8fafc", borderBottom: "1.5px solid #e2e8f0" }}>
-                <th style={{ padding: "14px 18px", fontSize: 11, fontWeight: 800, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.06em" }}>
+              <tr style={{ background: "var(--ml-surface-tint)", borderBottom: "1.5px solid var(--ml-border)" }}>
+                <th style={{ padding: "14px 18px", fontSize: 11, fontWeight: 800, color: "var(--ml-text-secondary)", textTransform: "uppercase", letterSpacing: "0.06em" }}>
                   Unit Details
                 </th>
-                <th style={{ padding: "14px 18px", fontSize: 11, fontWeight: 800, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.06em" }}>
+                <th style={{ padding: "14px 18px", fontSize: 11, fontWeight: 800, color: "var(--ml-text-secondary)", textTransform: "uppercase", letterSpacing: "0.06em" }}>
                   Property & Building
                 </th>
-                <th style={{ padding: "14px 18px", fontSize: 11, fontWeight: 800, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.06em" }}>
+                <th style={{ padding: "14px 18px", fontSize: 11, fontWeight: 800, color: "var(--ml-text-secondary)", textTransform: "uppercase", letterSpacing: "0.06em" }}>
                   Floor / Type
                 </th>
-                <th style={{ padding: "14px 18px", fontSize: 11, fontWeight: 800, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.06em" }}>
+                <th style={{ padding: "14px 18px", fontSize: 11, fontWeight: 800, color: "var(--ml-text-secondary)", textTransform: "uppercase", letterSpacing: "0.06em" }}>
                   Monthly Rent
                 </th>
-                <th style={{ padding: "14px 18px", fontSize: 11, fontWeight: 800, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.06em" }}>
+                <th style={{ padding: "14px 18px", fontSize: 11, fontWeight: 800, color: "var(--ml-text-secondary)", textTransform: "uppercase", letterSpacing: "0.06em" }}>
                   Occupancy
                 </th>
-                <th style={{ padding: "14px 18px", fontSize: 11, fontWeight: 800, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.06em" }}>
+                <th style={{ padding: "14px 18px", fontSize: 11, fontWeight: 800, color: "var(--ml-text-secondary)", textTransform: "uppercase", letterSpacing: "0.06em" }}>
                   Current Resident
                 </th>
-                <th style={{ padding: "14px 18px", fontSize: 11, fontWeight: 800, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.06em" }}>
+                <th style={{ padding: "14px 18px", fontSize: 11, fontWeight: 800, color: "var(--ml-text-secondary)", textTransform: "uppercase", letterSpacing: "0.06em" }}>
                   Lease Status
                 </th>
               </tr>
             </thead>
             <tbody>
               {filtered.map((apt, idx) => {
-                const colors = ["#6366f1", "#0284c7", "#059669", "#7c3aed", "#d97706"];
+                const colors = ["#2563EB", "#3B82F6", "#1F7A4D", "#9A5A0B", "#F2A93B"];
                 const col = colors[idx % colors.length];
                 return (
                   <tr
                     key={apt.id}
-                    style={{ borderBottom: "1px solid #f1f5f9", transition: "background 0.15s ease" }}
-                    onMouseEnter={(e) => (e.currentTarget.style.background = "#f8fafc")}
+                    style={{ borderBottom: "1px solid var(--ml-surface-soft)", transition: "background 0.15s ease" }}
+                    onMouseEnter={(e) => (e.currentTarget.style.background = "var(--ml-surface-tint)")}
                     onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
                   >
                     <td style={{ padding: "14px 18px" }}>
@@ -434,24 +434,24 @@ export default function LandlordApartmentsPage() {
                           {apt.unitNumber}
                         </div>
                         <div>
-                          <div style={{ fontWeight: 800, color: "#0f172a", fontSize: 14 }}>
+                          <div style={{ fontWeight: 800, color: "var(--ml-text-primary)", fontSize: 14 }}>
                             Unit {apt.unitNumber}
                           </div>
-                          <div style={{ fontSize: 11, color: "#94a3b8" }}>ID: {apt.id.slice(0, 8)}</div>
+                          <div style={{ fontSize: 11, color: "var(--ml-text-dim)" }}>ID: {apt.id.slice(0, 8)}</div>
                         </div>
                       </div>
                     </td>
                     <td style={{ padding: "14px 18px" }}>
-                      <div style={{ fontWeight: 700, color: "#1e293b" }}>{apt.propertyName}</div>
-                      <div style={{ fontSize: 12, color: "#64748b" }}>{apt.buildingName || "Main Block"}</div>
+                      <div style={{ fontWeight: 700, color: "var(--ml-text-primary)" }}>{apt.propertyName}</div>
+                      <div style={{ fontSize: 12, color: "var(--ml-text-secondary)" }}>{apt.buildingName || "Main Block"}</div>
                     </td>
                     <td style={{ padding: "14px 18px" }}>
-                      <div style={{ display: "inline-flex", alignItems: "center", gap: 6, background: "#f1f5f9", padding: "4px 10px", borderRadius: 6, fontSize: 12, color: "#475569", fontWeight: 600 }}>
-                        <Layers size={12} color="#64748b" />
+                      <div style={{ display: "inline-flex", alignItems: "center", gap: 6, background: "var(--ml-surface-soft)", padding: "4px 10px", borderRadius: 6, fontSize: 12, color: "var(--ml-text-secondary)", fontWeight: 600 }}>
+                        <Layers size={12} color="var(--ml-text-secondary)" />
                         {apt.floor || "Ground"} • {apt.unitTypeName || "Standard"}
                       </div>
                     </td>
-                    <td style={{ padding: "14px 18px", fontWeight: 800, color: "#0f172a", fontSize: 14 }}>
+                    <td style={{ padding: "14px 18px", fontWeight: 800, color: "var(--ml-text-primary)", fontSize: 14 }}>
                       {formatKesFull(apt.monthlyRent)}
                     </td>
                     <td style={{ padding: "14px 18px" }}>
@@ -461,13 +461,13 @@ export default function LandlordApartmentsPage() {
                             display: "inline-flex",
                             alignItems: "center",
                             gap: 5,
-                            background: "#ecfdf5",
-                            color: "#059669",
+                            background: "var(--ml-success-bg)",
+                            color: "var(--ml-success)",
                             padding: "4px 10px",
                             borderRadius: 20,
                             fontSize: 12,
                             fontWeight: 700,
-                            border: "1px solid #a7f3d0",
+                            border: "1px solid var(--ml-success-border)",
                           }}
                         >
                           <CheckCircle2 size={12} /> Occupied
@@ -478,13 +478,13 @@ export default function LandlordApartmentsPage() {
                             display: "inline-flex",
                             alignItems: "center",
                             gap: 5,
-                            background: "#fff7ed",
-                            color: "#ea580c",
+                            background: "var(--ml-cream)",
+                            color: "var(--ml-amber-text)",
                             padding: "4px 10px",
                             borderRadius: 20,
                             fontSize: 12,
                             fontWeight: 700,
-                            border: "1px solid #fed7aa",
+                            border: "1px solid #F2A93B",
                           }}
                         >
                           <AlertCircle size={12} /> Vacant
@@ -494,22 +494,22 @@ export default function LandlordApartmentsPage() {
                     <td style={{ padding: "14px 18px" }}>
                       {apt.currentTenantName ? (
                         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                          <div style={{ width: 26, height: 26, borderRadius: "50%", background: "#e0e7ff", display: "flex", alignItems: "center", justifyContent: "center", color: "#4f46e5", fontSize: 11, fontWeight: 800 }}>
+                          <div style={{ width: 26, height: 26, borderRadius: "50%", background: "var(--ml-surface-soft)", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--ml-text-primary)", fontSize: 11, fontWeight: 800 }}>
                             {apt.currentTenantName[0]}
                           </div>
-                          <span style={{ fontWeight: 600, color: "#1e293b" }}>{apt.currentTenantName}</span>
+                          <span style={{ fontWeight: 600, color: "var(--ml-text-primary)" }}>{apt.currentTenantName}</span>
                         </div>
                       ) : (
-                        <span style={{ color: "#94a3b8", fontSize: 12 }}>Unassigned</span>
+                        <span style={{ color: "var(--ml-text-dim)", fontSize: 12 }}>Unassigned</span>
                       )}
                     </td>
                     <td style={{ padding: "14px 18px" }}>
                       {apt.isOccupied ? (
-                        <span style={{ color: "#059669", fontWeight: 700, fontSize: 12 }}>
+                        <span style={{ color: "var(--ml-success)", fontWeight: 700, fontSize: 12 }}>
                           Active Lease
                         </span>
                       ) : (
-                        <span style={{ color: "#64748b", fontSize: 12, fontStyle: "italic" }}>
+                        <span style={{ color: "var(--ml-text-secondary)", fontSize: 12, fontStyle: "italic" }}>
                           Available to Lease
                         </span>
                       )}

@@ -43,11 +43,11 @@ export default function AuthGuard({ allowedRoles, children }: Props) {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "linear-gradient(180deg, #f0f7ff 0%, #f8fafc 100%)",
+          background: "var(--ml-surface-tint)",
         }}
       >
-        <div style={{ textAlign: "center", color: "#64748b" }}>
-          <Droplets size={36} color="#0284c7" />
+        <div style={{ textAlign: "center", color: "var(--ml-text-secondary)" }}>
+          <Droplets size={36} color="#F2A93B" />
           <p style={{ marginTop: 12, fontSize: 14 }}>Verifying your session...</p>
         </div>
       </div>

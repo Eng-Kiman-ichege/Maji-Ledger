@@ -8,39 +8,39 @@ import { Gauge, Search, CheckCircle2 } from "lucide-react";
 
 const STATUS_STYLE: Record<MeterStatus, { color: string; bg: string; border: string }> = {
   Active: {
-    color: "#059669",
-    bg: "#ecfdf5",
-    border: "#a7f3d0",
+    color: "var(--ml-success)",
+    bg: "var(--ml-success-bg)",
+    border: "var(--ml-success-border)",
   },
   Inactive: {
-    color: "#64748b",
-    bg: "#f1f5f9",
-    border: "#cbd5e1",
+    color: "var(--ml-text-secondary)",
+    bg: "var(--ml-surface-soft)",
+    border: "var(--ml-input-border)",
   },
   Suspended: {
-    color: "#d97706",
-    bg: "#fffbeb",
-    border: "#fde68a",
+    color: "var(--ml-amber-text)",
+    bg: "var(--ml-cream)",
+    border: "#F2A93B",
   },
   Decommissioned: {
-    color: "#e11d48",
-    bg: "#fff1f2",
-    border: "#fecdd3",
+    color: "var(--ml-danger-accent)",
+    bg: "var(--ml-danger-bg)",
+    border: "var(--ml-danger-border)",
   },
   Faulty: {
-    color: "#dc2626",
-    bg: "#fef2f2",
-    border: "#fecaca",
+    color: "var(--ml-danger-accent)",
+    bg: "var(--ml-danger-bg)",
+    border: "var(--ml-danger-border)",
   },
   Disconnected: {
-    color: "#9333ea",
-    bg: "#faf5ff",
-    border: "#e9d5ff",
+    color: "var(--ml-amber-text)",
+    bg: "var(--ml-cream)",
+    border: "#F2A93B",
   },
   UnderMaintenance: {
-    color: "#0284c7",
-    bg: "#f0f9ff",
-    border: "#bae6fd",
+    color: "var(--ml-accent-link)",
+    bg: "var(--ml-surface-soft)",
+    border: "var(--ml-input-border)",
   },
 };
 
@@ -108,17 +108,17 @@ export default function MetersClient() {
       <div style={{ marginBottom: 28 }}>
         <h1
           style={{
-            fontFamily: "'Plus Jakarta Sans', sans-serif",
+            fontFamily: "var(--font-serif), 'Source Serif 4', Georgia, serif",
             fontSize: 28,
             fontWeight: 800,
             letterSpacing: "-0.5px",
-            color: "#0f172a",
+            color: "var(--ml-text-primary)",
             marginBottom: 6,
           }}
         >
           {isOwner ? "My Water Meters Telemetry" : "Smart Water Meters"}
         </h1>
-        <p style={{ fontSize: 14, color: "#64748b", margin: 0 }}>
+        <p style={{ fontSize: 14, color: "var(--ml-text-secondary)", margin: 0 }}>
           {isOwner
             ? "Status and telemetry for prepaid water meters installed in your properties."
             : "Hardware telemetry, STS prepaid association, and QR scan-to-pay provisioning."}
@@ -128,9 +128,9 @@ export default function MetersClient() {
       {error && (
         <div
           style={{
-            background: "#fff1f2",
-            border: "1px solid #fecdd3",
-            color: "#be123c",
+            background: "var(--ml-danger-bg)",
+            border: "1px solid var(--ml-danger-border)",
+            color: "var(--ml-danger)",
             borderRadius: 10,
             padding: "12px 16px",
             fontSize: 13,
@@ -160,9 +160,9 @@ export default function MetersClient() {
                 fontSize: 12,
                 fontWeight: 600,
                 cursor: "pointer",
-                border: `1px solid ${filterStatus === f.key ? "#0284c7" : "#e2e8f0"}`,
-                background: filterStatus === f.key ? "#f0f9ff" : "#ffffff",
-                color: filterStatus === f.key ? "#0284c7" : "#64748b",
+                border: `1px solid ${filterStatus === f.key ? "var(--ml-accent-link)" : "var(--ml-border)"}`,
+                background: filterStatus === f.key ? "var(--ml-surface-soft)" : "var(--ml-surface-card)",
+                color: filterStatus === f.key ? "var(--ml-accent-link)" : "var(--ml-text-secondary)",
                 transition: "all 0.15s",
                 boxShadow: "var(--shadow-sm)",
               }}
@@ -177,7 +177,7 @@ export default function MetersClient() {
       <div style={{ position: "relative", maxWidth: 440, marginBottom: 20 }}>
         <Search
           size={16}
-          color="#94a3b8"
+          color="var(--ml-text-dim)"
           style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)" }}
         />
         <input
@@ -192,13 +192,13 @@ export default function MetersClient() {
 
       {/* Table */}
       {loading ? (
-        <div className="glass-card" style={{ padding: "48px", textAlign: "center", color: "#64748b" }}>
+        <div className="glass-card" style={{ padding: "48px", textAlign: "center", color: "var(--ml-text-secondary)" }}>
           Loading meters telemetry...
         </div>
       ) : filtered.length === 0 ? (
         <div className="glass-card" style={{ padding: "48px", textAlign: "center" }}>
           <div style={{ fontSize: 36, marginBottom: 10 }}>💧</div>
-          <p style={{ color: "#334155", fontWeight: 700, fontSize: 14, margin: 0 }}>
+          <p style={{ color: "var(--ml-text-secondary)", fontWeight: 700, fontSize: 14, margin: 0 }}>
             {search || filterStatus !== "all"
               ? "No meters match the current filters."
               : "No meters registered yet."}
@@ -208,8 +208,8 @@ export default function MetersClient() {
         <div
           className="glass-card"
           style={{
-            background: "#ffffff",
-            border: "1px solid #e2e8f0",
+            background: "var(--ml-surface-card)",
+            border: "1px solid var(--ml-border)",
             borderRadius: 16,
             overflow: "hidden",
             boxShadow: "0 2px 12px -2px rgba(15, 23, 42, 0.06)",
@@ -218,7 +218,7 @@ export default function MetersClient() {
           <div style={{ overflowX: "auto" }}>
             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
               <thead>
-                <tr style={{ borderBottom: "1px solid #e2e8f0", background: "#f8fafc" }}>
+                <tr style={{ borderBottom: "1px solid var(--ml-border)", background: "var(--ml-surface-tint)" }}>
                   {columns.map((h) => (
                     <th
                       key={h}
@@ -227,7 +227,7 @@ export default function MetersClient() {
                         textAlign: "left",
                         fontWeight: 700,
                         fontSize: 12,
-                        color: "#475569",
+                        color: "var(--ml-text-secondary)",
                         textTransform: "uppercase",
                         letterSpacing: "0.03em",
                         whiteSpace: "nowrap",
@@ -242,8 +242,8 @@ export default function MetersClient() {
                 {filtered.map((m) => (
                   <tr
                     key={m.id}
-                    style={{ borderBottom: "1px solid #f1f5f9" }}
-                    onMouseEnter={(e) => ((e.currentTarget as HTMLElement).style.background = "#f8fafc")}
+                    style={{ borderBottom: "1px solid var(--ml-surface-soft)" }}
+                    onMouseEnter={(e) => ((e.currentTarget as HTMLElement).style.background = "var(--ml-surface-tint)")}
                     onMouseLeave={(e) => ((e.currentTarget as HTMLElement).style.background = "transparent")}
                   >
                     <td
@@ -252,28 +252,28 @@ export default function MetersClient() {
                         fontFamily: "monospace",
                         fontSize: 13,
                         fontWeight: 700,
-                        color: "#0284c7",
+                        color: "var(--ml-accent-link)",
                       }}
                     >
                       {m.maskedIdentifier}
-                      <div style={{ fontSize: 11, fontFamily: "monospace", color: "#94a3b8", marginTop: 2 }}>
+                      <div style={{ fontSize: 11, fontFamily: "monospace", color: "var(--ml-text-dim)", marginTop: 2 }}>
                         {m.meterNumber}
                       </div>
                     </td>
-                    <td style={{ padding: "12px 16px", color: "#64748b", fontFamily: "monospace", fontSize: 12 }}>
+                    <td style={{ padding: "12px 16px", color: "var(--ml-text-secondary)", fontFamily: "monospace", fontSize: 12 }}>
                       {m.serialNumber ?? "—"}
                     </td>
-                    <td style={{ padding: "12px 16px", color: "#334155", fontWeight: 500 }}>
+                    <td style={{ padding: "12px 16px", color: "var(--ml-text-secondary)", fontWeight: 500 }}>
                       {m.type}
                     </td>
                     <td style={{ padding: "12px 16px" }}>
                       <MeterStatusBadge status={m.status} />
                     </td>
-                    <td style={{ padding: "12px 16px", color: "#334155" }}>
+                    <td style={{ padding: "12px 16px", color: "var(--ml-text-secondary)" }}>
                       {m.currentUnitNumber ? (
                         <span style={{ fontWeight: 600 }}>Unit {m.currentUnitNumber}</span>
                       ) : (
-                        <span style={{ color: "#94a3b8", fontStyle: "italic" }}>Unassigned</span>
+                        <span style={{ color: "var(--ml-text-dim)", fontStyle: "italic" }}>Unassigned</span>
                       )}
                     </td>
                     {isAdmin && (
@@ -285,7 +285,7 @@ export default function MetersClient() {
                               alignItems: "center",
                               gap: 5,
                               fontSize: 12,
-                              color: "#059669",
+                              color: "var(--ml-success)",
                               fontWeight: 600,
                             }}
                           >
@@ -293,7 +293,7 @@ export default function MetersClient() {
                             Active
                           </span>
                         ) : (
-                          <span style={{ fontSize: 12, color: "#94a3b8" }}>—</span>
+                          <span style={{ fontSize: 12, color: "var(--ml-text-dim)" }}>—</span>
                         )}
                       </td>
                     )}
@@ -306,10 +306,10 @@ export default function MetersClient() {
           <div
             style={{
               padding: "12px 16px",
-              borderTop: "1px solid #f1f5f9",
+              borderTop: "1px solid var(--ml-surface-soft)",
               fontSize: 12,
-              color: "#64748b",
-              background: "#f8fafc",
+              color: "var(--ml-text-secondary)",
+              background: "var(--ml-surface-tint)",
             }}
           >
             Showing {filtered.length} of {meters.length} meter{meters.length !== 1 ? "s" : ""}

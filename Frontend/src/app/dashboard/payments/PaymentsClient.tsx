@@ -49,7 +49,7 @@ function ExpandedRow({ p, isAdmin }: { p: PaymentAttemptDto; isAdmin: boolean })
         colSpan={7}
         style={{
           padding: "0 16px 16px",
-          background: "#f8fafc",
+          background: "var(--ml-surface-tint)",
         }}
       >
         <div
@@ -58,9 +58,9 @@ function ExpandedRow({ p, isAdmin }: { p: PaymentAttemptDto; isAdmin: boolean })
             gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))",
             gap: 12,
             padding: "16px",
-            background: "#ffffff",
+            background: "var(--ml-surface-card)",
             borderRadius: 10,
-            border: "1px solid #e2e8f0",
+            border: "1px solid var(--ml-border)",
           }}
         >
           {fields.map(({ label, value, mono }) => (
@@ -69,7 +69,7 @@ function ExpandedRow({ p, isAdmin }: { p: PaymentAttemptDto; isAdmin: boolean })
                 style={{
                   fontSize: 11,
                   fontWeight: 700,
-                  color: "#64748b",
+                  color: "var(--ml-text-secondary)",
                   letterSpacing: "0.05em",
                   textTransform: "uppercase",
                   marginBottom: 3,
@@ -80,7 +80,7 @@ function ExpandedRow({ p, isAdmin }: { p: PaymentAttemptDto; isAdmin: boolean })
               <div
                 style={{
                   fontSize: 13,
-                  color: mono ? "#059669" : "#0f172a",
+                  color: mono ? "var(--ml-success)" : "var(--ml-text-primary)",
                   fontFamily: mono ? "monospace" : undefined,
                   fontWeight: mono ? 700 : 500,
                   wordBreak: "break-all",
@@ -146,22 +146,22 @@ export default function PaymentsClient() {
       <div style={{ marginBottom: 28 }}>
         <h1
           style={{
-            fontFamily: "'Plus Jakarta Sans', sans-serif",
+            fontFamily: "var(--font-serif), 'Source Serif 4', Georgia, serif",
             fontSize: 28,
             fontWeight: 800,
             letterSpacing: "-0.5px",
-            color: "#0f172a",
+            color: "var(--ml-text-primary)",
             marginBottom: 6,
           }}
         >
           {isOwner ? "Tenant Water Payments & Revenue" : "Transaction Ledger & STS Tokens"}
         </h1>
-        <p style={{ fontSize: 14, color: "#64748b", margin: 0 }}>
+        <p style={{ fontSize: 14, color: "var(--ml-text-secondary)", margin: 0 }}>
           {isOwner
             ? "Real-time records of water vending payments made by tenants for your rental properties."
             : "Real-time mobile payment gateway settlements and encrypted 20-digit STS token dispatches."}{" "}
           {!loading && payments.length > 0 && (
-            <span style={{ color: "#059669", fontWeight: 700, marginLeft: 6 }}>
+            <span style={{ color: "var(--ml-success)", fontWeight: 700, marginLeft: 6 }}>
               Total confirmed collections: {formatKes(totalRevenue)}
             </span>
           )}
@@ -171,9 +171,9 @@ export default function PaymentsClient() {
       {error && (
         <div
           style={{
-            background: "#fff1f2",
-            border: "1px solid #fecdd3",
-            color: "#be123c",
+            background: "var(--ml-danger-bg)",
+            border: "1px solid var(--ml-danger-border)",
+            color: "var(--ml-danger)",
             borderRadius: 10,
             padding: "12px 16px",
             fontSize: 13,
@@ -203,9 +203,9 @@ export default function PaymentsClient() {
                 fontSize: 12,
                 fontWeight: 600,
                 cursor: "pointer",
-                border: `1px solid ${filterStatus === key ? "#0284c7" : "#e2e8f0"}`,
-                background: filterStatus === key ? "#f0f9ff" : "#ffffff",
-                color: filterStatus === key ? "#0284c7" : "#64748b",
+                border: `1px solid ${filterStatus === key ? "var(--ml-accent-link)" : "var(--ml-border)"}`,
+                background: filterStatus === key ? "var(--ml-surface-soft)" : "var(--ml-surface-card)",
+                color: filterStatus === key ? "var(--ml-accent-link)" : "var(--ml-text-secondary)",
                 transition: "all 0.15s",
                 boxShadow: "var(--shadow-sm)",
               }}
@@ -220,7 +220,7 @@ export default function PaymentsClient() {
       <div style={{ position: "relative", maxWidth: 440, marginBottom: 20 }}>
         <Search
           size={16}
-          color="#94a3b8"
+          color="var(--ml-text-dim)"
           style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)" }}
         />
         <input
@@ -235,13 +235,13 @@ export default function PaymentsClient() {
 
       {/* Table */}
       {loading ? (
-        <div className="glass-card" style={{ padding: "48px", textAlign: "center", color: "#64748b" }}>
+        <div className="glass-card" style={{ padding: "48px", textAlign: "center", color: "var(--ml-text-secondary)" }}>
           Loading transactions...
         </div>
       ) : filtered.length === 0 ? (
         <div className="glass-card" style={{ padding: "48px", textAlign: "center" }}>
           <div style={{ fontSize: 36, marginBottom: 10 }}>💳</div>
-          <p style={{ color: "#334155", fontWeight: 700, fontSize: 14, margin: 0 }}>
+          <p style={{ color: "var(--ml-text-secondary)", fontWeight: 700, fontSize: 14, margin: 0 }}>
             {search || filterStatus !== "all"
               ? "No transactions match the current filter."
               : "No payments recorded yet."}
@@ -251,8 +251,8 @@ export default function PaymentsClient() {
         <div
           className="glass-card"
           style={{
-            background: "#ffffff",
-            border: "1px solid #e2e8f0",
+            background: "var(--ml-surface-card)",
+            border: "1px solid var(--ml-border)",
             borderRadius: 16,
             overflow: "hidden",
             boxShadow: "0 2px 12px -2px rgba(15, 23, 42, 0.06)",
@@ -261,7 +261,7 @@ export default function PaymentsClient() {
           <div style={{ overflowX: "auto" }}>
             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
               <thead>
-                <tr style={{ borderBottom: "1px solid #e2e8f0", background: "#f8fafc" }}>
+                <tr style={{ borderBottom: "1px solid var(--ml-border)", background: "var(--ml-surface-tint)" }}>
                   {["Meter", "Channel", "Phone", "Amount Paid", "Status", "Date / Time", "Details"].map((h) => (
                     <th
                       key={h}
@@ -270,7 +270,7 @@ export default function PaymentsClient() {
                         textAlign: "left",
                         fontWeight: 700,
                         fontSize: 12,
-                        color: "#475569",
+                        color: "var(--ml-text-secondary)",
                         textTransform: "uppercase",
                         letterSpacing: "0.03em",
                         whiteSpace: "nowrap",
@@ -288,13 +288,13 @@ export default function PaymentsClient() {
                     <React.Fragment key={p.id}>
                       <tr
                         style={{
-                          borderBottom: isExp ? "none" : "1px solid #f1f5f9",
+                          borderBottom: isExp ? "none" : "1px solid var(--ml-surface-soft)",
                           cursor: "pointer",
-                          background: isExp ? "#f8fafc" : "transparent",
+                          background: isExp ? "var(--ml-surface-tint)" : "transparent",
                         }}
                         onClick={() => setExpandedId(isExp ? null : p.id)}
                         onMouseEnter={(e) => {
-                          if (!isExp) (e.currentTarget as HTMLElement).style.background = "#f8fafc";
+                          if (!isExp) (e.currentTarget as HTMLElement).style.background = "var(--ml-surface-tint)";
                         }}
                         onMouseLeave={(e) => {
                           if (!isExp) (e.currentTarget as HTMLElement).style.background = "transparent";
@@ -305,7 +305,7 @@ export default function PaymentsClient() {
                             padding: "12px 16px",
                             fontFamily: "monospace",
                             fontWeight: 700,
-                            color: "#0f172a",
+                            color: "var(--ml-text-primary)",
                           }}
                         >
                           {p.meterNumber}
@@ -313,14 +313,14 @@ export default function PaymentsClient() {
                         <td style={{ padding: "12px 16px" }}>
                           <ChannelBadge channel={p.channel} />
                         </td>
-                        <td style={{ padding: "12px 16px", color: "#475569" }}>
+                        <td style={{ padding: "12px 16px", color: "var(--ml-text-secondary)" }}>
                           {p.customerPhone}
                         </td>
                         <td
                           style={{
                             padding: "12px 16px",
                             fontWeight: 700,
-                            color: "#0f172a",
+                            color: "var(--ml-text-primary)",
                           }}
                         >
                           {formatKes(p.requestedAmount)}
@@ -328,10 +328,10 @@ export default function PaymentsClient() {
                         <td style={{ padding: "12px 16px" }}>
                           <StatusBadge status={p.status} />
                         </td>
-                        <td style={{ padding: "12px 16px", color: "#64748b", fontSize: 12 }}>
+                        <td style={{ padding: "12px 16px", color: "var(--ml-text-secondary)", fontSize: 12 }}>
                           {formatDate(p.initiatedAt)}
                         </td>
-                        <td style={{ padding: "12px 16px", color: "#0284c7" }}>
+                        <td style={{ padding: "12px 16px", color: "var(--ml-accent-link)" }}>
                           {isExp ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
                         </td>
                       </tr>
@@ -346,10 +346,10 @@ export default function PaymentsClient() {
           <div
             style={{
               padding: "12px 16px",
-              borderTop: "1px solid #f1f5f9",
+              borderTop: "1px solid var(--ml-surface-soft)",
               fontSize: 12,
-              color: "#64748b",
-              background: "#f8fafc",
+              color: "var(--ml-text-secondary)",
+              background: "var(--ml-surface-tint)",
             }}
           >
             Showing {filtered.length} of {payments.length} transaction{payments.length !== 1 ? "s" : ""}
