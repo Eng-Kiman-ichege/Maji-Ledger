@@ -269,13 +269,19 @@ public class GetIntegrationStatusHandler : IRequestHandler<GetIntegrationStatusQ
                 ? "Advanta Africa SMS Gateway"
                 : "Africa's Talking SMS Gateway";
         var smsCount = await _db.SmsDeliveryRecords.AsNoTracking().CountAsync(ct);
+        var activeSenderOverride = await _db.SystemSettings
+            .AsNoTracking()
+            .Where(s => s.Key == "SmsGateway:SenderId")
+            .Select(s => s.Value)
+            .FirstOrDefaultAsync(ct);
+        var senderLabel = !string.IsNullOrWhiteSpace(activeSenderOverride) ? $" · Sender ID: {activeSenderOverride.Trim()}" : string.Empty;
         list.Add(new IntegrationStatusDto(
             smsProviderTitle,
             "Messaging Service",
             smsLive ? "Operational" : "Placeholder",
             smsLive ? "Configured" : "Sandbox",
             smsLive
-                ? $"Live {(isAdvanta ? "Advanta Africa Bulk SMS" : "Africa's Talking SMS")} adapter active · {smsCount} logged dispatches"
+                ? $"Live {(isAdvanta ? "Advanta Africa Bulk SMS" : "Africa's Talking SMS")} adapter active{senderLabel} · {smsCount} logged dispatches"
                 : $"Simulated mode (set SmsGateway:Enabled = true with Provider = AdvantaAfrica, PartnerId, SenderId, ApiKey in User Secrets) · {smsCount} logged",
             DateTime.UtcNow));
 

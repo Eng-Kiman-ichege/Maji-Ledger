@@ -16,7 +16,8 @@ public record SmsSendDetailResult(
     string? MessageId,
     string Status,
     string? Cost,
-    string? ErrorMessage);
+    string? ErrorMessage,
+    string? SenderId = null);
 
 public interface ISmsGatewayAdminService
 {

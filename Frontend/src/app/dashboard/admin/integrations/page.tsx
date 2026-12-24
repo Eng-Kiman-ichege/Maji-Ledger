@@ -47,6 +47,9 @@ export default function AdminIntegrationsPage() {
   const [smsMessage, setSmsMessage] = useState("MajiLedger Test SMS: Your utility vending & SMS gateway is active.");
   const [smsBusy, setSmsBusy] = useState(false);
   const [smsFeedback, setSmsFeedback] = useState<{ ok: boolean; text: string } | null>(null);
+  const [senderId, setSenderId] = useState("SpaceKc");
+  const [fallbackSenderId, setFallbackSenderId] = useState("");
+  const [senderBusy, setSenderBusy] = useState(false);
 
   // Daraja OAuth + C2B + STK Test State
   const [darajaBusy, setDarajaBusy] = useState(false);
@@ -81,15 +84,20 @@ export default function AdminIntegrationsPage() {
   const fetchAll = async () => {
     try {
       setLoading(true);
-      const [intRes, logsRes, metersRes, cfgRes] = await Promise.all([
+      const [intRes, logsRes, metersRes, cfgRes, senderRes] = await Promise.all([
         api.get<IntegrationStatusDto[]>("/api/v1/admin/control/integrations").catch(() => []),
         api.get<SmsDeliveryLogDto[]>("/api/v1/admin/control/integrations/sms-logs?pageSize=20").catch(() => []),
         api.get<WaterMeterDto[]>("/api/v1/water/meters").catch(() => []),
         api.get<PaymentConfigDto[]>("/api/v1/payment-configs").catch(() => []),
+        api.get<{ senderId: string; fallbackSenderId?: string }>("/api/v1/admin/control/integrations/sms-sender").catch(() => null),
       ]);
       setIntegrations(intRes || []);
       setSmsLogs(logsRes || []);
       setMeters(metersRes || []);
+      if (senderRes) {
+        if (senderRes.senderId) setSenderId(senderRes.senderId);
+        setFallbackSenderId(senderRes.fallbackSenderId || "");
+      }
 
       const sortedConfigs = [...(cfgRes || [])].sort((a, b) => {
         const aPlaceholder = a.businessShortCode === "000000" ? 1 : 0;
@@ -116,6 +124,31 @@ export default function AdminIntegrationsPage() {
     }
   };
 
+  const handleSaveSenderId = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleaned = senderId.trim();
+    if (!cleaned) return;
+    setSenderBusy(true);
+    setSmsFeedback(null);
+    try {
+      const res = await api.put<{ senderId: string }>("/api/v1/admin/control/integrations/sms-sender", {
+        senderId: cleaned,
+      });
+      setSenderId(res.senderId);
+      setSmsFeedback({
+        ok: true,
+        text: `Active SMS Sender ID saved as "${res.senderId}". Make sure this Sender ID (max 11 chars) is registered and Active under Sender IDs on your Advanta Africa dashboard.`,
+      });
+    } catch (err: unknown) {
+      setSmsFeedback({
+        ok: false,
+        text: err instanceof Error ? err.message : "Failed to save SMS Sender ID.",
+      });
+    } finally {
+      setSenderBusy(false);
+    }
+  };
+
   const handleSendTestSms = async (e: React.FormEvent) => {
     e.preventDefault();
     setSmsBusy(true);
@@ -129,13 +162,14 @@ export default function AdminIntegrationsPage() {
         messageId?: string;
         status: string;
         cost?: string;
+        senderId?: string;
       }>("/api/v1/admin/control/integrations/test-sms", {
         phoneNumber: smsPhone.trim(),
         message: smsMessage.trim(),
       });
       setSmsFeedback({
         ok: true,
-        text: `${res.provider} (${res.environment}): ${res.status}${res.messageId ? ` · Ref: ${res.messageId}` : ""}${res.cost ? ` · Cost: ${res.cost}` : ""}`,
+        text: `${res.provider} (${res.environment})${res.senderId ? ` · Sender "${res.senderId}"` : ""}: ${res.status}${res.messageId ? ` · Ref: ${res.messageId}` : ""}${res.cost ? ` · Cost: ${res.cost}` : ""}`,
       });
       fetchAll();
     } catch (err: unknown) {
@@ -529,6 +563,41 @@ export default function AdminIntegrationsPage() {
             </div>
           )}
 
+          {/* Sender ID Configurator */}
+          <form onSubmit={handleSaveSenderId} style={{ background: "var(--ml-surface-tint)", border: "1px solid var(--ml-border)", borderRadius: 10, padding: 12, display: "flex", flexDirection: "column", gap: 8 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+              <label style={{ fontSize: 12, fontWeight: 700, color: "var(--ml-text-primary)" }}>
+                SMS Sender ID (max 11 chars)
+              </label>
+              {fallbackSenderId && (
+                <span style={{ fontSize: 11, color: "var(--ml-text-dim)" }}>
+                  Fallback: <strong>{fallbackSenderId}</strong>
+                </span>
+              )}
+            </div>
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+              <input
+                type="text"
+                maxLength={11}
+                value={senderId}
+                onChange={(e) => setSenderId(e.target.value)}
+                placeholder="SpaceKc"
+                required
+                style={{ flex: 1, minWidth: 160, padding: "7px 11px", borderRadius: 8, border: "1px solid var(--ml-input-border)", background: "var(--ml-input-bg)", color: "var(--ml-text-primary)", fontSize: 13, fontWeight: 600 }}
+              />
+              <button
+                type="submit"
+                disabled={senderBusy}
+                style={{ padding: "7px 14px", borderRadius: 8, border: "none", background: "var(--ml-navy-cta-bg)", color: "#fff", fontSize: 12, fontWeight: 700, cursor: "pointer" }}
+              >
+                {senderBusy ? "Saving..." : "Save Sender ID"}
+              </button>
+            </div>
+            <p style={{ margin: 0, fontSize: 11, color: "var(--ml-text-secondary)", lineHeight: 1.45 }}>
+              Sent to Advanta Africa as <code>shortcode</code>. Note: Advanta &amp; Kenyan carriers are case-sensitive (currently registered as <strong>SpaceKc</strong> under Partner ID 18082) under <em>More Options &rarr; Sender IDs</em>.
+            </p>
+          </form>
+
           <form onSubmit={handleSendTestSms} style={{ display: "flex", flexDirection: "column", gap: 10 }}>
             <div>
               <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "var(--ml-text-secondary)", marginBottom: 4 }}>
@@ -707,14 +776,14 @@ export default function AdminIntegrationsPage() {
           ))}
         </div>
 
-        <div style={{ background: "var(--ml-navy-cta-bg)", color: "var(--ml-border)", borderRadius: 10, padding: 14, fontSize: 12, fontFamily: "monospace", overflowX: "auto" }}>
-          <div style={{ color: "var(--ml-text-dim)", marginBottom: 6, display: "flex", alignItems: "center", gap: 6 }}>
+        <div style={{ background: "var(--ml-deep-navy)", color: "#E3EAF2", borderRadius: 10, padding: 14, fontSize: 12, fontFamily: "monospace", overflowX: "auto", border: "1px solid var(--ml-border)" }}>
+          <div style={{ color: "#9FB3C8", marginBottom: 6, display: "flex", alignItems: "center", gap: 6 }}>
             <Terminal size={13} /> Run inside Backend/WebAPI to add live keys safely via dotnet user-secrets:
           </div>
           <pre style={{ margin: 0, lineHeight: 1.55 }}>{`dotnet user-secrets set "MpesaDaraja:Enabled" "true"
 dotnet user-secrets set "MpesaDaraja:Environment" "Sandbox"
 dotnet user-secrets set "MpesaDaraja:ConsumerKey" "<YOUR_CONSUMER_KEY>"
-dotnet user-secrets set "MpesaDaraja:ConsumerSecret" "<YOUR_CONSUMER_SECRET>"
+dotnet set "MpesaDaraja:ConsumerSecret" "<YOUR_CONSUMER_SECRET>"
 dotnet user-secrets set "MpesaDaraja:BusinessShortCode" "174379"
 dotnet user-secrets set "MpesaDaraja:Passkey" "<YOUR_DARAJA_PASSKEY>"
 dotnet user-secrets set "MpesaDaraja:CallbackUrl" "${stkCallbackUrl}"
@@ -723,7 +792,7 @@ dotnet user-secrets set "SmsGateway:Enabled" "true"
 dotnet user-secrets set "SmsGateway:Provider" "AdvantaAfrica"
 dotnet user-secrets set "SmsGateway:Environment" "Production"
 dotnet user-secrets set "SmsGateway:PartnerId" "18082"
-dotnet user-secrets set "SmsGateway:SenderId" "<YOUR_ADVANTA_SENDER_ID>"
+dotnet user-secrets set "SmsGateway:SenderId" "SpaceKc"
 dotnet user-secrets set "SmsGateway:ApiKey" "<YOUR_ADVANTA_API_KEY>"`}</pre>
         </div>
       </div>

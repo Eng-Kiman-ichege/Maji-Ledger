@@ -445,4 +445,57 @@ public class DarajaAndSmsIntegrationTests
         detail.Success.Should().BeFalse();
         detail.ErrorMessage.Should().Contain("1004").And.Contain("Low bulk credits");
     }
+
+    [Fact]
+    public async Task AdvantaAfricaSms_SendSmsAsync_FallsBackToApprovedSenderIdOn1001Rejection()
+    {
+        var sentShortcodes = new List<string>();
+        var handler = new StubHttpMessageHandler((_, body) =>
+        {
+            using var doc = JsonDocument.Parse(body!);
+            var sc = doc.RootElement.GetProperty("shortcode").GetString()!;
+            sentShortcodes.Add(sc);
+
+            if (sc == "Maji Ledger")
+            {
+                return new HttpResponseMessage(HttpStatusCode.OK)
+                {
+                    Content = new StringContent(
+                        """{"response-code":1001,"response-description":"Invalid sender id"}""",
+                        Encoding.UTF8, "application/json")
+                };
+            }
+
+            return new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent(
+                    """{"responses":[{"respose-code":200,"response-description":"Success","mobile":254712345678,"messageid":9911223}]}""",
+                    Encoding.UTF8, "application/json")
+            };
+        });
+
+        var options = Options.Create(new SmsGatewayOptions
+        {
+            Enabled = true,
+            Provider = "AdvantaAfrica",
+            Environment = "Production",
+            PartnerId = "18082",
+            SenderId = "Maji Ledger",
+            FallbackSenderId = "SpaceKC",
+            ApiKey = "adv_secret_key"
+        });
+
+        var client = new HttpClient(handler);
+        var sms = new AdvantaAfricaSmsGatewayService(client, options, NullLogger<AdvantaAfricaSmsGatewayService>.Instance);
+
+        var messageId = await sms.SendSmsAsync("0712345678", "MajiLedger: Token 1111-2222");
+        messageId.Should().Be("9911223");
+        sentShortcodes.Should().Equal("Maji Ledger", "SpaceKC");
+
+        // Admin diagnostic dispatch reports the exact primary rejection instead of hiding it
+        var detail = await sms.SendSmsDetailedAsync("0712345678", "Diagnostic SMS");
+        detail.Success.Should().BeFalse();
+        detail.SenderId.Should().Be("Maji Ledger");
+        detail.ErrorMessage.Should().Contain("1001");
+    }
 }

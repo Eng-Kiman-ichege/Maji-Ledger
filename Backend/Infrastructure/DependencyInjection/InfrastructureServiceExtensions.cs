@@ -135,6 +135,7 @@ public static class InfrastructureServiceExtensions
             Username = smsSection["Username"] ?? "sandbox",
             ApiKey = smsSection["ApiKey"] ?? string.Empty,
             SenderId = smsSection["SenderId"] ?? string.Empty,
+            FallbackSenderId = smsSection["FallbackSenderId"] ?? string.Empty,
             TimeoutSeconds = int.TryParse(smsSection["TimeoutSeconds"], out var st) ? st : 20
         };
 
@@ -150,7 +151,8 @@ public static class InfrastructureServiceExtensions
                 services.AddSingleton(sp => new Services.AdvantaAfricaSmsGatewayService(
                     smsHttp,
                     sp.GetRequiredService<IOptions<Services.SmsGatewayOptions>>(),
-                    sp.GetRequiredService<ILogger<Services.AdvantaAfricaSmsGatewayService>>()));
+                    sp.GetRequiredService<ILogger<Services.AdvantaAfricaSmsGatewayService>>(),
+                    sp.GetService<IServiceScopeFactory>()));
                 services.AddScoped<ISmsGatewayService>(sp => sp.GetRequiredService<Services.AdvantaAfricaSmsGatewayService>());
                 services.AddScoped<ISmsGatewayAdminService>(sp => sp.GetRequiredService<Services.AdvantaAfricaSmsGatewayService>());
             }
@@ -159,7 +161,8 @@ public static class InfrastructureServiceExtensions
                 services.AddSingleton(sp => new Services.AfricasTalkingSmsGatewayService(
                     smsHttp,
                     sp.GetRequiredService<IOptions<Services.SmsGatewayOptions>>(),
-                    sp.GetRequiredService<ILogger<Services.AfricasTalkingSmsGatewayService>>()));
+                    sp.GetRequiredService<ILogger<Services.AfricasTalkingSmsGatewayService>>(),
+                    sp.GetService<IServiceScopeFactory>()));
                 services.AddScoped<ISmsGatewayService>(sp => sp.GetRequiredService<Services.AfricasTalkingSmsGatewayService>());
                 services.AddScoped<ISmsGatewayAdminService>(sp => sp.GetRequiredService<Services.AfricasTalkingSmsGatewayService>());
             }

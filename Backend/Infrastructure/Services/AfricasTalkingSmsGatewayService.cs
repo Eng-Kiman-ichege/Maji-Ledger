@@ -2,10 +2,49 @@ using System.Net.Http.Headers;
 using System.Text.Json;
 using MajiLedger.Application.Common.Exceptions;
 using MajiLedger.Application.Common.Interfaces;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
 namespace MajiLedger.Infrastructure.Services;
+
+internal static class SmsSenderResolver
+{
+    public const string SystemSettingKey = "SmsGateway:SenderId";
+
+    public static async Task<string> ResolveAsync(
+        IServiceScopeFactory? scopeFactory,
+        string configuredSenderId,
+        CancellationToken ct)
+    {
+        if (scopeFactory != null)
+        {
+            try
+            {
+                await using var scope = scopeFactory.CreateAsyncScope();
+                var db = scope.ServiceProvider.GetService<IApplicationDbContext>();
+                if (db != null)
+                {
+                    var overrideValue = await db.SystemSettings
+                        .AsNoTracking()
+                        .Where(s => s.Key == SystemSettingKey)
+                        .Select(s => s.Value)
+                        .FirstOrDefaultAsync(ct);
+
+                    if (!string.IsNullOrWhiteSpace(overrideValue))
+                        return overrideValue.Trim();
+                }
+            }
+            catch
+            {
+                // Fall back to configuration if DB lookup is unavailable during tests or startup
+            }
+        }
+
+        return configuredSenderId?.Trim() ?? string.Empty;
+    }
+}
 
 public class SmsGatewayOptions
 {
@@ -23,8 +62,10 @@ public class SmsGatewayOptions
     /// <summary>Africa's Talking username (e.g. "sandbox").</summary>
     public string Username { get; set; } = "sandbox";
     public string ApiKey { get; set; } = string.Empty;
-    /// <summary>Approved Sender ID / Shortcode.</summary>
+    /// <summary>Approved Sender ID / Shortcode (e.g. "Maji Ledger").</summary>
     public string SenderId { get; set; } = string.Empty;
+    /// <summary>Optional fallback approved Sender ID used only if the primary Sender ID is rejected by the gateway.</summary>
+    public string FallbackSenderId { get; set; } = string.Empty;
     public int TimeoutSeconds { get; set; } = 20;
 
     public string ResolveEndpointUrl()
@@ -50,15 +91,18 @@ public class AfricasTalkingSmsGatewayService : ISmsGatewayService, ISmsGatewayAd
     private readonly HttpClient _httpClient;
     private readonly SmsGatewayOptions _options;
     private readonly ILogger<AfricasTalkingSmsGatewayService> _logger;
+    private readonly IServiceScopeFactory? _scopeFactory;
 
     public AfricasTalkingSmsGatewayService(
         HttpClient httpClient,
         IOptions<SmsGatewayOptions> options,
-        ILogger<AfricasTalkingSmsGatewayService> logger)
+        ILogger<AfricasTalkingSmsGatewayService> logger,
+        IServiceScopeFactory? scopeFactory = null)
     {
         _httpClient = httpClient;
         _options = options.Value;
         _logger = logger;
+        _scopeFactory = scopeFactory;
         _httpClient.Timeout = TimeSpan.FromSeconds(Math.Max(5, _options.TimeoutSeconds));
     }
 
@@ -94,9 +138,10 @@ public class AfricasTalkingSmsGatewayService : ISmsGatewayService, ISmsGatewayAd
             new("message", message.Trim())
         };
 
-        if (!string.IsNullOrWhiteSpace(_options.SenderId))
+        var activeSenderId = await SmsSenderResolver.ResolveAsync(_scopeFactory, _options.SenderId, ct);
+        if (!string.IsNullOrWhiteSpace(activeSenderId))
         {
-            formPairs.Add(new("from", _options.SenderId.Trim()));
+            formPairs.Add(new("from", activeSenderId));
         }
 
         using var req = new HttpRequestMessage(HttpMethod.Post, endpoint);

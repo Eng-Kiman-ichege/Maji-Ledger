@@ -2,6 +2,7 @@ using System.Text;
 using System.Text.Json;
 using MajiLedger.Application.Common.Exceptions;
 using MajiLedger.Application.Common.Interfaces;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
@@ -16,15 +17,18 @@ public class AdvantaAfricaSmsGatewayService : ISmsGatewayService, ISmsGatewayAdm
     private readonly HttpClient _httpClient;
     private readonly SmsGatewayOptions _options;
     private readonly ILogger<AdvantaAfricaSmsGatewayService> _logger;
+    private readonly IServiceScopeFactory? _scopeFactory;
 
     public AdvantaAfricaSmsGatewayService(
         HttpClient httpClient,
         IOptions<SmsGatewayOptions> options,
-        ILogger<AdvantaAfricaSmsGatewayService> logger)
+        ILogger<AdvantaAfricaSmsGatewayService> logger,
+        IServiceScopeFactory? scopeFactory = null)
     {
         _httpClient = httpClient;
         _options = options.Value;
         _logger = logger;
+        _scopeFactory = scopeFactory;
         _httpClient.Timeout = TimeSpan.FromSeconds(Math.Max(5, _options.TimeoutSeconds));
     }
 
@@ -33,11 +37,37 @@ public class AdvantaAfricaSmsGatewayService : ISmsGatewayService, ISmsGatewayAdm
         string message,
         CancellationToken cancellationToken = default)
     {
-        var result = await SendSmsDetailedAsync(recipientPhone, message, cancellationToken);
-        if (!result.Success)
-            throw new ExternalGatewayException(result.ErrorMessage ?? "Advanta Africa SMS dispatch failed.");
+        var (partnerId, apiKey, primarySenderId) = await EnsureConfiguredAsync(cancellationToken);
+        var (detail, responseCode) = await DispatchSingleAsync(partnerId, apiKey, primarySenderId, recipientPhone, message, cancellationToken);
 
-        return result.MessageId ?? $"ADV-{Guid.NewGuid():N}"[..16];
+        if (!detail.Success)
+        {
+            var fallbackSenderId = _options.FallbackSenderId?.Trim();
+            var isSenderRejection = responseCode == 1001 ||
+                (detail.ErrorMessage?.Contains("sender", StringComparison.OrdinalIgnoreCase) ?? false) ||
+                (detail.ErrorMessage?.Contains("shortcode", StringComparison.OrdinalIgnoreCase) ?? false);
+
+            if (isSenderRejection &&
+                !string.IsNullOrWhiteSpace(fallbackSenderId) &&
+                !string.Equals(fallbackSenderId, primarySenderId, StringComparison.OrdinalIgnoreCase))
+            {
+                _logger.LogWarning(
+                    "Advanta Africa rejected primary SenderId '{PrimarySenderId}' ({Error}); retrying with fallback SenderId '{FallbackSenderId}'.",
+                    primarySenderId, detail.ErrorMessage, fallbackSenderId);
+
+                var (fallbackDetail, _) = await DispatchSingleAsync(
+                    partnerId, apiKey, fallbackSenderId, recipientPhone, message, cancellationToken);
+
+                if (fallbackDetail.Success)
+                    return fallbackDetail.MessageId ?? $"ADV-{Guid.NewGuid():N}"[..16];
+
+                throw new ExternalGatewayException(fallbackDetail.ErrorMessage ?? "Advanta Africa SMS dispatch failed.");
+            }
+
+            throw new ExternalGatewayException(detail.ErrorMessage ?? "Advanta Africa SMS dispatch failed.");
+        }
+
+        return detail.MessageId ?? $"ADV-{Guid.NewGuid():N}"[..16];
     }
 
     public async Task<SmsSendDetailResult> SendSmsDetailedAsync(
@@ -45,8 +75,19 @@ public class AdvantaAfricaSmsGatewayService : ISmsGatewayService, ISmsGatewayAdm
         string message,
         CancellationToken ct = default)
     {
-        var (partnerId, apiKey, senderId) = EnsureConfigured();
+        var (partnerId, apiKey, senderId) = await EnsureConfiguredAsync(ct);
+        var (detail, _) = await DispatchSingleAsync(partnerId, apiKey, senderId, recipientPhone, message, ct);
+        return detail;
+    }
 
+    private async Task<(SmsSendDetailResult Detail, int? AdvantaCode)> DispatchSingleAsync(
+        string partnerId,
+        string apiKey,
+        string senderId,
+        string recipientPhone,
+        string message,
+        CancellationToken ct)
+    {
         if (string.IsNullOrWhiteSpace(message))
             throw new ArgumentException("SMS message body is required.", nameof(message));
 
@@ -71,7 +112,7 @@ public class AdvantaAfricaSmsGatewayService : ISmsGatewayService, ISmsGatewayAdm
         if (!resp.IsSuccessStatusCode)
         {
             _logger.LogError("Advanta Africa SMS HTTP {Status}: {Body}", (int)resp.StatusCode, body);
-            return new SmsSendDetailResult(
+            return (new SmsSendDetailResult(
                 Success: false,
                 Provider: "AdvantaAfrica",
                 Environment: _options.Environment,
@@ -79,13 +120,14 @@ public class AdvantaAfricaSmsGatewayService : ISmsGatewayService, ISmsGatewayAdm
                 MessageId: null,
                 Status: $"HTTP {(int)resp.StatusCode}",
                 Cost: null,
-                ErrorMessage: $"Advanta Africa HTTP {(int)resp.StatusCode}: {body}");
+                ErrorMessage: $"Advanta Africa HTTP {(int)resp.StatusCode}: {body}",
+                SenderId: senderId), null);
         }
 
-        return ParseAdvantaResponse(body, mobile);
+        return ParseAdvantaResponse(body, mobile, senderId);
     }
 
-    private SmsSendDetailResult ParseAdvantaResponse(string body, string mobile)
+    private (SmsSendDetailResult Detail, int? AdvantaCode) ParseAdvantaResponse(string body, string mobile, string senderId)
     {
         try
         {
@@ -115,10 +157,10 @@ public class AdvantaAfricaSmsGatewayService : ISmsGatewayService, ISmsGatewayAdm
             var ok = code == 200;
 
             _logger.LogInformation(
-                "Advanta SMS dispatch to {Phone} -> Code={Code} ({Desc}), MessageId={MessageId}",
-                mobile, code, desc, messageId);
+                "Advanta SMS dispatch to {Phone} via SenderId={SenderId} -> Code={Code} ({Desc}), MessageId={MessageId}",
+                mobile, senderId, code, desc, messageId);
 
-            return new SmsSendDetailResult(
+            return (new SmsSendDetailResult(
                 Success: ok,
                 Provider: "AdvantaAfrica",
                 Environment: _options.Environment,
@@ -126,11 +168,12 @@ public class AdvantaAfricaSmsGatewayService : ISmsGatewayService, ISmsGatewayAdm
                 MessageId: messageId,
                 Status: code.HasValue ? $"{desc} ({code})" : desc,
                 Cost: null,
-                ErrorMessage: ok ? null : $"Advanta Africa rejected SMS ({code?.ToString() ?? "Error"}): {desc}");
+                ErrorMessage: ok ? null : $"Advanta Africa rejected SMS ({code?.ToString() ?? "Error"}): {desc}",
+                SenderId: senderId), code);
         }
         catch (JsonException)
         {
-            return new SmsSendDetailResult(
+            return (new SmsSendDetailResult(
                 Success: false,
                 Provider: "AdvantaAfrica",
                 Environment: _options.Environment,
@@ -138,7 +181,8 @@ public class AdvantaAfricaSmsGatewayService : ISmsGatewayService, ISmsGatewayAdm
                 MessageId: null,
                 Status: "ParseError",
                 Cost: null,
-                ErrorMessage: $"Non-JSON response from Advanta Africa: {body}");
+                ErrorMessage: $"Non-JSON response from Advanta Africa: {body}",
+                SenderId: senderId), null);
         }
     }
 
@@ -163,7 +207,7 @@ public class AdvantaAfricaSmsGatewayService : ISmsGatewayService, ISmsGatewayAdm
             nameof(phone));
     }
 
-    private (string PartnerId, string ApiKey, string SenderId) EnsureConfigured()
+    private async Task<(string PartnerId, string ApiKey, string SenderId)> EnsureConfiguredAsync(CancellationToken ct)
     {
         var partnerId = !string.IsNullOrWhiteSpace(_options.PartnerId)
             ? _options.PartnerId.Trim()
@@ -171,14 +215,16 @@ public class AdvantaAfricaSmsGatewayService : ISmsGatewayService, ISmsGatewayAdm
                 ? _options.Username.Trim()
                 : string.Empty);
 
+        var activeSenderId = await SmsSenderResolver.ResolveAsync(_scopeFactory, _options.SenderId, ct);
+
         if (string.IsNullOrWhiteSpace(partnerId))
             throw new ExternalGatewayException("SmsGateway:PartnerId is required for Advanta Africa (e.g. 18082 from your Advanta dashboard).");
         if (string.IsNullOrWhiteSpace(_options.ApiKey))
             throw new ExternalGatewayException("SmsGateway:ApiKey must be set to your Advanta Africa API key in User Secrets.");
-        if (string.IsNullOrWhiteSpace(_options.SenderId))
-            throw new ExternalGatewayException("SmsGateway:SenderId must be set to your approved Advanta Sender ID / Shortcode (check Sender IDs in your Advanta dashboard, e.g. AdvantaSMS or SpaceKC).");
+        if (string.IsNullOrWhiteSpace(activeSenderId))
+            throw new ExternalGatewayException("SmsGateway:SenderId must be set to your approved Advanta Sender ID / Shortcode (check Sender IDs in your Advanta dashboard, e.g. SpaceKc).");
 
-        return (partnerId, _options.ApiKey.Trim(), _options.SenderId.Trim());
+        return (partnerId, _options.ApiKey.Trim(), activeSenderId);
     }
 
     private static int? TryReadInt(JsonElement el, string name)
