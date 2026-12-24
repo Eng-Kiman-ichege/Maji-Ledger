@@ -53,5 +53,12 @@ public class DatabaseProviderCompatibilityTests
         ddl.Should().Contain("\"WaterTransactions\"");
         ddl.Should().Contain("\"SmsDeliveryRecords\"");
         ddl.Should().Contain("numeric(18,2)");
+        ddl.Should().NotContainEquivalentOf("NEWSEQUENTIALID");
+        ddl.Should().NotContain("\"[");
+        ddl.Should().NotContain("([");
+        ddl.Should().NotContain("= 1");
+        ddl.Should().Contain("CHECK (\"EntityType\" <> '')");
+        ddl.Should().Contain("WHERE \"IsActive\" = TRUE");
+        ddl.Should().Contain("WHERE \"RevokedAt\" IS NULL");
     }
 }

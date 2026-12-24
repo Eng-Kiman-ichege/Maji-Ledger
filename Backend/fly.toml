@@ -11,6 +11,17 @@ primary_region = "fra"
   ASPNETCORE_ENVIRONMENT = "Production"
   PORT = "8080"
   Database__AutoInitialize = "true"
+  SeedDemoData = "false"
+  Cors__AllowedOrigins = "https://maji-ledger.vercel.app"
+  StsVending__MeterType = "2"
+  StsVending__VendingType = "1"
+  StsVending__DefaultUseTypeId = "RES01"
+  StsVending__TimeoutSeconds = "30"
+  MpesaDaraja__TransactionType = "CustomerPayBillOnline"
+  MpesaDaraja__C2BResponseType = "Completed"
+  MpesaDaraja__TimeoutSeconds = "30"
+  MpesaDaraja__CallbackUrl = "https://majiledger-api.fly.dev/api/v1/payments/daraja/stk-callback"
+  SmsGateway__TimeoutSeconds = "20"
 
 [http_service]
   internal_port = 8080

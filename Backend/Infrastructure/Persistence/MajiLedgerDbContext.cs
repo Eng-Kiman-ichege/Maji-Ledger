@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using MajiLedger.Application.Common.Interfaces;
 using MajiLedger.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
@@ -80,5 +81,58 @@ public class MajiLedgerDbContext : DbContext, IApplicationDbContext
         base.OnModelCreating(modelBuilder);
         // Apply all IEntityTypeConfiguration<T> implementations in this assembly.
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(MajiLedgerDbContext).Assembly);
+
+        if (Database.IsNpgsql())
+        {
+            ApplyPostgresCompatibilityConventions(modelBuilder);
+        }
+    }
+
+    private static void ApplyPostgresCompatibilityConventions(ModelBuilder modelBuilder)
+    {
+        foreach (var entityType in modelBuilder.Model.GetEntityTypes())
+        {
+            foreach (var prop in entityType.GetProperties())
+            {
+                var sqlDefault = prop.GetDefaultValueSql();
+                if (!string.IsNullOrWhiteSpace(sqlDefault) &&
+                    (sqlDefault.Contains("NEWSEQUENTIALID", StringComparison.OrdinalIgnoreCase) ||
+                     sqlDefault.Contains("NEWID", StringComparison.OrdinalIgnoreCase)))
+                {
+                    prop.SetDefaultValueSql("gen_random_uuid()");
+                }
+            }
+
+            foreach (var index in entityType.GetIndexes())
+            {
+                var filter = index.GetFilter();
+                if (string.IsNullOrWhiteSpace(filter))
+                    continue;
+
+                index.SetFilter(TranslateSqlServerExpressionToPostgres(filter));
+            }
+
+            foreach (var check in entityType.GetCheckConstraints().ToList())
+            {
+                if (string.IsNullOrWhiteSpace(check.Sql) || string.IsNullOrWhiteSpace(check.Name))
+                    continue;
+
+                var pgSql = TranslateSqlServerExpressionToPostgres(check.Sql);
+                if (!string.Equals(pgSql, check.Sql, StringComparison.Ordinal))
+                {
+                    var name = check.Name;
+                    entityType.RemoveCheckConstraint(name);
+                    entityType.AddCheckConstraint(name, pgSql);
+                }
+            }
+        }
+    }
+
+    private static string TranslateSqlServerExpressionToPostgres(string sql)
+    {
+        var pgSql = sql.Replace('[', '"').Replace(']', '"');
+        pgSql = Regex.Replace(pgSql, @"\s*=\s*1\b", " = TRUE");
+        pgSql = Regex.Replace(pgSql, @"\s*=\s*0\b", " = FALSE");
+        return pgSql;
     }
 }
