@@ -5,34 +5,52 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Npgsql;
 
 namespace MajiLedger.Infrastructure.DependencyInjection;
 
 public static class InfrastructureServiceExtensions
 {
     /// <summary>
-    /// Registers Infrastructure services: EF Core (SQL Server), repositories, and external clients.
+    /// Registers Infrastructure services: EF Core (SQL Server or PostgreSQL), repositories, and external clients.
     /// The connection string is read from configuration — not hard-coded here.
     /// </summary>
     public static IServiceCollection AddInfrastructure(
         this IServiceCollection services,
         IConfiguration configuration)
     {
-        var connectionString = configuration.GetConnectionString("PropertyLedgerDb")
+        var rawConnectionString = configuration.GetConnectionString("PropertyLedgerDb")
             ?? configuration.GetConnectionString("MajiLedgerDb")
             ?? configuration.GetConnectionString("DefaultConnection")
+            ?? configuration["DATABASE_URL"]
             ?? throw new InvalidOperationException(
-                "Database connection string ('PropertyLedgerDb' or 'MajiLedgerDb') is not configured. " +
+                "Database connection string ('PropertyLedgerDb', 'MajiLedgerDb', or 'DATABASE_URL') is not configured. " +
                 "Add it to appsettings.json or environment variables.");
 
-        services.AddDbContext<MajiLedgerDbContext>(options =>
-            options.UseSqlServer(connectionString, sqlOptions =>
-            {
-                sqlOptions.EnableRetryOnFailure(
-                    maxRetryCount: 5,
-                    maxRetryDelay: TimeSpan.FromSeconds(30),
-                    errorNumbersToAdd: null);
-            }));
+        if (IsPostgresConfiguration(rawConnectionString, configuration["Database:Provider"]))
+        {
+            AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
+            var npgsqlConnStr = NormalizePostgresConnectionString(rawConnectionString);
+            services.AddDbContext<MajiLedgerDbContext>(options =>
+                options.UseNpgsql(npgsqlConnStr, npgsqlOptions =>
+                {
+                    npgsqlOptions.EnableRetryOnFailure(
+                        maxRetryCount: 5,
+                        maxRetryDelay: TimeSpan.FromSeconds(15),
+                        errorCodesToAdd: null);
+                }));
+        }
+        else
+        {
+            services.AddDbContext<MajiLedgerDbContext>(options =>
+                options.UseSqlServer(rawConnectionString, sqlOptions =>
+                {
+                    sqlOptions.EnableRetryOnFailure(
+                        maxRetryCount: 5,
+                        maxRetryDelay: TimeSpan.FromSeconds(30),
+                        errorNumbersToAdd: null);
+                }));
+        }
 
         services.AddScoped<IApplicationDbContext>(sp =>
             sp.GetRequiredService<MajiLedgerDbContext>());
@@ -175,5 +193,111 @@ public static class InfrastructureServiceExtensions
         services.AddSingleton<IQrCodeGeneratorService, Services.QrCodeGeneratorService>();
 
         return services;
+    }
+
+    /// <summary>
+    /// Detects whether the active database connection targets PostgreSQL (Neon / Fly Postgres / RDS)
+    /// vs SQL Server (Local / Azure SQL).
+    /// </summary>
+    public static bool IsPostgresConfiguration(string connectionString, string? explicitProvider = null)
+    {
+        if (!string.IsNullOrWhiteSpace(explicitProvider))
+        {
+            if (explicitProvider.Contains("Postgres", StringComparison.OrdinalIgnoreCase) ||
+                explicitProvider.Contains("Npgsql", StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+
+            if (explicitProvider.Contains("SqlServer", StringComparison.OrdinalIgnoreCase))
+            {
+                return false;
+            }
+        }
+
+        var trimmed = connectionString.Trim();
+        return trimmed.StartsWith("postgres://", StringComparison.OrdinalIgnoreCase)
+            || trimmed.StartsWith("postgresql://", StringComparison.OrdinalIgnoreCase)
+            || (trimmed.Contains("Host=", StringComparison.OrdinalIgnoreCase)
+                && !trimmed.Contains("Server=", StringComparison.OrdinalIgnoreCase));
+    }
+
+    /// <summary>
+    /// Converts <c>postgres://</c> or <c>postgresql://</c> URIs (e.g. Neon / Fly Postgres)
+    /// into standard Npgsql key-value connection strings.
+    /// </summary>
+    public static string NormalizePostgresConnectionString(string connectionString)
+    {
+        var trimmed = connectionString.Trim();
+        if (!trimmed.StartsWith("postgres://", StringComparison.OrdinalIgnoreCase) &&
+            !trimmed.StartsWith("postgresql://", StringComparison.OrdinalIgnoreCase))
+        {
+            return trimmed;
+        }
+
+        var uri = new Uri(trimmed);
+        var userInfo = uri.UserInfo.Split(':', 2);
+        var builder = new NpgsqlConnectionStringBuilder
+        {
+            Host = uri.Host,
+            Port = uri.Port > 0 ? uri.Port : 5432,
+            Database = uri.AbsolutePath.TrimStart('/'),
+            Username = userInfo.Length > 0 ? Uri.UnescapeDataString(userInfo[0]) : string.Empty,
+            Password = userInfo.Length > 1 ? Uri.UnescapeDataString(userInfo[1]) : string.Empty,
+            SslMode = SslMode.Require
+        };
+
+        var query = uri.Query.TrimStart('?');
+        if (!string.IsNullOrEmpty(query))
+        {
+            foreach (var pair in query.Split('&', StringSplitOptions.RemoveEmptyEntries))
+            {
+                var kv = pair.Split('=', 2);
+                if (kv.Length != 2) continue;
+                var key = Uri.UnescapeDataString(kv[0]).ToLowerInvariant();
+                var val = Uri.UnescapeDataString(kv[1]);
+                if (key == "sslmode" && Enum.TryParse<SslMode>(val.Replace("-", ""), ignoreCase: true, out var sslMode))
+                {
+                    builder.SslMode = sslMode;
+                }
+            }
+        }
+
+        return builder.ConnectionString;
+    }
+
+    /// <summary>
+    /// Initializes the database schema on startup when using a relational provider:
+    /// runs EF Core migrations on SQL Server (Azure SQL / local Docker) and
+    /// EnsureCreated on PostgreSQL (Neon / Fly Postgres).
+    /// </summary>
+    public static async Task InitializeMajiLedgerDatabaseAsync(
+        this IServiceProvider services,
+        IConfiguration configuration,
+        ILogger logger,
+        CancellationToken ct = default)
+    {
+        var autoInitSetting = configuration["Database:AutoInitialize"];
+        if (bool.TryParse(autoInitSetting, out var autoInitialize) && !autoInitialize)
+        {
+            return;
+        }
+
+        var db = services.GetRequiredService<MajiLedgerDbContext>();
+        if (!db.Database.IsRelational())
+        {
+            return;
+        }
+
+        if (db.Database.IsNpgsql())
+        {
+            logger.LogInformation("Ensuring PostgreSQL database schema is initialized.");
+            await db.Database.EnsureCreatedAsync(ct);
+        }
+        else if (db.Database.IsSqlServer())
+        {
+            logger.LogInformation("Applying pending SQL Server EF Core migrations.");
+            await db.Database.MigrateAsync(ct);
+        }
     }
 }

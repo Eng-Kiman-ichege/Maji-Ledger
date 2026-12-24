@@ -1,0 +1,35 @@
+# Fly.io configuration for MajiLedger / PropertyLedger Backend API
+# Deploy from Backend/ directory: fly launch --copy-config --no-deploy
+
+app = "majiledger-api"
+primary_region = "fra"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  ASPNETCORE_ENVIRONMENT = "Production"
+  PORT = "8080"
+  Database__AutoInitialize = "true"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  # Keep 1 machine running for reliable M-Pesa Daraja webhooks (~$3.20/mo on shared-cpu-1x 512mb, covered by Fly's $5 free credit).
+  # Set auto_stop_machines = "stop" and min_machines_running = 0 if you want scale-to-zero instead.
+  auto_stop_machines = "off"
+  auto_start_machines = true
+  min_machines_running = 1
+  processes = ["app"]
+
+  [[http_service.checks]]
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "15s"
+    method = "GET"
+    path = "/health"
+
+[[vm]]
+  memory = "512mb"
+  cpu_kind = "shared"
+  cpus = 1

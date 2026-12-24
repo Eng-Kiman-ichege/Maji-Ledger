@@ -1,0 +1,9 @@
+**/bin
+**/obj
+.nuget
+.local
+Tests
+appsettings.Development.json
+secrets.json
+*.user
+.DS_Store

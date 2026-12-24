@@ -7,10 +7,21 @@ using MajiLedger.WebAPI.Middleware;
 using MediatR;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Honor cloud platform PORT env var (Fly.io / Render) when ASPNETCORE_URLS isn't explicitly set
+var platformPort = Environment.GetEnvironmentVariable("PORT");
+if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("ASPNETCORE_URLS")))
+{
+    if (!string.IsNullOrWhiteSpace(platformPort))
+        builder.WebHost.UseUrls($"http://0.0.0.0:{platformPort}");
+    else if (!builder.Environment.IsDevelopment())
+        builder.WebHost.UseUrls("http://0.0.0.0:8080");
+}
 
 // ────────────────────────────────────────────
 // 1.  Application (MediatR, validators)
@@ -130,15 +141,47 @@ builder.Services.AddSwaggerGen(options =>
 builder.Services.AddHealthChecks();
 
 // ────────────────────────────────────────────
-// 7.  CORS (tighten in production)
+// 7.  CORS & Reverse-Proxy Headers
 // ────────────────────────────────────────────
+var configuredOrigins = new List<string>();
+var originSection = builder.Configuration.GetSection("Cors:AllowedOrigins");
+foreach (var child in originSection.GetChildren())
+{
+    if (!string.IsNullOrWhiteSpace(child.Value))
+        configuredOrigins.Add(child.Value.Trim().TrimEnd('/'));
+}
+var flatCors = builder.Configuration["Cors:AllowedOrigins"]
+    ?? Environment.GetEnvironmentVariable("CORS_ALLOWED_ORIGINS");
+if (!string.IsNullOrWhiteSpace(flatCors))
+{
+    foreach (var origin in flatCors.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        configuredOrigins.Add(origin.TrimEnd('/'));
+}
+
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    options.KnownIPNetworks.Clear();
+    options.KnownProxies.Clear();
+});
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowFrontend", policy =>
     {
-        policy.SetIsOriginAllowed(_ => true)
-              .AllowAnyHeader()
-              .AllowAnyMethod();
+        if (configuredOrigins.Count > 0)
+        {
+            policy.WithOrigins(configuredOrigins.ToArray())
+                  .AllowAnyHeader()
+                  .AllowAnyMethod()
+                  .AllowCredentials();
+        }
+        else
+        {
+            policy.SetIsOriginAllowed(_ => true)
+                  .AllowAnyHeader()
+                  .AllowAnyMethod();
+        }
     });
 });
 
@@ -149,6 +192,7 @@ var app = builder.Build();
 // ────────────────────────────────────────────
 // 8.  Middleware pipeline
 // ────────────────────────────────────────────
+app.UseForwardedHeaders();
 app.UseMiddleware<ExceptionHandlingMiddleware>();
 
 if (app.Environment.IsDevelopment())
@@ -162,7 +206,10 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseCors("AllowFrontend");
-app.UseHttpsRedirection();
+if (app.Environment.IsDevelopment())
+{
+    app.UseHttpsRedirection();
+}
 
 app.UseAuthentication();
 app.UseAuthorization();
@@ -174,15 +221,21 @@ app.MapControllers();
 // ────────────────────────────────────────────
 app.MapHealthChecks("/health");
 
-app.MapGet("/", () => Results.Redirect("/swagger")).ExcludeFromDescription();
+app.MapGet("/", () => app.Environment.IsDevelopment()
+    ? Results.Redirect("/swagger")
+    : Results.Ok(new { service = "MajiLedger API", status = "running", health = "/health" }))
+    .ExcludeFromDescription();
 
 // ────────────────────────────────────────────
-// 10. Seed Default Admin if none exists
+// 10. Initialize DB & Seed Default Admin if none exists
 // ────────────────────────────────────────────
 using (var scope = app.Services.CreateScope())
 {
+    var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
     try
     {
+        await scope.ServiceProvider.InitializeMajiLedgerDatabaseAsync(builder.Configuration, logger);
+
         var sender = scope.ServiceProvider.GetRequiredService<ISender>();
         await sender.Send(new MajiLedger.Application.Features.Auth.SeedDefaultAdminCommand());
         if (builder.Configuration.GetValue<bool>("SeedDemoData", defaultValue: false))
@@ -192,8 +245,7 @@ using (var scope = app.Services.CreateScope())
     }
     catch (Exception ex)
     {
-        var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
-        logger.LogWarning(ex, "Could not run initial default admin seed: {Message}", ex.Message);
+        logger.LogWarning(ex, "Could not initialize/seed database on startup: {Message}", ex.Message);
     }
 }
 
