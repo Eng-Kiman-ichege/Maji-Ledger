@@ -14,7 +14,6 @@ import {
   EyeOff,
   AlertCircle,
   ArrowRight,
-  ShieldCheck,
   CheckCircle2,
 } from "lucide-react";
 import ThemeSwitcher from "@/components/ui/ThemeSwitcher";
@@ -76,14 +75,9 @@ function LoginForm() {
   };
 
   const isProperty = selectedSuite === "property";
-  const brandColor = isProperty ? "#F2A93B" : "#F2A93B";
-  const brandDark = "#0B2545";
   const brandGrad = isProperty
     ? "linear-gradient(155deg, #071A33 0%, #0B2545 55%, #12345C 100%)"
     : "linear-gradient(155deg, #071A33 0%, #0B2545 50%, #12345C 100%)";
-  const brandLight = "var(--ml-cream)";
-  const brandLightBorder = "var(--ml-cream-border)";
-  const brandTextAccent = "var(--ml-amber-text)";
 
   const features = isProperty
     ? ["Multi-property portfolio", "Tenant & lease management", "Rent invoicing & M-Pesa", "Maintenance tracking", "Role-based access control"]
@@ -144,23 +138,6 @@ function LoginForm() {
                   <CheckCircle2 size={13} />
                 </div>
                 {f}
-              </div>
-            ))}
-          </div>
-
-          {/* Quick credentials hint */}
-          <div style={{ marginTop: 40, background: "rgba(7,26,51,0.55)", borderRadius: 12, padding: "16px 18px", border: "1px solid rgba(255,255,255,0.12)" }}>
-            <div style={{ fontSize: 10, fontWeight: 800, color: "#F2A93B", textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 10 }}>
-              <ShieldCheck size={11} style={{ verticalAlign: "middle", marginRight: 4 }} />
-              Demo Access
-            </div>
-            {[
-              { role: "Admin", email: "admin@majiledger.com", pw: "Admin@123456" },
-            ].map(d => (
-              <div key={d.role} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "7px 0", borderBottom: "1px solid rgba(255,255,255,0.08)", fontSize: 12 }}>
-                <span style={{ fontWeight: 700, color: "#C9D6E5", minWidth: 50 }}>{d.role}</span>
-                <span style={{ color: "#9FB3C8", fontFamily: "monospace", fontSize: 11 }}>{d.email}</span>
-                <span style={{ color: "#9FB3C8", fontFamily: "monospace", fontSize: 11 }}>{d.pw}</span>
               </div>
             ))}
           </div>
@@ -303,20 +280,11 @@ function LoginForm() {
               <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
             </form>
 
-            <div style={{ marginTop: 20, padding: "14px 16px", background: brandLight, borderRadius: 12, border: `1px solid ${brandLightBorder}` }}>
-              <div style={{ fontSize: 11, fontWeight: 700, color: brandTextAccent, textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 8 }}>
-                {isProperty ? "PropertyLedger" : "MajiLedger"} — Portal Access
-              </div>
-              <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-                {isProperty ? (
-                  <div style={{ fontSize: 12, color: "var(--ml-text-secondary)" }}><strong style={{ color: "var(--ml-text-primary)" }}>Admin/Manager:</strong> admin@majiledger.com · Admin@123456</div>
-                ) : (
-                  <div style={{ fontSize: 12, color: "var(--ml-text-secondary)" }}><strong style={{ color: "var(--ml-text-primary)" }}>Utility Admin:</strong> admin@majiledger.com · Admin@123456</div>
-                )}
-                <div style={{ fontSize: 11, color: "var(--ml-text-secondary)" }}>
-                  <strong style={{ color: "var(--ml-text-primary)" }}>Property Owners:</strong> Sign in with the email &amp; password provisioned in User Management to access your scoped Rentals &amp; Water Usage portal.
-                </div>
-              </div>
+            <div style={{ marginTop: 20, paddingTop: 16, borderTop: "1px solid var(--ml-border)", textAlign: "center", fontSize: 12, color: "var(--ml-text-secondary)" }}>
+              Need an account?{" "}
+              <Link href="/get-started" style={{ color: "var(--ml-amber-text)", fontWeight: 700, textDecoration: "none" }}>
+                Get Started Free &rarr;
+              </Link>
             </div>
           </div>
         </div>
