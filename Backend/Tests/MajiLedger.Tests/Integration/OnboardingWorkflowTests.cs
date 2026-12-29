@@ -146,4 +146,55 @@ public class OnboardingWorkflowTests
 
         await act.Should().ThrowAsync<ValidationException>().WithMessage("*Landlord or manager*");
     }
+
+    [Fact]
+    public async Task OnboardingFlow_InternationalPhoneAndStructuredCounty_PersistsCountyTownAndNormalizedPhone()
+    {
+        await using var db = CreateDb();
+        var sms = new CapturingSmsGateway();
+        var hasher = new PasswordHasher();
+
+        var sendHandler = new SendOnboardingOtpHandler(db, sms);
+        var otpRes = await sendHandler.Handle(new SendOnboardingOtpCommand("+256772123456"), CancellationToken.None);
+
+        otpRes.Sent.Should().BeTrue();
+        otpRes.NormalizedPhone.Should().Be("256772123456");
+
+        var otpCode = Regex.Match(sms.Sent[0].Message, @"\b(\d{6})\b").Groups[1].Value;
+        var verifyRes = await new VerifyOnboardingOtpHandler(db)
+            .Handle(new VerifyOnboardingOtpCommand("+256772123456", otpCode), CancellationToken.None);
+
+        var submitHandler = new SubmitOnboardingHandler(db, hasher, sms);
+        var submitRes = await submitHandler.Handle(new SubmitOnboardingCommand(
+            Role: "Landlord",
+            FullName: "Samuel Okello",
+            PhoneNumber: "+256772123456",
+            Email: "samuel@example.com",
+            LandlordName: null,
+            LandlordPhone: null,
+            VerificationToken: verifyRes.VerificationToken,
+            PropertyName: "Acacia Heights",
+            Location: "",
+            Latitude: null,
+            Longitude: null,
+            GoogleMapsUrl: null,
+            UnitCount: 18,
+            BuildingType: "Apartments",
+            CurrentWaterBilling: "Manual meter readings",
+            WaterSource: "County supply",
+            Needs: ["Prepaid water meters"],
+            BestTimeToReach: "Morning",
+            ConsentAccepted: true,
+            SiteOriginUrl: "https://maji-ledger.vercel.app",
+            Country: "Kenya",
+            County: "Kiambu",
+            SubCounty: "Ruiru",
+            Area: "Membley Estate"), CancellationToken.None);
+
+        var prop = await db.Properties.FirstOrDefaultAsync(p => p.Id == submitRes.PropertyId);
+        prop.Should().NotBeNull();
+        prop!.County.Should().Be("Kiambu");
+        prop.Town.Should().Be("Ruiru");
+        prop.PhysicalAddress.Should().Contain("Membley Estate").And.Contain("Ruiru").And.Contain("Kiambu");
+    }
 }

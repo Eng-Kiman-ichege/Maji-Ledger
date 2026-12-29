@@ -1,15 +1,25 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Check, MapPin } from "lucide-react";
+import { Check, LocateFixed, MapPin, RotateCcw, X } from "lucide-react";
 import MarketingHeader from "@/components/marketing/MarketingHeader";
+import PhoneCountryInput from "@/components/ui/PhoneCountryInput";
 import { BRAND_TOKENS, SITE_CONFIG } from "@/lib/marketing/siteConfig";
 import { api } from "@/lib/api/client";
+import {
+  COUNTRY_PHONE_OPTIONS,
+  buildFullPhoneNumber,
+  detectBrowserCountryIso,
+  findCountryByIso,
+} from "@/lib/geo/countries";
+import { KENYA_COUNTIES, getSubCountiesForCounty } from "@/lib/geo/kenyaLocations";
 
 type ApplicantRole = "Landlord" | "Property manager" | "Agency" | "Caretaker" | "Developer";
 type Step = 1 | 2 | 3 | 4;
+
+const DRAFT_STORAGE_KEY = "majiledger_get_started_draft_v1";
 
 const ROLES: ApplicantRole[] = ["Landlord", "Property manager", "Agency", "Caretaker", "Developer"];
 
@@ -19,6 +29,40 @@ const NEEDS_OPTIONS = [
   { id: "Both", title: "Both", subtitle: "The full suite, free on meters" },
   { id: "Bulk SMS & airtime", title: "Bulk SMS & airtime", subtitle: "Notices and reminders" },
 ] as const;
+
+interface GetStartedDraft {
+  step: Step;
+  role: ApplicantRole;
+  fullName: string;
+  countryIso: string;
+  phone: string;
+  email: string;
+  landlordName: string;
+  landlordCountryIso: string;
+  landlordPhone: string;
+  otpSentPhone: string;
+  otpCode: string;
+  otpInfo: string;
+  verifiedToken: string;
+  verifiedPhone: string;
+  propertyName: string;
+  countryName: string;
+  county: string;
+  subCounty: string;
+  customSubCounty: string;
+  area: string;
+  latitude: number | null;
+  longitude: number | null;
+  googleMapsUrl: string;
+  gpsStatus: string;
+  unitCount: string;
+  buildingType: string;
+  waterBilling: string;
+  waterSource: string;
+  selectedNeeds: string[];
+  bestTime: string;
+  consent: boolean;
+}
 
 function parseGoogleMapsCoords(url: string): { lat: number; lng: number } | null {
   const match = url.match(/(@|[?&](?:q|ll)=)(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/);
@@ -32,6 +76,11 @@ function parseGoogleMapsCoords(url: string): { lat: number; lng: number } | null
 function GetStartedContent() {
   const searchParams = useSearchParams();
 
+  const [isHydrated, setIsHydrated] = useState(false);
+  const [hasSavedCountry, setHasSavedCountry] = useState(false);
+  const userTouchedCountryRef = useRef(false);
+  const gpsRequestSeqRef = useRef(0);
+
   const [step, setStep] = useState<Step>(1);
   const [errorMsg, setErrorMsg] = useState("");
   const [busy, setBusy] = useState(false);
@@ -39,9 +88,11 @@ function GetStartedContent() {
   // Step 1 — About you
   const [role, setRole] = useState<ApplicantRole>("Landlord");
   const [fullName, setFullName] = useState("");
+  const [countryIso, setCountryIso] = useState("KE");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [landlordName, setLandlordName] = useState("");
+  const [landlordCountryIso, setLandlordCountryIso] = useState("KE");
   const [landlordPhone, setLandlordPhone] = useState("");
 
   // OTP state
@@ -51,13 +102,18 @@ function GetStartedContent() {
   const [verifiedToken, setVerifiedToken] = useState("");
   const [verifiedPhone, setVerifiedPhone] = useState("");
 
-  // Step 2 — Your building
+  // Step 2 — Your building & structured location
   const [propertyName, setPropertyName] = useState("");
-  const [location, setLocation] = useState("");
+  const [countryName, setCountryName] = useState("Kenya");
+  const [county, setCounty] = useState("");
+  const [subCounty, setSubCounty] = useState("");
+  const [customSubCounty, setCustomSubCounty] = useState("");
+  const [area, setArea] = useState("");
   const [latitude, setLatitude] = useState<number | null>(null);
   const [longitude, setLongitude] = useState<number | null>(null);
   const [googleMapsUrl, setGoogleMapsUrl] = useState("");
   const [gpsStatus, setGpsStatus] = useState("");
+  const [gpsLocating, setGpsLocating] = useState(false);
   const [unitCount, setUnitCount] = useState("");
   const [buildingType, setBuildingType] = useState("Apartments");
   const [waterBilling, setWaterBilling] = useState("Manual meter readings");
@@ -68,27 +124,238 @@ function GetStartedContent() {
   const [bestTime, setBestTime] = useState("Morning");
   const [consent, setConsent] = useState(false);
 
+  // 1) Restore saved draft (step + all form fields) across page reloads
   useEffect(() => {
-    const needParam = searchParams.get("need");
-    if (needParam === "sms") {
-      setSelectedNeeds(["Bulk SMS & airtime"]);
+    let restoredDraft = false;
+    try {
+      const raw = localStorage.getItem(DRAFT_STORAGE_KEY);
+      if (raw) {
+        const d = JSON.parse(raw) as Partial<GetStartedDraft>;
+        restoredDraft = true;
+        if (d.step === 1 || d.step === 2 || d.step === 3 || d.step === 4) setStep(d.step);
+        if (d.role && ROLES.includes(d.role)) setRole(d.role);
+        if (typeof d.fullName === "string") setFullName(d.fullName);
+        if (typeof d.countryIso === "string" && d.countryIso) {
+          setCountryIso(d.countryIso);
+          setHasSavedCountry(true);
+        }
+        if (typeof d.phone === "string") setPhone(d.phone);
+        if (typeof d.email === "string") setEmail(d.email);
+        if (typeof d.landlordName === "string") setLandlordName(d.landlordName);
+        if (typeof d.landlordCountryIso === "string" && d.landlordCountryIso) {
+          setLandlordCountryIso(d.landlordCountryIso);
+        }
+        if (typeof d.landlordPhone === "string") setLandlordPhone(d.landlordPhone);
+        if (typeof d.otpSentPhone === "string") setOtpSentPhone(d.otpSentPhone);
+        if (typeof d.otpCode === "string") setOtpCode(d.otpCode);
+        if (typeof d.otpInfo === "string") setOtpInfo(d.otpInfo);
+        if (typeof d.verifiedToken === "string") setVerifiedToken(d.verifiedToken);
+        if (typeof d.verifiedPhone === "string") setVerifiedPhone(d.verifiedPhone);
+        if (typeof d.propertyName === "string") setPropertyName(d.propertyName);
+        if (typeof d.countryName === "string" && d.countryName) setCountryName(d.countryName);
+        if (typeof d.county === "string") setCounty(d.county);
+        if (typeof d.subCounty === "string") setSubCounty(d.subCounty);
+        if (typeof d.customSubCounty === "string") setCustomSubCounty(d.customSubCounty);
+        if (typeof d.area === "string") setArea(d.area);
+        if (typeof d.latitude === "number" || d.latitude === null) setLatitude(d.latitude ?? null);
+        if (typeof d.longitude === "number" || d.longitude === null) setLongitude(d.longitude ?? null);
+        if (typeof d.googleMapsUrl === "string") setGoogleMapsUrl(d.googleMapsUrl);
+        if (typeof d.gpsStatus === "string") setGpsStatus(d.gpsStatus);
+        if (typeof d.unitCount === "string") setUnitCount(d.unitCount);
+        if (typeof d.buildingType === "string" && d.buildingType) setBuildingType(d.buildingType);
+        if (typeof d.waterBilling === "string" && d.waterBilling) setWaterBilling(d.waterBilling);
+        if (typeof d.waterSource === "string" && d.waterSource) setWaterSource(d.waterSource);
+        if (Array.isArray(d.selectedNeeds) && d.selectedNeeds.length > 0) setSelectedNeeds(d.selectedNeeds);
+        if (typeof d.bestTime === "string" && d.bestTime) setBestTime(d.bestTime);
+        if (typeof d.consent === "boolean") setConsent(d.consent);
+      }
+    } catch {
+      // Ignore corrupt localStorage draft
     }
+
+    if (!restoredDraft) {
+      const needParam = searchParams.get("need");
+      if (needParam === "sms") {
+        setSelectedNeeds(["Bulk SMS & airtime"]);
+      }
+    }
+
+    setIsHydrated(true);
   }, [searchParams]);
+
+  // 2) Auto-detect user's country via browser timezone/locale + Vercel edge IP geo
+  useEffect(() => {
+    if (!isHydrated || hasSavedCountry) return;
+
+    const browserIso = detectBrowserCountryIso();
+    const browserCountry = findCountryByIso(browserIso);
+    setCountryIso(browserCountry.iso);
+    setLandlordCountryIso(browserCountry.iso);
+    setCountryName(browserCountry.name);
+
+    let active = true;
+    fetch("/api/geo", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { country?: string | null } | null) => {
+        if (!active || !data?.country || userTouchedCountryRef.current) return;
+        const detected = findCountryByIso(data.country);
+        setCountryIso(detected.iso);
+        setLandlordCountryIso(detected.iso);
+        setCountryName(detected.name);
+      })
+      .catch(() => {
+        // Fallback already applied from browser timezone/locale
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [isHydrated, hasSavedCountry]);
+
+  // 3) Persist draft whenever state updates (after initial hydration)
+  useEffect(() => {
+    if (!isHydrated) return;
+    try {
+      const draft: GetStartedDraft = {
+        step,
+        role,
+        fullName,
+        countryIso,
+        phone,
+        email,
+        landlordName,
+        landlordCountryIso,
+        landlordPhone,
+        otpSentPhone,
+        otpCode,
+        otpInfo,
+        verifiedToken,
+        verifiedPhone,
+        propertyName,
+        countryName,
+        county,
+        subCounty,
+        customSubCounty,
+        area,
+        latitude,
+        longitude,
+        googleMapsUrl,
+        gpsStatus,
+        unitCount,
+        buildingType,
+        waterBilling,
+        waterSource,
+        selectedNeeds,
+        bestTime,
+        consent,
+      };
+      localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draft));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [
+    isHydrated,
+    step,
+    role,
+    fullName,
+    countryIso,
+    phone,
+    email,
+    landlordName,
+    landlordCountryIso,
+    landlordPhone,
+    otpSentPhone,
+    otpCode,
+    otpInfo,
+    verifiedToken,
+    verifiedPhone,
+    propertyName,
+    countryName,
+    county,
+    subCounty,
+    customSubCounty,
+    area,
+    latitude,
+    longitude,
+    googleMapsUrl,
+    gpsStatus,
+    unitCount,
+    buildingType,
+    waterBilling,
+    waterSource,
+    selectedNeeds,
+    bestTime,
+    consent,
+  ]);
+
+  const clearDraftAndReset = () => {
+    gpsRequestSeqRef.current += 1;
+    setGpsLocating(false);
+    try {
+      localStorage.removeItem(DRAFT_STORAGE_KEY);
+    } catch {
+      // Ignore
+    }
+    const detected = findCountryByIso(detectBrowserCountryIso());
+    setStep(1);
+    setErrorMsg("");
+    setRole("Landlord");
+    setFullName("");
+    setCountryIso(detected.iso);
+    setPhone("");
+    setEmail("");
+    setLandlordName("");
+    setLandlordCountryIso(detected.iso);
+    setLandlordPhone("");
+    setOtpSentPhone("");
+    setOtpCode("");
+    setOtpInfo("");
+    setVerifiedToken("");
+    setVerifiedPhone("");
+    setPropertyName("");
+    setCountryName(detected.name);
+    setCounty("");
+    setSubCounty("");
+    setCustomSubCounty("");
+    setArea("");
+    setLatitude(null);
+    setLongitude(null);
+    setGoogleMapsUrl("");
+    setGpsStatus("");
+    setUnitCount("");
+    setBuildingType("Apartments");
+    setWaterBilling("Manual meter readings");
+    setWaterSource("Borehole");
+    setSelectedNeeds(["Prepaid water meters"]);
+    setBestTime("Morning");
+    setConsent(false);
+  };
+
+  const fullPhone = buildFullPhoneNumber(countryIso, phone);
+  const fullLandlordPhone = buildFullPhoneNumber(landlordCountryIso, landlordPhone);
 
   const progressPct = step === 1 ? "33%" : step === 2 ? "66%" : "100%";
   const stepRightLabel =
     step === 1 ? "About you" : step === 2 ? "Your building" : step === 3 ? "What you need" : "Account created";
 
   const isPhoneAlreadyVerified =
-    Boolean(verifiedToken) && verifiedPhone.trim() === phone.trim();
+    Boolean(verifiedToken) && Boolean(fullPhone) && verifiedPhone === fullPhone;
+
+  const isKenya = countryName.trim().toLowerCase() === "kenya";
+  const subCountyOptions = isKenya ? getSubCountiesForCounty(county) : [];
+  const effectiveSubCounty = subCounty === "Other" ? customSubCounty.trim() : subCounty.trim();
 
   const validateStep1Fields = (): string | null => {
     if (!fullName.trim()) return "Please enter your full name.";
-    if (!phone.trim()) return "Please enter your WhatsApp phone number.";
+    if (!fullPhone || fullPhone.replace(/\D/g, "").length < 8) {
+      return "Please enter a valid WhatsApp phone number.";
+    }
     if (!email.trim() || !email.includes("@")) return "Please enter a valid email address.";
     if (role === "Caretaker") {
       if (!landlordName.trim()) return "Please enter the landlord or manager's name.";
-      if (!landlordPhone.trim()) return "Please enter the landlord or manager's phone number.";
+      if (!fullLandlordPhone || fullLandlordPhone.replace(/\D/g, "").length < 8) {
+        return "Please enter a valid phone number for the landlord or manager.";
+      }
     }
     return null;
   };
@@ -105,9 +372,9 @@ function GetStartedContent() {
     try {
       const res = await api.post<{ sent: boolean; maskedPhone: string; message: string }>(
         "/api/v1/onboarding/send-otp",
-        { phoneNumber: phone.trim() }
+        { phoneNumber: fullPhone }
       );
-      setOtpSentPhone(phone.trim());
+      setOtpSentPhone(fullPhone);
       setOtpInfo(res.message || `Verification code sent by SMS to ${res.maskedPhone}.`);
     } catch (e: unknown) {
       setErrorMsg(e instanceof Error ? e.message : "Could not send verification SMS. Please check your phone number.");
@@ -129,7 +396,7 @@ function GetStartedContent() {
       return;
     }
 
-    if (otpSentPhone !== phone.trim()) {
+    if (otpSentPhone !== fullPhone) {
       await handleSendOtp();
       return;
     }
@@ -144,11 +411,11 @@ function GetStartedContent() {
     try {
       const res = await api.post<{ verified: boolean; verificationToken: string }>(
         "/api/v1/onboarding/verify-otp",
-        { phoneNumber: phone.trim(), code: otpCode.trim() }
+        { phoneNumber: fullPhone, code: otpCode.trim() }
       );
       if (res.verified && res.verificationToken) {
         setVerifiedToken(res.verificationToken);
-        setVerifiedPhone(phone.trim());
+        setVerifiedPhone(fullPhone);
         setStep(2);
       }
     } catch (e: unknown) {
@@ -164,26 +431,54 @@ function GetStartedContent() {
       setGpsStatus("Location access is unavailable in this browser — paste a Google Maps link below.");
       return;
     }
+    const seq = ++gpsRequestSeqRef.current;
+    setGpsLocating(true);
     setGpsStatus("Requesting GPS coordinates...");
+
     navigator.geolocation.getCurrentPosition(
       (pos) => {
+        if (gpsRequestSeqRef.current !== seq) return;
         const lat = Number(pos.coords.latitude.toFixed(6));
         const lng = Number(pos.coords.longitude.toFixed(6));
         setLatitude(lat);
         setLongitude(lng);
+        setGpsLocating(false);
         setGpsStatus(`Pin dropped at ${lat}, ${lng}`);
       },
-      () => {
-        setGpsStatus("Location permission denied — paste a Google Maps link instead.");
+      (err) => {
+        if (gpsRequestSeqRef.current !== seq) return;
+        setGpsLocating(false);
+        if (err.code === err.PERMISSION_DENIED) {
+          setGpsStatus("Location permission denied — paste a Google Maps link instead.");
+        } else if (err.code === err.TIMEOUT) {
+          setGpsStatus("Location request timed out — try again or paste a Google Maps link.");
+        } else {
+          setGpsStatus("Could not determine location — paste a Google Maps link instead.");
+        }
       },
-      { enableHighAccuracy: true, timeout: 10000 }
+      { enableHighAccuracy: true, timeout: 12000 }
     );
+  };
+
+  const handleCancelLocationPick = () => {
+    gpsRequestSeqRef.current += 1;
+    if (gpsLocating) {
+      setGpsLocating(false);
+      setGpsStatus("Location lookup cancelled.");
+      return;
+    }
+    setLatitude(null);
+    setLongitude(null);
+    setGoogleMapsUrl("");
+    setGpsStatus("");
   };
 
   const handleMapsUrlChange = (val: string) => {
     setGoogleMapsUrl(val);
     const parsed = parseGoogleMapsCoords(val);
     if (parsed) {
+      gpsRequestSeqRef.current += 1;
+      setGpsLocating(false);
       setLatitude(parsed.lat);
       setLongitude(parsed.lng);
       setGpsStatus(`Pin set from link: ${parsed.lat.toFixed(5)}, ${parsed.lng.toFixed(5)}`);
@@ -195,8 +490,16 @@ function GetStartedContent() {
       setErrorMsg("Please enter your property name.");
       return;
     }
-    if (!location.trim()) {
-      setErrorMsg("Please enter the property estate, area, or town.");
+    if (!county.trim()) {
+      setErrorMsg(isKenya ? "Please select your county." : "Please enter your county, state, or district.");
+      return;
+    }
+    if (!effectiveSubCounty) {
+      setErrorMsg(isKenya ? "Please select or enter your sub-county." : "Please enter your sub-county or town.");
+      return;
+    }
+    if (!area.trim()) {
+      setErrorMsg("Please enter the estate, ward, or street.");
       return;
     }
     const parsedUnits = Number(unitCount);
@@ -235,6 +538,10 @@ function GetStartedContent() {
     });
   };
 
+  const formattedLocation = [area.trim(), effectiveSubCounty, county.trim(), countryName.trim()]
+    .filter(Boolean)
+    .join(", ");
+
   const handleSubmit = async () => {
     if (selectedNeeds.length === 0) {
       setErrorMsg("Pick at least one service under What do you need.");
@@ -251,13 +558,17 @@ function GetStartedContent() {
       await api.post("/api/v1/onboarding/submit", {
         role,
         fullName: fullName.trim(),
-        phoneNumber: phone.trim(),
+        phoneNumber: fullPhone,
         email: email.trim(),
         landlordName: role === "Caretaker" ? landlordName.trim() : null,
-        landlordPhone: role === "Caretaker" ? landlordPhone.trim() : null,
+        landlordPhone: role === "Caretaker" ? fullLandlordPhone : null,
         verificationToken: verifiedToken,
         propertyName: propertyName.trim(),
-        location: location.trim(),
+        location: formattedLocation,
+        country: countryName.trim(),
+        county: county.trim(),
+        subCounty: effectiveSubCounty,
+        area: area.trim(),
         latitude,
         longitude,
         googleMapsUrl: googleMapsUrl.trim() || null,
@@ -272,7 +583,12 @@ function GetStartedContent() {
       });
       setStep(4);
     } catch (e: unknown) {
-      setErrorMsg(e instanceof Error ? e.message : "Could not complete registration. Please check your entries.");
+      const msg = e instanceof Error ? e.message : "Could not complete registration. Please check your entries.";
+      if (msg.toLowerCase().includes("verification has expired") || msg.toLowerCase().includes("invalid")) {
+        setVerifiedToken("");
+        setVerifiedPhone("");
+      }
+      setErrorMsg(msg);
     } finally {
       setBusy(false);
     }
@@ -298,6 +614,9 @@ function GetStartedContent() {
     color: BRAND_TOKENS.ink,
     marginBottom: 6,
   };
+
+  const hasSavedWork =
+    step > 1 || Boolean(fullName.trim() || phone.trim() || email.trim() || propertyName.trim());
 
   return (
     <div style={{ minHeight: "100vh", background: BRAND_TOKENS.pageTint, color: BRAND_TOKENS.ink }}>
@@ -376,9 +695,34 @@ function GetStartedContent() {
           >
             {/* Progress Bar Header */}
             <div style={{ marginBottom: 24 }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 12, fontWeight: 600, color: BRAND_TOKENS.mutedLight, marginBottom: 8 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, fontSize: 12, fontWeight: 600, color: BRAND_TOKENS.mutedLight, marginBottom: 8 }}>
                 <span>{step < 4 ? `Step ${step} of 3` : "Done"}</span>
-                <span>{stepRightLabel}</span>
+                <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                  <span>{stepRightLabel}</span>
+                  {hasSavedWork && step < 4 && (
+                    <button
+                      type="button"
+                      onClick={clearDraftAndReset}
+                      title="Clear saved draft and start over"
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: 4,
+                        background: "transparent",
+                        border: "none",
+                        color: BRAND_TOKENS.mutedLight,
+                        fontSize: 11,
+                        fontWeight: 600,
+                        cursor: "pointer",
+                        padding: "2px 4px",
+                        textDecoration: "underline",
+                      }}
+                    >
+                      <RotateCcw size={11} />
+                      Start over
+                    </button>
+                  )}
+                </div>
               </div>
               <div style={{ height: 6, borderRadius: 999, background: BRAND_TOKENS.border, overflow: "hidden" }}>
                 <div style={{ width: progressPct, height: "100%", background: BRAND_TOKENS.amber, borderRadius: 999, transition: "width 0.25s ease" }} />
@@ -438,7 +782,7 @@ function GetStartedContent() {
                   </div>
                 </div>
 
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 200px), 1fr))", gap: 14 }}>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 220px), 1fr))", gap: 14 }}>
                   <div>
                     <label htmlFor="gs-fullname" style={labelStyle}>Full name</label>
                     <input
@@ -450,22 +794,27 @@ function GetStartedContent() {
                       style={inputStyle}
                     />
                   </div>
-                  <div>
-                    <label htmlFor="gs-phone" style={labelStyle}>Phone (WhatsApp)</label>
-                    <input
-                      id="gs-phone"
-                      type="tel"
-                      value={phone}
-                      onChange={(e) => {
-                        setPhone(e.target.value);
-                        if (verifiedPhone && e.target.value.trim() !== verifiedPhone) {
-                          setVerifiedToken("");
-                        }
-                      }}
-                      placeholder="07XX XXX XXX"
-                      style={inputStyle}
-                    />
-                  </div>
+                  <PhoneCountryInput
+                    id="gs-phone"
+                    label="Phone (WhatsApp)"
+                    countryIso={countryIso}
+                    nationalNumber={phone}
+                    autoDetectedHint
+                    onCountryChange={(nextIso) => {
+                      userTouchedCountryRef.current = true;
+                      setCountryIso(nextIso);
+                      setVerifiedToken("");
+                      setVerifiedPhone("");
+                    }}
+                    onNumberChange={(nextVal) => {
+                      userTouchedCountryRef.current = true;
+                      setPhone(nextVal);
+                      const nextFull = buildFullPhoneNumber(countryIso, nextVal);
+                      if (verifiedPhone && nextFull !== verifiedPhone) {
+                        setVerifiedToken("");
+                      }
+                    }}
+                  />
                 </div>
 
                 <div>
@@ -497,7 +846,7 @@ function GetStartedContent() {
                     <p style={{ margin: 0, fontSize: 13, lineHeight: 1.5, color: BRAND_TOKENS.mutedLight }}>
                       We&apos;ll introduce MajiLedger to them. If they sign up, {SITE_CONFIG.caretakerRewardPhrase}
                     </p>
-                    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 180px), 1fr))", gap: 12 }}>
+                    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 200px), 1fr))", gap: 12 }}>
                       <div>
                         <label htmlFor="gs-landlord-name" style={labelStyle}>Their name</label>
                         <input
@@ -509,22 +858,19 @@ function GetStartedContent() {
                           style={inputStyle}
                         />
                       </div>
-                      <div>
-                        <label htmlFor="gs-landlord-phone" style={labelStyle}>Their phone</label>
-                        <input
-                          id="gs-landlord-phone"
-                          type="tel"
-                          value={landlordPhone}
-                          onChange={(e) => setLandlordPhone(e.target.value)}
-                          placeholder="07XX XXX XXX"
-                          style={inputStyle}
-                        />
-                      </div>
+                      <PhoneCountryInput
+                        id="gs-landlord-phone"
+                        label="Their phone"
+                        countryIso={landlordCountryIso}
+                        nationalNumber={landlordPhone}
+                        onCountryChange={(nextIso) => setLandlordCountryIso(nextIso)}
+                        onNumberChange={(nextVal) => setLandlordPhone(nextVal)}
+                      />
                     </div>
                   </div>
                 )}
 
-                {otpSentPhone === phone.trim() && phone.trim() && !isPhoneAlreadyVerified && (
+                {otpSentPhone === fullPhone && fullPhone && !isPhoneAlreadyVerified && (
                   <div
                     style={{
                       background: BRAND_TOKENS.pageTint,
@@ -572,7 +918,7 @@ function GetStartedContent() {
 
                 {isPhoneAlreadyVerified && (
                   <div style={{ fontSize: 13, fontWeight: 600, color: BRAND_TOKENS.successLight }}>
-                    &check; Phone number verified
+                    &check; Phone number verified ({fullPhone})
                   </div>
                 )}
 
@@ -597,7 +943,7 @@ function GetStartedContent() {
                       ? "Please wait..."
                       : isPhoneAlreadyVerified
                         ? "Next"
-                        : otpSentPhone === phone.trim() && phone.trim()
+                        : otpSentPhone === fullPhone && fullPhone
                           ? "Verify & Next"
                           : "Next"}
                   </button>
@@ -624,17 +970,132 @@ function GetStartedContent() {
                   />
                 </div>
 
-                <div>
-                  <label htmlFor="gs-location" style={labelStyle}>Location</label>
-                  <input
-                    id="gs-location"
-                    type="text"
-                    value={location}
-                    onChange={(e) => setLocation(e.target.value)}
-                    placeholder="Estate or area, town"
-                    style={inputStyle}
-                  />
+                {/* Structured Location: Country -> County -> Sub-County -> Estate / Area */}
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 190px), 1fr))", gap: 14 }}>
+                  <div>
+                    <label htmlFor="gs-country" style={labelStyle}>Country</label>
+                    <select
+                      id="gs-country"
+                      value={countryName}
+                      onChange={(e) => {
+                        setCountryName(e.target.value);
+                        setCounty("");
+                        setSubCounty("");
+                        setCustomSubCounty("");
+                      }}
+                      style={inputStyle}
+                    >
+                      {COUNTRY_PHONE_OPTIONS.map((c) => (
+                        <option key={c.iso} value={c.name}>
+                          {c.flag} {c.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  {isKenya ? (
+                    <div>
+                      <label htmlFor="gs-county" style={labelStyle}>County</label>
+                      <select
+                        id="gs-county"
+                        value={county}
+                        onChange={(e) => {
+                          setCounty(e.target.value);
+                          setSubCounty("");
+                          setCustomSubCounty("");
+                        }}
+                        style={inputStyle}
+                      >
+                        <option value="">Select county...</option>
+                        {KENYA_COUNTIES.map((c) => (
+                          <option key={c.name} value={c.name}>
+                            {c.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  ) : (
+                    <div>
+                      <label htmlFor="gs-county" style={labelStyle}>Region / District / State</label>
+                      <input
+                        id="gs-county"
+                        type="text"
+                        value={county}
+                        onChange={(e) => setCounty(e.target.value)}
+                        placeholder="e.g. Kampala District"
+                        style={inputStyle}
+                      />
+                    </div>
+                  )}
                 </div>
+
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 190px), 1fr))", gap: 14 }}>
+                  {isKenya ? (
+                    <div>
+                      <label htmlFor="gs-subcounty" style={labelStyle}>Sub-County</label>
+                      <select
+                        id="gs-subcounty"
+                        value={subCounty}
+                        disabled={!county}
+                        onChange={(e) => {
+                          setSubCounty(e.target.value);
+                          if (e.target.value !== "Other") setCustomSubCounty("");
+                        }}
+                        style={{
+                          ...inputStyle,
+                          opacity: county ? 1 : 0.65,
+                          cursor: county ? "pointer" : "not-allowed",
+                        }}
+                      >
+                        <option value="">{county ? "Select sub-county..." : "Choose county first"}</option>
+                        {subCountyOptions.map((sc) => (
+                          <option key={sc} value={sc}>
+                            {sc}
+                          </option>
+                        ))}
+                        {county && <option value="Other">Other (specify)</option>}
+                      </select>
+                    </div>
+                  ) : (
+                    <div>
+                      <label htmlFor="gs-subcounty" style={labelStyle}>Sub-County / Town / City</label>
+                      <input
+                        id="gs-subcounty"
+                        type="text"
+                        value={subCounty}
+                        onChange={(e) => setSubCounty(e.target.value)}
+                        placeholder="e.g. Makindye"
+                        style={inputStyle}
+                      />
+                    </div>
+                  )}
+
+                  <div>
+                    <label htmlFor="gs-area" style={labelStyle}>Estate / Ward / Area</label>
+                    <input
+                      id="gs-area"
+                      type="text"
+                      value={area}
+                      onChange={(e) => setArea(e.target.value)}
+                      placeholder="e.g. Kilimani, Ruaka, Membley"
+                      style={inputStyle}
+                    />
+                  </div>
+                </div>
+
+                {isKenya && subCounty === "Other" && (
+                  <div>
+                    <label htmlFor="gs-custom-subcounty" style={labelStyle}>Specify Sub-County / Town</label>
+                    <input
+                      id="gs-custom-subcounty"
+                      type="text"
+                      value={customSubCounty}
+                      onChange={(e) => setCustomSubCounty(e.target.value)}
+                      placeholder="Enter sub-county or town name"
+                      style={inputStyle}
+                    />
+                  </div>
+                )}
 
                 <div>
                   <div style={labelStyle}>Pin location</div>
@@ -696,8 +1157,12 @@ function GetStartedContent() {
                   <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", marginBottom: 10 }}>
                     <button
                       type="button"
+                      disabled={gpsLocating}
                       onClick={handleUseMyLocation}
                       style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: 6,
                         background: BRAND_TOKENS.surfaceCard,
                         border: `1px solid ${BRAND_TOKENS.inputBorder}`,
                         color: BRAND_TOKENS.ink,
@@ -705,12 +1170,39 @@ function GetStartedContent() {
                         padding: "9px 14px",
                         fontSize: 13,
                         fontWeight: 600,
-                        cursor: "pointer",
+                        cursor: gpsLocating ? "wait" : "pointer",
+                        opacity: gpsLocating ? 0.75 : 1,
                         minHeight: 44,
                       }}
                     >
-                      Use my location
+                      <LocateFixed size={15} />
+                      {gpsLocating ? "Picking location..." : "Pick my location"}
                     </button>
+
+                    {(gpsLocating || (latitude !== null && longitude !== null)) && (
+                      <button
+                        type="button"
+                        onClick={handleCancelLocationPick}
+                        style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: 5,
+                          background: "var(--ml-danger-bg)",
+                          border: "1px solid var(--ml-danger-border)",
+                          color: "var(--ml-danger)",
+                          borderRadius: 10,
+                          padding: "9px 14px",
+                          fontSize: 13,
+                          fontWeight: 600,
+                          cursor: "pointer",
+                          minHeight: 44,
+                        }}
+                      >
+                        <X size={14} />
+                        {gpsLocating ? "Cancel" : "Clear location"}
+                      </button>
+                    )}
+
                     <span style={{ fontSize: 13, color: BRAND_TOKENS.mutedLight }}>or paste a Google Maps link</span>
                   </div>
 
@@ -832,7 +1324,7 @@ function GetStartedContent() {
                             padding: "14px 16px",
                             borderRadius: 12,
                             border: active ? `1.5px solid ${BRAND_TOKENS.amber}` : `1px solid ${BRAND_TOKENS.inputBorder}`,
-                            background: active ? BRAND_TOKENS.cream : "#FFFFFF",
+                            background: active ? BRAND_TOKENS.cream : BRAND_TOKENS.surfaceCard,
                             cursor: "pointer",
                             minHeight: 64,
                           }}
@@ -943,6 +1435,13 @@ function GetStartedContent() {
                 <div style={{ display: "flex", gap: 14, flexWrap: "wrap", alignItems: "center", marginTop: 8 }}>
                   <Link
                     href="/"
+                    onClick={() => {
+                      try {
+                        localStorage.removeItem(DRAFT_STORAGE_KEY);
+                      } catch {
+                        // Ignore
+                      }
+                    }}
                     style={{
                       background: BRAND_TOKENS.navyCta,
                       color: "#FFFFFF",
@@ -960,6 +1459,13 @@ function GetStartedContent() {
                   </Link>
                   <Link
                     href="/login"
+                    onClick={() => {
+                      try {
+                        localStorage.removeItem(DRAFT_STORAGE_KEY);
+                      } catch {
+                        // Ignore
+                      }
+                    }}
                     style={{
                       color: BRAND_TOKENS.amberText,
                       fontWeight: 700,
@@ -972,6 +1478,22 @@ function GetStartedContent() {
                   >
                     Sign in &rarr;
                   </Link>
+                  <button
+                    type="button"
+                    onClick={clearDraftAndReset}
+                    style={{
+                      background: "transparent",
+                      border: "none",
+                      color: BRAND_TOKENS.mutedLight,
+                      fontWeight: 600,
+                      fontSize: 13,
+                      textDecoration: "underline",
+                      cursor: "pointer",
+                      minHeight: 44,
+                    }}
+                  >
+                    Add another building
+                  </button>
                 </div>
               </div>
             )}

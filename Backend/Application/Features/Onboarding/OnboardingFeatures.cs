@@ -80,7 +80,11 @@ public record SubmitOnboardingCommand(
     string BestTimeToReach,
     bool ConsentAccepted,
     string? SiteOriginUrl = null,
-    string? SalesNotifyPhone = null) : IRequest<SubmitOnboardingResultDto>;
+    string? SalesNotifyPhone = null,
+    string? Country = null,
+    string? County = null,
+    string? SubCounty = null,
+    string? Area = null) : IRequest<SubmitOnboardingResultDto>;
 
 public record GetOnboardingSubmissionsQuery(int PageSize = 50) : IRequest<List<OnboardingSubmissionSummaryDto>>;
 
@@ -94,7 +98,7 @@ public class SendOnboardingOtpHandler(
 {
     public async Task<SendOnboardingOtpResultDto> Handle(SendOnboardingOtpCommand req, CancellationToken ct)
     {
-        var normalizedPhone = OnboardingHelpers.NormalizeKenyanPhone(req.PhoneNumber);
+        var normalizedPhone = OnboardingHelpers.NormalizePhoneNumber(req.PhoneNumber);
         var code = RandomNumberGenerator.GetInt32(100000, 1000000).ToString(CultureInfo.InvariantCulture);
         var hash = OnboardingHelpers.HashOtp(normalizedPhone, code);
 
@@ -130,7 +134,7 @@ public class VerifyOnboardingOtpHandler(IApplicationDbContext db)
 {
     public async Task<VerifyOnboardingOtpResultDto> Handle(VerifyOnboardingOtpCommand req, CancellationToken ct)
     {
-        var normalizedPhone = OnboardingHelpers.NormalizeKenyanPhone(req.PhoneNumber);
+        var normalizedPhone = OnboardingHelpers.NormalizePhoneNumber(req.PhoneNumber);
         var cleanCode = (req.Code ?? string.Empty).Trim();
         if (cleanCode.Length != 6 || !cleanCode.All(char.IsDigit))
             throw new ValidationException("Enter the 6-digit verification code sent to your phone.");
@@ -175,7 +179,7 @@ public class SubmitOnboardingHandler(
         ValidateRequest(cmd);
 
         var normalizedEmail = cmd.Email.Trim().ToLowerInvariant();
-        var normalizedPhone = OnboardingHelpers.NormalizeKenyanPhone(cmd.PhoneNumber);
+        var normalizedPhone = OnboardingHelpers.NormalizePhoneNumber(cmd.PhoneNumber);
 
         // Verify phone OTP challenge
         var challenge = await db.PhoneOtpChallenges
@@ -243,11 +247,17 @@ public class SubmitOnboardingHandler(
             $"Current water billing: {cmd.CurrentWaterBilling.Trim()} · Water source: {cmd.WaterSource.Trim()}." +
             coordsDesc + mapsDesc;
 
+        var resolvedLocation = BuildFormattedLocation(cmd);
+        var resolvedTown = !string.IsNullOrWhiteSpace(cmd.SubCounty)
+            ? cmd.SubCounty.Trim()
+            : (!string.IsNullOrWhiteSpace(cmd.Area) ? cmd.Area.Trim() : resolvedLocation);
+
         var property = Property.Create(
             name: cmd.PropertyName.Trim(),
             type: propType,
-            physicalAddress: cmd.Location.Trim(),
-            town: Truncate(cmd.Location.Trim(), 100),
+            physicalAddress: resolvedLocation,
+            county: string.IsNullOrWhiteSpace(cmd.County) ? null : Truncate(cmd.County.Trim(), 100),
+            town: Truncate(resolvedTown, 100),
             description: propDescription,
             propertyCode: $"ML-{Guid.NewGuid():N}"[..10].ToUpperInvariant(),
             createdBy: normalizedEmail);
@@ -271,7 +281,7 @@ public class SubmitOnboardingHandler(
             phoneVerified: true,
             otpChallengeId: challenge.Id,
             propertyName: cmd.PropertyName,
-            location: cmd.Location,
+            location: resolvedLocation,
             latitude: lat,
             longitude: lng,
             googleMapsUrl: cmd.GoogleMapsUrl,
@@ -337,7 +347,7 @@ public class SubmitOnboardingHandler(
             {
                 var leadSummary =
                     $"New MajiLedger lead: {cmd.FullName.Trim()} ({cmd.Role.Trim()}, {normalizedPhone}) | " +
-                    $"{cmd.PropertyName.Trim()} ({cmd.UnitCount} units, {cmd.Location.Trim()}) | Needs: {needsCsv} | Time: {cmd.BestTimeToReach}{referralNote}";
+                    $"{cmd.PropertyName.Trim()} ({cmd.UnitCount} units, {resolvedLocation}) | Needs: {needsCsv} | Time: {cmd.BestTimeToReach}{referralNote}";
                 await smsGateway.SendSmsAsync(salesPhone.Trim(), Truncate(leadSummary, 320), ct);
                 salesStatus = "SalesAlertDispatched";
             }
@@ -370,12 +380,12 @@ public class SubmitOnboardingHandler(
         {
             if (string.IsNullOrWhiteSpace(cmd.LandlordName) || string.IsNullOrWhiteSpace(cmd.LandlordPhone))
                 throw new ValidationException("Landlord or manager name and phone are required when signing up as a caretaker.");
-            OnboardingHelpers.NormalizeKenyanPhone(cmd.LandlordPhone);
+            OnboardingHelpers.NormalizePhoneNumber(cmd.LandlordPhone);
         }
         if (string.IsNullOrWhiteSpace(cmd.PropertyName))
             throw new ValidationException("Property name is required.");
-        if (string.IsNullOrWhiteSpace(cmd.Location))
-            throw new ValidationException("Location is required.");
+        if (string.IsNullOrWhiteSpace(BuildFormattedLocation(cmd)))
+            throw new ValidationException("Location (county, sub-county, or area) is required.");
         if (cmd.UnitCount < 1)
             throw new ValidationException("Number of units must be at least 1.");
         if (cmd.Needs == null || cmd.Needs.Count == 0 || cmd.Needs.All(string.IsNullOrWhiteSpace))
@@ -414,6 +424,19 @@ public class SubmitOnboardingHandler(
         if (bt.Contains("Commercial", StringComparison.OrdinalIgnoreCase)) return PropertyType.Commercial;
         if (bt.Contains("Mixed", StringComparison.OrdinalIgnoreCase)) return PropertyType.Mixed;
         return PropertyType.Residential;
+    }
+
+    private static string BuildFormattedLocation(SubmitOnboardingCommand cmd)
+    {
+        if (!string.IsNullOrWhiteSpace(cmd.Location))
+            return cmd.Location.Trim();
+
+        var parts = new[] { cmd.Area, cmd.SubCounty, cmd.County, cmd.Country }
+            .Where(p => !string.IsNullOrWhiteSpace(p))
+            .Select(p => p!.Trim())
+            .ToArray();
+
+        return parts.Length > 0 ? string.Join(", ", parts) : string.Empty;
     }
 
     private static string Truncate(string input, int maxLen) =>
@@ -455,20 +478,30 @@ public class GetOnboardingSubmissionsHandler(IApplicationDbContext db)
 
 internal static class OnboardingHelpers
 {
-    public static string NormalizeKenyanPhone(string phone)
+    public static string NormalizePhoneNumber(string phone)
     {
         if (string.IsNullOrWhiteSpace(phone))
             throw new ValidationException("Phone number is required.");
 
-        var digits = new string(phone.Where(char.IsDigit).ToArray());
+        var trimmed = phone.Trim();
+        var digits = new string(trimmed.Where(char.IsDigit).ToArray());
+
+        if (digits.StartsWith("00") && digits.Length > 4)
+            digits = digits[2..];
+
+        // Kenyan national formats (07XXXXXXXX / 01XXXXXXXX / 7XXXXXXXX / 1XXXXXXXX / 2547XXXXXXXX)
         if (digits.StartsWith("254") && digits.Length == 12)
             return digits;
-        if (digits.StartsWith("0") && digits.Length == 10)
+        if (digits.StartsWith("0") && digits.Length == 10 && (digits[1] == '7' || digits[1] == '1'))
             return "254" + digits[1..];
-        if ((digits.StartsWith("7") || digits.StartsWith("1")) && digits.Length == 9)
+        if ((digits.StartsWith("7") || digits.StartsWith("1")) && digits.Length == 9 && !trimmed.StartsWith("+"))
             return "254" + digits;
 
-        throw new ValidationException($"Invalid phone number '{phone}'. Enter a valid Kenyan number (e.g. 07XX XXX XXX).");
+        // International E.164 formats (e.g. +256..., +255..., +44..., +1...)
+        if (!digits.StartsWith("0") && digits.Length is >= 8 and <= 15)
+            return digits;
+
+        throw new ValidationException($"Invalid phone number '{phone}'. Include a valid country code (e.g. +254 7XX XXX XXX).");
     }
 
     public static string MaskPhone(string normalized) =>
