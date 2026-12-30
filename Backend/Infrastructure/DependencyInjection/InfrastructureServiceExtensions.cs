@@ -60,6 +60,10 @@ public static class InfrastructureServiceExtensions
         services.AddSingleton<IJwtTokenService, Security.JwtTokenService>();
         services.AddSingleton<IDateTime, Services.DateTimeService>();
         services.AddScoped<ICurrentUserService, Services.CurrentUserService>();
+        services.AddScoped<IIdentityVerificationProvider>(sp => new Security.KenyaIdentityVerificationService(
+            configuration,
+            sp.GetRequiredService<ILogger<Security.KenyaIdentityVerificationService>>(),
+            new HttpClient { Timeout = TimeSpan.FromSeconds(15) }));
 
         // ── 1. STS Vending Water API ──
         var stsSection = configuration.GetSection(Services.StsVendingOptions.SectionName);
@@ -191,6 +195,10 @@ public static class InfrastructureServiceExtensions
         }
 
         services.AddSingleton<IQrCodeGeneratorService, Services.QrCodeGeneratorService>();
+        services.AddSingleton<IExternalAuthVerifier>(sp => new Security.ExternalAuthVerifier(
+            new HttpClient { Timeout = TimeSpan.FromSeconds(15) },
+            sp.GetRequiredService<IConfiguration>(),
+            sp.GetRequiredService<ILogger<Security.ExternalAuthVerifier>>()));
 
         return services;
     }
@@ -291,8 +299,11 @@ public static class InfrastructureServiceExtensions
 
         if (db.Database.IsNpgsql())
         {
-            logger.LogInformation("Ensuring PostgreSQL database schema is initialized.");
+            logger.LogInformation("Ensuring PostgreSQL database schema is initialized and Phase 1/2/3 tables are synchronized.");
             await db.Database.EnsureCreatedAsync(ct);
+            await Persistence.PostgresSchemaSynchronizer.EnsurePhase1SchemaAsync(db, ct);
+            await Persistence.PostgresSchemaSynchronizer.EnsurePhase2SchemaAsync(db, ct);
+            await Persistence.PostgresSchemaSynchronizer.EnsurePhase3SchemaAsync(db, ct);
         }
         else if (db.Database.IsSqlServer())
         {

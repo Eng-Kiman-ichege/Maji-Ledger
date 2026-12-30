@@ -40,6 +40,17 @@ public class PropertyConfiguration : IEntityTypeConfiguration<Property>
         b.Property(x => x.County).HasMaxLength(100);
         b.Property(x => x.Town).HasMaxLength(100);
         b.Property(x => x.PostalCode).HasMaxLength(10);
+        b.Property(x => x.VerificationLevel).HasDefaultValue(1);
+        b.Property(x => x.SetupStatus).HasConversion<string>().HasMaxLength(40).HasDefaultValue(PropertySetupStatus.SettingUp);
+        b.Property(x => x.IsDuplicateFlagged).HasDefaultValue(false);
+        b.Property(x => x.DuplicateFlagReason).HasMaxLength(500);
+        b.Property(x => x.WaterSource).HasMaxLength(100);
+        b.Property(x => x.CurrentWaterBilling).HasMaxLength(100);
+        b.Property(x => x.ChecklistPropertyConfirmed).HasDefaultValue(false);
+        b.Property(x => x.ChecklistUnitsAdded).HasDefaultValue(false);
+        b.Property(x => x.ChecklistTeamInvited).HasDefaultValue(false);
+        b.Property(x => x.ChecklistTenantsAdded).HasDefaultValue(false);
+        b.Property(x => x.ChecklistFirstInvoicesSent).HasDefaultValue(false);
         b.Property(x => x.IsActive).HasDefaultValue(true);
         b.Property(x => x.CreatedBy).HasMaxLength(200);
         b.Property(x => x.CreatedAt).IsRequired();
@@ -47,11 +58,18 @@ public class PropertyConfiguration : IEntityTypeConfiguration<Property>
         b.HasQueryFilter(x => !x.IsDeleted); // Global soft-delete filter
 
         b.HasIndex(x => x.Name).HasDatabaseName("IX_Properties_Name");
+        b.HasIndex(x => x.AccountId).HasDatabaseName("IX_Properties_AccountId");
         b.HasIndex(x => x.PropertyCode)
          .IsUnique()
          .HasFilter("[PropertyCode] IS NOT NULL")
          .HasDatabaseName("UIX_Properties_PropertyCode");
         b.HasIndex(x => new { x.County, x.Town }).HasDatabaseName("IX_Properties_County_Town");
+
+        b.HasOne(x => x.Account)
+         .WithMany(a => a.Properties)
+         .HasForeignKey(x => x.AccountId)
+         .OnDelete(DeleteBehavior.SetNull)
+         .IsRequired(false);
     }
 }
 
@@ -143,11 +161,17 @@ public class ApartmentConfiguration : IEntityTypeConfiguration<Apartment>
         b.ToTable("Apartments");
         b.HasKey(x => x.Id);
         b.Property(x => x.Id).HasDefaultValueSql("NEWSEQUENTIALID()");
-        b.Property(x => x.UnitNumber).HasMaxLength(20).IsRequired();
-        b.Property(x => x.Floor).HasMaxLength(10);
+        b.Property(x => x.UnitNumber).HasMaxLength(50).IsRequired();
+        b.Property(x => x.Floor).HasMaxLength(20);
         b.Property(x => x.Description).HasMaxLength(500);
         b.Property(x => x.MonthlyRent).HasColumnType("decimal(18,2)").HasDefaultValue(0m);
+        b.Property(x => x.DepositAmount).HasColumnType("decimal(18,2)").HasDefaultValue(0m);
+        b.Property(x => x.OpeningArrears).HasColumnType("decimal(18,2)").HasDefaultValue(0m);
+        b.Property(x => x.UnitCategory).HasMaxLength(60);
+        b.Property(x => x.AssignedMeterNumberPreview).HasMaxLength(50);
         b.Property(x => x.IsOccupied).HasDefaultValue(false);
+        b.Property(x => x.IsArchived).HasDefaultValue(false);
+        b.Property(x => x.ArchivedBy).HasMaxLength(200);
         b.Property(x => x.CreatedBy).HasMaxLength(200);
         b.Property(x => x.CreatedAt).IsRequired();
 

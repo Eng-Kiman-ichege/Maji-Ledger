@@ -509,9 +509,24 @@ export default function LandlordApartmentsPage() {
                           Active Lease
                         </span>
                       ) : (
-                        <span style={{ color: "var(--ml-text-secondary)", fontSize: 12, fontStyle: "italic" }}>
-                          Available to Lease
-                        </span>
+                        <Link
+                          href={`/dashboard/mooveinn?propertyId=${apt.propertyId || ""}`}
+                          style={{
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: 4,
+                            background: "var(--ml-cream)",
+                            color: "var(--ml-amber-text)",
+                            border: "1px solid #F2A93B",
+                            padding: "4px 10px",
+                            borderRadius: 999,
+                            fontSize: 11,
+                            fontWeight: 700,
+                            textDecoration: "none",
+                          }}
+                        >
+                          List on Mooveinn? <ArrowUpRight size={12} />
+                        </Link>
                       )}
                     </td>
                   </tr>

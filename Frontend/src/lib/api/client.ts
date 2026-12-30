@@ -24,8 +24,12 @@ export class ApiError extends Error {
 
 function getAuthHeaders(): Record<string, string> {
   if (typeof window === "undefined") return {};
+  const headers: Record<string, string> = {};
   const token = localStorage.getItem("maji_token");
-  return token ? { Authorization: `Bearer ${token}` } : {};
+  if (token) headers.Authorization = `Bearer ${token}`;
+  const stepUp = sessionStorage.getItem("maji_stepup_token");
+  if (stepUp) headers["X-StepUp-Token"] = stepUp;
+  return headers;
 }
 
 async function request<T>(

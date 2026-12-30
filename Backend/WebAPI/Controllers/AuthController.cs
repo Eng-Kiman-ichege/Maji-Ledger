@@ -11,6 +11,18 @@ namespace MajiLedger.WebAPI.Controllers;
 public class AuthController(ISender sender) : ControllerBase
 {
     public record LoginRequest(string Email, string Password);
+    public record SendPhoneOtpRequest(string PhoneNumber);
+    public record VerifyPhoneOtpLoginRequest(string PhoneNumber, string Code);
+    public record ExternalLoginRequest(string Provider, string IdToken);
+
+    [AllowAnonymous]
+    [HttpGet("providers")]
+    [ProducesResponseType(typeof(AuthProvidersDto), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetProviders(CancellationToken ct)
+    {
+        var result = await sender.Send(new GetAuthProvidersQuery(), ct);
+        return Ok(result);
+    }
 
     [AllowAnonymous]
     [HttpPost("login")]
@@ -19,6 +31,33 @@ public class AuthController(ISender sender) : ControllerBase
     public async Task<IActionResult> Login([FromBody] LoginRequest request, CancellationToken ct)
     {
         var result = await sender.Send(new LoginCommand(request.Email, request.Password), ct);
+        return Ok(result);
+    }
+
+    [AllowAnonymous]
+    [HttpPost("send-login-otp")]
+    [ProducesResponseType(typeof(SendLoginOtpResultDto), StatusCodes.Status200OK)]
+    public async Task<IActionResult> SendLoginOtp([FromBody] SendPhoneOtpRequest request, CancellationToken ct)
+    {
+        var result = await sender.Send(new SendLoginOtpCommand(request.PhoneNumber), ct);
+        return Ok(result);
+    }
+
+    [AllowAnonymous]
+    [HttpPost("verify-login-otp")]
+    [ProducesResponseType(typeof(LoginResultDto), StatusCodes.Status200OK)]
+    public async Task<IActionResult> VerifyLoginOtp([FromBody] VerifyPhoneOtpLoginRequest request, CancellationToken ct)
+    {
+        var result = await sender.Send(new VerifyLoginOtpCommand(request.PhoneNumber, request.Code), ct);
+        return Ok(result);
+    }
+
+    [AllowAnonymous]
+    [HttpPost("external-login")]
+    [ProducesResponseType(typeof(ExternalLoginResultDto), StatusCodes.Status200OK)]
+    public async Task<IActionResult> ExternalLogin([FromBody] ExternalLoginRequest request, CancellationToken ct)
+    {
+        var result = await sender.Send(new ExternalLoginCommand(request.Provider, request.IdToken), ct);
         return Ok(result);
     }
 

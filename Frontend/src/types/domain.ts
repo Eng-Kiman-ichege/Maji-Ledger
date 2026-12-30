@@ -11,7 +11,32 @@ export type PaymentAttemptStatus = "Initiated" | "Confirmed" | "Failed" | "Expir
 export type PaymentChannel = "MpesaPaybill" | "AirtelMoneyPaybill" | "ScanToPay" | "Ussd";
 export type PropertyType = "Residential" | "Commercial" | "Mixed";
 export type TokenStatus = "Issued" | "Delivered" | "DeliveryFailed";
-export type UserRole = "Admin" | "Owner" | "Manager" | "Staff" | "Tenant";
+export type UserRole =
+  | "Admin"
+  | "Owner"
+  | "Manager"
+  | "Staff"
+  | "FinanceOfficer"
+  | "Tenant"
+  | "SalesLead"
+  | "SalesAgent"
+  | "FieldAgent"
+  | "Support";
+
+export type AccountPlanType = "Free" | "MajiLedgerMeters" | "Enterprise";
+export type PropertySetupStatus = "SettingUp" | "PendingOwnerApproval" | "Active" | "Suspended" | "Archived";
+export type PropertyRoleType = "Landlord" | "PropertyManager" | "Agency" | "Caretaker" | "Developer" | "Accountant" | "Custom";
+export type PermissionAccessLevel = "None" | "View" | "Manage" | "Approve";
+
+export interface PropertyRoleAssignmentDto {
+  propertyId: string;
+  propertyName: string;
+  accountId: string;
+  roleName: string;
+  roleType: PropertyRoleType;
+  setupStatus: PropertySetupStatus;
+  verificationLevel: number;
+}
 
 // ─── Auth ───────────────────────────────────────────────
 export interface AuthUser {
@@ -22,6 +47,31 @@ export interface AuthUser {
   role: UserRole;
   ownerId?: string;
   authorizedPropertyIds: string[];
+  permissions?: string[];
+  modules?: string[];
+  personId?: string;
+  accountId?: string;
+  phoneConfirmed?: boolean;
+  propertyRoles?: PropertyRoleAssignmentDto[];
+}
+
+export interface AuthProvidersDto {
+  phoneOtpEnabled: boolean;
+  googleEnabled: boolean;
+  googleClientId?: string;
+  appleEnabled: boolean;
+  appleClientId?: string;
+}
+
+export interface ExternalLoginResult {
+  authenticated: boolean;
+  needsOnboarding: boolean;
+  provider: string;
+  subjectId?: string;
+  suggestedEmail?: string;
+  suggestedFullName?: string;
+  message: string;
+  session?: LoginResult;
 }
 
 export interface LoginResult {

@@ -16,6 +16,7 @@ import {
   Building2,
   Calendar,
 } from "lucide-react";
+import InvoiceDispatchSection from "@/components/communication/InvoiceDispatchSection";
 
 const STATUS_BADGE: Record<string, { color: string; bg: string; border: string }> = {
   Paid: { color: "var(--ml-success)", bg: "var(--ml-success-bg)", border: "var(--ml-success-border)" },
@@ -148,6 +149,9 @@ export default function RentChargesPage() {
           Generate Monthly Charges
         </button>
       </div>
+
+      {/* Phase 2 Invoice Preview, SMS/WhatsApp Dispatch & Arrears Reminders */}
+      <InvoiceDispatchSection properties={properties} />
 
       {/* Filters Bar */}
       <div

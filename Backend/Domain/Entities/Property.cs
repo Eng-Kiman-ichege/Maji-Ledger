@@ -17,12 +17,28 @@ public class Property : AuditableEntity
     public string? County { get; private set; }
     public string? Town { get; private set; }
     public string? PostalCode { get; private set; }
+    public Guid? AccountId { get; private set; }
+    public int VerificationLevel { get; private set; } = 1;
+    public PropertySetupStatus SetupStatus { get; private set; } = PropertySetupStatus.SettingUp;
+    public double? Latitude { get; private set; }
+    public double? Longitude { get; private set; }
+    public bool IsDuplicateFlagged { get; private set; }
+    public string? DuplicateFlagReason { get; private set; }
+    public string? WaterSource { get; private set; }
+    public string? CurrentWaterBilling { get; private set; }
+    public bool ChecklistPropertyConfirmed { get; private set; }
+    public bool ChecklistUnitsAdded { get; private set; }
+    public bool ChecklistTeamInvited { get; private set; }
+    public bool ChecklistTenantsAdded { get; private set; }
+    public bool ChecklistFirstInvoicesSent { get; private set; }
     public bool IsActive { get; private set; } = true;
 
     // Navigation
+    public Account? Account { get; private set; }
     public ICollection<Building> Buildings { get; private set; } = [];
     public ICollection<PropertyOwnership> Ownerships { get; private set; } = [];
     public ICollection<PropertyAccess> AccessGrants { get; private set; } = [];
+    public ICollection<PropertyRole> PropertyRoles { get; private set; } = [];
     public ICollection<WaterTariff> Tariffs { get; private set; } = [];
     public ICollection<PaymentProviderConfig> PaymentProviderConfigs { get; private set; } = [];
 
@@ -37,7 +53,14 @@ public class Property : AuditableEntity
         string? postalCode = null,
         string? description = null,
         string? propertyCode = null,
-        string? createdBy = null)
+        string? createdBy = null,
+        Guid? accountId = null,
+        int verificationLevel = 1,
+        PropertySetupStatus setupStatus = PropertySetupStatus.SettingUp,
+        double? latitude = null,
+        double? longitude = null,
+        string? waterSource = null,
+        string? currentWaterBilling = null)
     {
         return new Property
         {
@@ -49,6 +72,13 @@ public class Property : AuditableEntity
             PostalCode = postalCode,
             Description = description,
             PropertyCode = propertyCode,
+            AccountId = accountId,
+            VerificationLevel = verificationLevel,
+            SetupStatus = setupStatus,
+            Latitude = latitude,
+            Longitude = longitude,
+            WaterSource = waterSource,
+            CurrentWaterBilling = currentWaterBilling,
             CreatedBy = createdBy
         };
     }
@@ -92,6 +122,60 @@ public class Property : AuditableEntity
     {
         PropertyCode = code;
         UpdatedBy = updatedBy;
+        MarkUpdated();
+    }
+
+    public void AttachAccount(Guid accountId, string updatedBy)
+    {
+        AccountId = accountId;
+        UpdatedBy = updatedBy;
+        MarkUpdated();
+    }
+
+    public void SetSetupStatus(PropertySetupStatus status, string updatedBy)
+    {
+        SetupStatus = status;
+        UpdatedBy = updatedBy;
+        MarkUpdated();
+    }
+
+    public void SetVerificationLevel(int level, string updatedBy)
+    {
+        VerificationLevel = Math.Clamp(level, 1, 3);
+        UpdatedBy = updatedBy;
+        MarkUpdated();
+    }
+
+    public void UpdateCoordinates(double latitude, double longitude, string updatedBy)
+    {
+        Latitude = latitude;
+        Longitude = longitude;
+        UpdatedBy = updatedBy;
+        MarkUpdated();
+    }
+
+    public void FlagDuplicate(string reason, string updatedBy)
+    {
+        IsDuplicateFlagged = true;
+        DuplicateFlagReason = reason;
+        UpdatedBy = updatedBy;
+        MarkUpdated();
+    }
+
+    public void MarkChecklistProgress(
+        bool? propertyConfirmed = null,
+        bool? unitsAdded = null,
+        bool? teamInvited = null,
+        bool? tenantsAdded = null,
+        bool? firstInvoicesSent = null,
+        string? updatedBy = null)
+    {
+        if (propertyConfirmed.HasValue) ChecklistPropertyConfirmed = propertyConfirmed.Value;
+        if (unitsAdded.HasValue) ChecklistUnitsAdded = unitsAdded.Value;
+        if (teamInvited.HasValue) ChecklistTeamInvited = teamInvited.Value;
+        if (tenantsAdded.HasValue) ChecklistTenantsAdded = tenantsAdded.Value;
+        if (firstInvoicesSent.HasValue) ChecklistFirstInvoicesSent = firstInvoicesSent.Value;
+        if (!string.IsNullOrWhiteSpace(updatedBy)) UpdatedBy = updatedBy;
         MarkUpdated();
     }
 }

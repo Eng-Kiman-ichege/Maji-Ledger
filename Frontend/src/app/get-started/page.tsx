@@ -8,6 +8,8 @@ import MarketingHeader from "@/components/marketing/MarketingHeader";
 import PhoneCountryInput from "@/components/ui/PhoneCountryInput";
 import { BRAND_TOKENS, SITE_CONFIG } from "@/lib/marketing/siteConfig";
 import { api } from "@/lib/api/client";
+import { useAuth } from "@/contexts/AuthContext";
+import type { LoginResult } from "@/types/domain";
 import {
   COUNTRY_PHONE_OPTIONS,
   buildFullPhoneNumber,
@@ -75,6 +77,7 @@ function parseGoogleMapsCoords(url: string): { lat: number; lng: number } | null
 
 function GetStartedContent() {
   const searchParams = useSearchParams();
+  const { login } = useAuth();
 
   const [isHydrated, setIsHydrated] = useState(false);
   const [hasSavedCountry, setHasSavedCountry] = useState(false);
@@ -84,6 +87,16 @@ function GetStartedContent() {
   const [step, setStep] = useState<Step>(1);
   const [errorMsg, setErrorMsg] = useState("");
   const [busy, setBusy] = useState(false);
+  const [submitResult, setSubmitResult] = useState<{
+    existingAccountLoggedIn?: boolean;
+    isDuplicatePropertyFlagged?: boolean;
+    duplicateWarning?: string;
+    pendingOwnerApproval?: boolean;
+    blankUnitsCreated?: number;
+    unitsCappedAtFreeLimit?: boolean;
+    salesLeadId?: string;
+    session?: LoginResult;
+  } | null>(null);
 
   // Step 1 — About you
   const [role, setRole] = useState<ApplicantRole>("Landlord");
@@ -555,7 +568,17 @@ function GetStartedContent() {
     setBusy(true);
     setErrorMsg("");
     try {
-      await api.post("/api/v1/onboarding/submit", {
+      const res = await api.post<{
+        submissionId: string;
+        existingAccountLoggedIn?: boolean;
+        isDuplicatePropertyFlagged?: boolean;
+        duplicateWarning?: string;
+        pendingOwnerApproval?: boolean;
+        blankUnitsCreated?: number;
+        unitsCappedAtFreeLimit?: boolean;
+        salesLeadId?: string;
+        session?: LoginResult;
+      }>("/api/v1/onboarding/submit", {
         role,
         fullName: fullName.trim(),
         phoneNumber: fullPhone,
@@ -579,8 +602,17 @@ function GetStartedContent() {
         needs: selectedNeeds,
         bestTimeToReach: bestTime,
         consentAccepted: consent,
+        consentPolicyVersion: "2026-12-SpaceKC-v1",
+        consentWording: "I agree to be contacted about MajiLedger and to the Space KC Privacy Policy (version 2026-12-SpaceKC-v1).",
         siteOriginUrl: typeof window !== "undefined" ? window.location.origin : null,
       });
+      setSubmitResult(res);
+      if (res.session) {
+        const targetSuite = selectedNeeds.some((n) => n.toLowerCase().includes("meter")) && !selectedNeeds.includes("Rent collection")
+          ? "water"
+          : "property";
+        login(res.session.user, res.session.token, targetSuite);
+      }
       setStep(4);
     } catch (e: unknown) {
       const msg = e instanceof Error ? e.message : "Could not complete registration. Please check your entries.";
@@ -1429,10 +1461,54 @@ function GetStartedContent() {
                 </h2>
 
                 <p style={{ margin: 0, fontSize: 15, lineHeight: 1.6, color: BRAND_TOKENS.mutedLight }}>
-                  We&apos;ve sent your login link by SMS. Our team will contact you {SITE_CONFIG.onboardingResponsePhrase} to help set up your building.
+                  {submitResult?.existingAccountLoggedIn
+                    ? `${propertyName} has been added to your existing MajiLedger account with ${submitResult.blankUnitsCreated ?? 0} blank units.`
+                    : `Your free MajiLedger account is ready with ${submitResult?.blankUnitsCreated ?? 0} blank units. We've sent your login link by SMS and our team will contact you ${SITE_CONFIG.onboardingResponsePhrase}.`}
                 </p>
 
+                {submitResult?.pendingOwnerApproval && (
+                  <div style={{ background: BRAND_TOKENS.cream, borderRadius: 12, padding: "12px 14px", fontSize: 13, lineHeight: 1.5, color: BRAND_TOKENS.ink }}>
+                    <strong>Pending owner handover:</strong> We sent an SMS invitation to {landlordName} ({fullLandlordPhone}). You can already add unit labels and record manual water readings while waiting for ownership confirmation.
+                  </div>
+                )}
+
+                {submitResult?.isDuplicatePropertyFlagged && submitResult.duplicateWarning && (
+                  <div style={{ background: "var(--ml-danger-bg)", border: "1px solid var(--ml-danger-border)", borderRadius: 12, padding: "12px 14px", fontSize: 13, lineHeight: 1.5, color: "var(--ml-danger)" }}>
+                    <strong>Verification note:</strong> {submitResult.duplicateWarning} SpaceKC support will help resolve this quickly.
+                  </div>
+                )}
+
+                {submitResult?.unitsCappedAtFreeLimit && (
+                  <div style={{ background: BRAND_TOKENS.pageTint, border: `1px solid ${BRAND_TOKENS.border}`, borderRadius: 12, padding: "12px 14px", fontSize: 13, lineHeight: 1.5, color: BRAND_TOKENS.mutedLight }}>
+                    Free accounts allow up to 100 active units without prepaid meters. We created your first 100 units automatically.
+                  </div>
+                )}
+
                 <div style={{ display: "flex", gap: 14, flexWrap: "wrap", alignItems: "center", marginTop: 8 }}>
+                  <Link
+                    href={submitResult?.session ? "/dashboard/setup" : "/login"}
+                    onClick={() => {
+                      try {
+                        localStorage.removeItem(DRAFT_STORAGE_KEY);
+                      } catch {
+                        // Ignore
+                      }
+                    }}
+                    style={{
+                      background: BRAND_TOKENS.amber,
+                      color: BRAND_TOKENS.onAmber,
+                      fontWeight: 700,
+                      fontSize: 14,
+                      padding: "12px 22px",
+                      borderRadius: 10,
+                      textDecoration: "none",
+                      minHeight: 44,
+                      display: "inline-flex",
+                      alignItems: "center",
+                    }}
+                  >
+                    {submitResult?.session ? "Open Setup Checklist →" : "Sign in →"}
+                  </Link>
                   <Link
                     href="/"
                     onClick={() => {
@@ -1456,27 +1532,6 @@ function GetStartedContent() {
                     }}
                   >
                     Back to the site
-                  </Link>
-                  <Link
-                    href="/login"
-                    onClick={() => {
-                      try {
-                        localStorage.removeItem(DRAFT_STORAGE_KEY);
-                      } catch {
-                        // Ignore
-                      }
-                    }}
-                    style={{
-                      color: BRAND_TOKENS.amberText,
-                      fontWeight: 700,
-                      fontSize: 14,
-                      textDecoration: "underline",
-                      minHeight: 44,
-                      display: "inline-flex",
-                      alignItems: "center",
-                    }}
-                  >
-                    Sign in &rarr;
                   </Link>
                   <button
                     type="button"

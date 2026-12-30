@@ -33,7 +33,7 @@ export default function UsersClient() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
-  const [roleFilter, setRoleFilter] = useState<"All" | "Admin" | "Owner">("All");
+  const [roleFilter, setRoleFilter] = useState<string>("All");
 
   // Edit Assigned Properties Modal State
   const [assignModalUser, setAssignModalUser] = useState<UserSummaryDto | null>(null);
@@ -46,7 +46,7 @@ export default function UsersClient() {
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("+254");
-  const [role, setRole] = useState<"Owner" | "Admin">("Owner");
+  const [role, setRole] = useState<string>("Owner");
   const [selectedOwnerId, setSelectedOwnerId] = useState<string>("");
   const [selectedPropertyIds, setSelectedPropertyIds] = useState<string[]>([]);
   const [password, setPassword] = useState("");
@@ -369,13 +369,20 @@ export default function UsersClient() {
             <Filter size={15} color="var(--ml-text-secondary)" />
             <select
               value={roleFilter}
-              onChange={(e) => setRoleFilter(e.target.value as "All" | "Admin" | "Owner")}
+              onChange={(e) => setRoleFilter(e.target.value)}
               className="input-base"
               style={{ width: "auto", fontSize: 13, padding: "8px 12px" }}
             >
               <option value="All">All Roles ({users.length})</option>
-              <option value="Admin">Administrators</option>
+              <option value="Admin">Super Admins</option>
+              <option value="SalesLead">Sales Leads</option>
+              <option value="SalesAgent">Sales Agents</option>
+              <option value="FieldAgent">Field Agents / Installers</option>
+              <option value="Support">Support Desk</option>
+              <option value="FinanceOfficer">Finance Officers</option>
               <option value="Owner">Property Owners</option>
+              <option value="Manager">Property Managers</option>
+              <option value="Staff">Caretakers / Staff</option>
             </select>
           </div>
         </div>
@@ -794,72 +801,31 @@ export default function UsersClient() {
                   </div>
                 )}
 
-                {/* Role Switcher */}
+                {/* Role Switcher (Property & SpaceKC Internal Team Roles) */}
                 <div style={{ marginBottom: 18 }}>
                   <label style={{ display: "block", fontSize: 13, fontWeight: 700, color: "var(--ml-text-secondary)", marginBottom: 6 }}>
                     User Role
                   </label>
-                  <div style={{ display: "flex", gap: 10 }}>
-                    <button
-                      type="button"
-                      onClick={() => setRole("Owner")}
-                      style={{
-                        flex: 1,
-                        padding: "10px 14px",
-                        borderRadius: 10,
-                        border: role === "Owner" ? "2px solid var(--ml-success)" : "1px solid var(--ml-border)",
-                        background: role === "Owner" ? "var(--ml-success-bg)" : "var(--ml-surface-card)",
-                        cursor: "pointer",
-                        display: "flex",
-                        alignItems: "center",
-                        gap: 10,
-                      }}
-                    >
-                      <UserCheck size={18} color={role === "Owner" ? "var(--ml-success)" : "var(--ml-text-secondary)"} />
-                      <div style={{ textAlign: "left" }}>
-                        <div
-                          style={{
-                            fontSize: 13,
-                            fontWeight: 700,
-                            color: role === "Owner" ? "var(--ml-success)" : "var(--ml-text-secondary)",
-                          }}
-                        >
-                          Property Owner
-                        </div>
-                        <div style={{ fontSize: 11, color: "var(--ml-text-secondary)" }}>Only sees water used & collections</div>
-                      </div>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setRole("Admin")}
-                      style={{
-                        flex: 1,
-                        padding: "10px 14px",
-                        borderRadius: 10,
-                        border: role === "Admin" ? "2px solid var(--ml-accent-link)" : "1px solid var(--ml-border)",
-                        background: role === "Admin" ? "var(--ml-surface-soft)" : "var(--ml-surface-card)",
-                        cursor: "pointer",
-                        display: "flex",
-                        alignItems: "center",
-                        gap: 10,
-                      }}
-                    >
-                      <ShieldCheck size={18} color={role === "Admin" ? "var(--ml-accent-link)" : "var(--ml-text-secondary)"} />
-                      <div style={{ textAlign: "left" }}>
-                        <div
-                          style={{
-                            fontSize: 13,
-                            fontWeight: 700,
-                            color: role === "Admin" ? "var(--ml-text-primary)" : "var(--ml-text-secondary)",
-                          }}
-                        >
-                          Administrator
-                        </div>
-                        <div style={{ fontSize: 11, color: "var(--ml-text-secondary)" }}>Full management, STS & QR analytics</div>
-                      </div>
-                    </button>
-                  </div>
+                  <select
+                    value={role}
+                    onChange={(e) => setRole(e.target.value)}
+                    className="input-base"
+                    style={{ width: "100%", fontSize: 13, fontWeight: 600 }}
+                  >
+                    <optgroup label="Customer Roles">
+                      <option value="Owner">Property Owner / Landlord</option>
+                      <option value="Manager">Property Manager</option>
+                      <option value="Staff">Caretaker / Staff</option>
+                    </optgroup>
+                    <optgroup label="SpaceKC Internal Roles">
+                      <option value="Admin">Super Admin</option>
+                      <option value="SalesLead">Sales Lead</option>
+                      <option value="SalesAgent">Sales Agent</option>
+                      <option value="FieldAgent">Field Agent / Meter Installer</option>
+                      <option value="Support">Customer Support</option>
+                      <option value="FinanceOfficer">Finance Officer</option>
+                    </optgroup>
+                  </select>
                 </div>
 
                 {/* Full Name */}

@@ -97,7 +97,7 @@ public class GetTenantPortalDashboardHandler : IRequestHandler<GetTenantPortalDa
                 .ThenInclude(a => a.MeterAssignments)
                     .ThenInclude(ma => ma.Meter)
             .OrderByDescending(t => t.CreatedAt)
-            .FirstOrDefaultAsync(t => t.TenantId == tenant.Id && (t.Status == TenancyStatus.Active || t.Status == TenancyStatus.Pending), ct);
+            .FirstOrDefaultAsync(t => t.TenantId == tenant.Id && (t.Status == TenancyStatus.Active || t.Status == TenancyStatus.NoticeGiven || t.Status == TenancyStatus.Pending), ct);
 
         // Rent financial stats
         var rentCharges = await _db.RentCharges

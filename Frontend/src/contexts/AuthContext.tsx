@@ -16,6 +16,8 @@ interface AuthContextValue {
   isAdmin: boolean;
   isOwner: boolean;
   isTenant: boolean;
+  isSalesTeam: boolean;
+  isSupport: boolean;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -82,6 +84,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         isAdmin: user?.role === "Admin",
         isOwner: user?.role === "Owner",
         isTenant: user?.role === "Tenant",
+        isSalesTeam:
+          user?.role === "Admin" ||
+          user?.role === "SalesLead" ||
+          user?.role === "SalesAgent" ||
+          user?.role === "FieldAgent",
+        isSupport: user?.role === "Support" || user?.role === "Admin",
       }}
     >
       {children}

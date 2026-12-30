@@ -46,7 +46,7 @@ export default function TenantMaintenancePage() {
 
     try {
       setSubmitting(true);
-      await api.post("/api/v1/maintenance", {
+      await api.post("/api/v1/maintenance/tenant-report", {
         category,
         priority,
         description: description.trim(),

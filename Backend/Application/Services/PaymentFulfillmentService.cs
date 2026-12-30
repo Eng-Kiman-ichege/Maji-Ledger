@@ -136,6 +136,38 @@ public class PaymentFulfillmentService(
             await db.SaveChangesAsync(ct);
         }
 
+        // 5c. Record Water Commission Split (SpaceKC cut vs Landlord net share)
+        if (propId != Guid.Empty &&
+            !await db.WaterCommissionEntries.AnyAsync(c => c.WaterPurchaseId == purchase.Id, ct))
+        {
+            var paySetting = await db.PropertyPaymentSettings
+                .AsNoTracking()
+                .FirstOrDefaultAsync(s => s.PropertyId == propId, ct);
+
+            var propAccountId = paySetting?.AccountId ?? meter.CurrentApartment?.Building?.Property?.AccountId;
+            var commModel = paySetting?.WaterCommissionModel ?? WaterCommissionModel.Percentage;
+            var commRate = paySetting?.WaterCommissionRateValue ?? 10m;
+            var agreementRef = paySetting?.MeterAgreementReference;
+            var unitLabel = meter.CurrentApartment?.UnitNumber ?? meter.MeterNumber;
+
+            var commEntry = WaterCommissionEntry.CalculateAndCreate(
+                propId,
+                propAccountId,
+                purchase.Id,
+                wtx?.Id,
+                unitId == Guid.Empty ? null : unitId,
+                unitLabel,
+                providerRef,
+                amountConfirmed,
+                commModel,
+                commRate,
+                agreementRef,
+                paidAt);
+
+            db.WaterCommissionEntries.Add(commEntry);
+            await db.SaveChangesAsync(ct);
+        }
+
         // 6. STS Token Generation
         // Do not blindly retry token generation if a token was already issued for this purchase!
         if (purchase.WaterToken != null)

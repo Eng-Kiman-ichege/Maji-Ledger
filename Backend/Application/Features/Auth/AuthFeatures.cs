@@ -18,7 +18,11 @@ public record UserDto(
     Guid? OwnerId,
     List<Guid> AuthorizedPropertyIds,
     List<string>? Permissions = null,
-    List<string>? Modules = null);
+    List<string>? Modules = null,
+    Guid? PersonId = null,
+    Guid? AccountId = null,
+    bool PhoneConfirmed = false,
+    List<PropertyRoleAssignmentDto>? PropertyRoles = null);
 
 public record LoginResultDto(
     string Token,
@@ -75,7 +79,9 @@ public record SeedDemoDataCommand : IRequest<Unit>;
 public class LoginHandler(
     IApplicationDbContext db,
     IPasswordHasher passwordHasher,
-    IJwtTokenService jwtTokenService)
+    IJwtTokenService jwtTokenService,
+    ICurrentUserService? currentUser = null,
+    ISmsGatewayService? smsGateway = null)
     : IRequestHandler<LoginCommand, LoginResultDto>
 {
     public async Task<LoginResultDto> Handle(LoginCommand request, CancellationToken ct)
@@ -91,40 +97,9 @@ public class LoginHandler(
             throw new ValidationException("Invalid email or password.");
         }
 
-        // Resolve authorized properties
-        var authorizedPropertyIds = new HashSet<Guid>(
-            user.PropertyAccesses.Where(a => a.IsActive).Select(a => a.PropertyId));
-
-        if (user.OwnerId.HasValue)
-        {
-            var ownedPropertyIds = await db.PropertyOwnerships
-                .Where(po => po.OwnerId == user.OwnerId.Value && po.EffectiveTo == null)
-                .Select(po => po.PropertyId)
-                .ToListAsync(ct);
-
-            foreach (var pid in ownedPropertyIds)
-            {
-                authorizedPropertyIds.Add(pid);
-            }
-        }
-
-        var propList = authorizedPropertyIds.ToList();
-        var token = jwtTokenService.GenerateToken(user, propList);
-        var permissions = MajiLedger.Application.Common.Security.RolePermissions.GetPermissionsForRole(user.Role).ToList();
-        var modules = MajiLedger.Application.Common.Security.RolePermissions.GetModulesForRole(user.Role).ToList();
-
-        var userDto = new UserDto(
-            user.Id,
-            user.Email,
-            user.FullName,
-            user.PhoneNumber,
-            user.Role,
-            user.OwnerId,
-            propList,
-            permissions,
-            modules);
-
-        return new LoginResultDto(token, userDto);
+        return await AuthSessionBuilder.BuildLoginResultAsync(
+            db, jwtTokenService, user, ct,
+            currentUser?.DeviceFingerprint, currentUser?.ClientIpAddress, smsGateway);
     }
 }
 
@@ -147,35 +122,7 @@ public class GetCurrentUserHandler(
 
         if (user == null) return null;
 
-        var authorizedPropertyIds = new HashSet<Guid>(
-            user.PropertyAccesses.Where(a => a.IsActive).Select(a => a.PropertyId));
-
-        if (user.OwnerId.HasValue)
-        {
-            var ownedPropertyIds = await db.PropertyOwnerships
-                .Where(po => po.OwnerId == user.OwnerId.Value && po.EffectiveTo == null)
-                .Select(po => po.PropertyId)
-                .ToListAsync(ct);
-
-            foreach (var pid in ownedPropertyIds)
-            {
-                authorizedPropertyIds.Add(pid);
-            }
-        }
-
-        var permissions = MajiLedger.Application.Common.Security.RolePermissions.GetPermissionsForRole(user.Role).ToList();
-        var modules = MajiLedger.Application.Common.Security.RolePermissions.GetModulesForRole(user.Role).ToList();
-
-        return new UserDto(
-            user.Id,
-            user.Email,
-            user.FullName,
-            user.PhoneNumber,
-            user.Role,
-            user.OwnerId,
-            authorizedPropertyIds.ToList(),
-            permissions,
-            modules);
+        return await AuthSessionBuilder.BuildUserDtoAsync(db, user, ct);
     }
 }
 

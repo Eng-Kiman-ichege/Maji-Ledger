@@ -5,6 +5,7 @@ import Link from "next/link";
 import { api } from "@/lib/api/client";
 import type { TenancyDetailDto } from "@/types/domain";
 import { ArrowLeft, User, Phone, Mail, Building2, Calendar, CreditCard, ShieldCheck } from "lucide-react";
+import TenancyLeaseDocumentsSection from "@/components/tenancy/TenancyLeaseDocumentsSection";
 
 function formatKes(n: number) {
   return `KES ${(n || 0).toLocaleString("en-KE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -130,6 +131,9 @@ export default function LandlordTenancyDetailPage({ params }: { params: Promise<
           </div>
         </div>
       </div>
+
+      {/* Signed Leases & Agreements */}
+      <TenancyLeaseDocumentsSection tenancyId={tenancy.id} />
     </div>
   );
 }

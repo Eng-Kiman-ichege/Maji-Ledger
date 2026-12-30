@@ -1,5 +1,7 @@
+using System.IdentityModel.Tokens.Jwt;
 using System.Text;
 using MajiLedger.Application;
+using MajiLedger.Application.Common.Interfaces;
 using MajiLedger.Application.Common.Security;
 using MajiLedger.Infrastructure.DependencyInjection;
 using MajiLedger.WebAPI.Authorization;
@@ -8,6 +10,7 @@ using MediatR;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 
@@ -68,6 +71,45 @@ builder.Services.AddAuthentication(options =>
         ValidateLifetime = true,
         ClockSkew = TimeSpan.Zero
     };
+    options.Events = new JwtBearerEvents
+    {
+        OnTokenValidated = async ctx =>
+        {
+            var jti = ctx.Principal?.FindFirst(JwtRegisteredClaimNames.Jti)?.Value;
+            if (string.IsNullOrWhiteSpace(jti)) return;
+
+            var db = ctx.HttpContext.RequestServices.GetService<IApplicationDbContext>();
+            if (db == null) return;
+
+            var session = await db.UserSessionRecords.FirstOrDefaultAsync(s => s.TokenJti == jti, ctx.HttpContext.RequestAborted);
+            if (session == null) return;
+
+            if (session.IsRevoked)
+            {
+                ctx.Fail("This device session has been signed out.");
+                return;
+            }
+
+            var secSetting = await db.UserSecuritySettings.AsNoTracking()
+                .FirstOrDefaultAsync(s => s.UserId == session.UserId, ctx.HttpContext.RequestAborted);
+            var idleMins = secSetting?.IdleTimeoutMinutes ?? 15;
+            var now = DateTime.UtcNow;
+
+            if (now - session.LastSeenAtUtc > TimeSpan.FromMinutes(Math.Max(5, idleMins)))
+            {
+                session.Revoke($"Idle timeout after {idleMins} minutes of inactivity", "System");
+                await db.SaveChangesAsync(ctx.HttpContext.RequestAborted);
+                ctx.Fail("Session expired due to inactivity.");
+                return;
+            }
+
+            if (now - session.LastSeenAtUtc > TimeSpan.FromMinutes(2))
+            {
+                session.Touch(now);
+                await db.SaveChangesAsync(ctx.HttpContext.RequestAborted);
+            }
+        }
+    };
 });
 
 // ────────────────────────────────────────────
@@ -88,9 +130,13 @@ builder.Services.AddAuthorization(options =>
     options.AddPolicy($"Module:{AppModules.PlatformAdmin}", policy =>
         policy.Requirements.Add(new ModuleAccessRequirement(AppModules.PlatformAdmin)));
 
+    options.AddPolicy($"Module:{AppModules.SalesPipeline}", policy =>
+        policy.Requirements.Add(new ModuleAccessRequirement(AppModules.SalesPipeline)));
+
     // Policies for Roles
     options.AddPolicy("RequireAdmin", policy => policy.RequireRole("Admin"));
     options.AddPolicy("RequireLandlord", policy => policy.RequireRole("Admin", "Owner"));
+    options.AddPolicy("RequireSales", policy => policy.RequireRole("Admin", "SalesLead", "SalesAgent", "FieldAgent"));
 });
 
 // ────────────────────────────────────────────

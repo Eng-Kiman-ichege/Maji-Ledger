@@ -103,6 +103,30 @@ public record ProcessPaybillPaymentCommand(
     DateTime PaidAt,
     PaymentChannel Channel = PaymentChannel.MpesaPaybill) : IRequest<PaymentAttemptDto>;
 
+public record C2BPaybillRouteResultDto(
+    string MatchedKind,
+    string Reference,
+    string ReceiptNumber,
+    decimal Amount,
+    string? WaterToken,
+    decimal? UnitsIssued,
+    Guid? RentPaymentId);
+
+/// <summary>
+/// Routes an incoming C2B PayBill / Till notification cleanly across:
+/// 1) Water prepaid top-ups (routed via SpaceKC PayBill matching MeterNumber, H2O-{Unit}, or unit label on Option 1 properties)
+/// 2) Rent collection (matching unit label, PropertyCode-Unit, or Prefix-Unit on Option 2 SpaceKC PayBill or Option 1 Own PayBill)
+/// </summary>
+public record ProcessC2BPaybillPaymentCommand(
+    string BusinessShortCode,
+    string BillRefNumber,
+    string ProviderRef,
+    decimal Amount,
+    string CustomerPhone,
+    DateTime PaidAt,
+    string? PayerName = null,
+    PaymentChannel Channel = PaymentChannel.MpesaPaybill) : IRequest<C2BPaybillRouteResultDto>;
+
 // ── Handlers ──────────────────────────────────────────────────────────────────
 
 public class GetScanToPayLandingHandler(IApplicationDbContext db)
@@ -383,8 +407,23 @@ public class ProcessPaybillPaymentHandler(
         var meter = await db.Meters
             .Include(m => m.CurrentApartment).ThenInclude(a => a != null ? a.Building : null)
                 .ThenInclude(b => b != null ? b.Property : null)
-            .FirstOrDefaultAsync(m => m.MeterNumber == cmd.MeterNumber, ct)
-            ?? throw new NotFoundException("Meter", cmd.MeterNumber);
+            .FirstOrDefaultAsync(m => m.MeterNumber == cmd.MeterNumber, ct);
+
+        if (meter == null)
+        {
+            var unitMatch = await RentAllocationHelper.ResolveUnitByReferenceAsync(db, null, cmd.MeterNumber, null, ct);
+            if (unitMatch != null)
+            {
+                meter = await db.Meters
+                    .Include(m => m.CurrentApartment).ThenInclude(a => a != null ? a.Building : null)
+                        .ThenInclude(b => b != null ? b.Property : null)
+                    .Where(m => m.CurrentApartmentId == unitMatch.Id && m.Status == MeterStatus.Active && !m.IsDeleted)
+                    .FirstOrDefaultAsync(ct);
+            }
+        }
+
+        if (meter == null)
+            throw new NotFoundException("Meter", cmd.MeterNumber);
 
         if (meter.Status != MeterStatus.Active)
             throw new ConflictException($"Meter '{cmd.MeterNumber}' is not active.");
@@ -396,15 +435,38 @@ public class ProcessPaybillPaymentHandler(
             .Where(p => p.BusinessShortCode == cmd.BusinessShortCode && p.IsActive)
             .ToListAsync(ct);
 
-        if (configs.Count == 0)
-            throw new NotFoundException(nameof(PaymentProviderConfig), cmd.BusinessShortCode);
-
-        // Prevent wrong-property payments:
-        var matchingConfig = configs.FirstOrDefault(c => c.PropertyId == propertyId)
+        PaymentProviderConfig? matchingConfig = configs.FirstOrDefault(c => c.PropertyId == propertyId)
             ?? configs.FirstOrDefault(c => c.PropertyId == null);
 
+        if (matchingConfig == null && propertyId.HasValue)
+        {
+            // Check if incoming shortcode is the designated SpaceKC PayBill for water top-ups on this property
+            var spaceKcPaybill = (await db.SystemSettings.AsNoTracking()
+                .FirstOrDefaultAsync(s => s.Key == "SpaceKcPaybillShortCode", ct))?.Value;
+            var propSetting = await db.PropertyPaymentSettings.AsNoTracking()
+                .FirstOrDefaultAsync(s => s.PropertyId == propertyId.Value && !s.IsDeleted, ct);
+            var expectedWaterShortcode = propSetting?.SpaceKcPaybillNumber ?? spaceKcPaybill;
+
+            if (!string.IsNullOrWhiteSpace(expectedWaterShortcode) &&
+                expectedWaterShortcode.Equals(cmd.BusinessShortCode, StringComparison.OrdinalIgnoreCase))
+            {
+                matchingConfig = PaymentProviderConfig.Create(
+                    PaymentProviderType.MpesaPaybill,
+                    cmd.BusinessShortCode,
+                    "SpaceKC Water PayBill",
+                    EnvironmentType.Production,
+                    propertyId: null);
+                db.PaymentProviderConfigs.Add(matchingConfig);
+                await db.SaveChangesAsync(ct);
+            }
+        }
+
         if (matchingConfig == null)
+        {
+            if (configs.Count == 0)
+                throw new NotFoundException(nameof(PaymentProviderConfig), cmd.BusinessShortCode);
             throw new ConflictException($"Paybill shortcode '{cmd.BusinessShortCode}' is not authorized for the property of meter '{cmd.MeterNumber}'.");
+        }
 
         // Idempotency: if payment already exists with this ProviderRef
         var existingPayment = await db.Payments
@@ -440,6 +502,186 @@ public class ProcessPaybillPaymentHandler(
             .FirstAsync(a => a.Id == attempt.Id, ct);
 
         return PaymentDtoMapper.MapToDto(loadedAttempt);
+    }
+}
+
+public class ProcessC2BPaybillPaymentHandler(
+    IApplicationDbContext db,
+    IPaymentFulfillmentService fulfillment,
+    ISmsGatewayService smsGateway)
+    : IRequestHandler<ProcessC2BPaybillPaymentCommand, C2BPaybillRouteResultDto>
+{
+    public async Task<C2BPaybillRouteResultDto> Handle(ProcessC2BPaybillPaymentCommand cmd, CancellationToken ct)
+    {
+        var paybillHandler = new ProcessPaybillPaymentHandler(db, fulfillment);
+        var shortCode = cmd.BusinessShortCode.Trim();
+        var billRef = cmd.BillRefNumber.Trim();
+
+        // 1) Explicit MeterNumber or explicit H2O-/WATER- unit water top-up -> Water PayBill flow
+        var isExplicitWaterPrefix = billRef.StartsWith("H2O-", StringComparison.OrdinalIgnoreCase) ||
+                                    billRef.StartsWith("WATER-", StringComparison.OrdinalIgnoreCase);
+        var strippedRef = billRef.StartsWith("WATER-", StringComparison.OrdinalIgnoreCase)
+            ? billRef[6..].Trim()
+            : billRef;
+
+        var directMeter = await db.Meters.AsNoTracking()
+            .FirstOrDefaultAsync(m => m.MeterNumber == billRef && m.Status == MeterStatus.Active && !m.IsDeleted, ct);
+
+        if (directMeter != null || isExplicitWaterPrefix)
+        {
+            var waterRes = await paybillHandler.Handle(new ProcessPaybillPaymentCommand(
+                shortCode,
+                strippedRef,
+                cmd.ProviderRef,
+                cmd.Amount,
+                cmd.CustomerPhone,
+                cmd.PaidAt,
+                cmd.Channel), ct);
+
+            return new C2BPaybillRouteResultDto(
+                "Water",
+                waterRes.MeterNumber,
+                cmd.ProviderRef,
+                cmd.Amount,
+                waterRes.WaterToken,
+                waterRes.UnitsIssued,
+                null);
+        }
+
+        // 2) Match property settings for Option 1 (Own PayBill) or Option 2 (SpaceKC PayBill)
+        var settings = await db.PropertyPaymentSettings.AsNoTracking()
+            .Where(s => !s.IsDeleted)
+            .ToListAsync(ct);
+
+        var spaceKcDefault = (await db.SystemSettings.AsNoTracking()
+            .FirstOrDefaultAsync(s => s.Key == "SpaceKcPaybillShortCode", ct))?.Value
+            ?? PropertyPaymentSetting.DefaultSpaceKcPaybill;
+
+        // Find matching properties whose configured PayBill/SpaceKC PayBill matches incoming shortcode
+        var candidateSettings = settings.Where(s =>
+            (s.RentCollectionOption == PaymentCollectionOption.Option1OwnPaybillOrTill &&
+             !string.IsNullOrWhiteSpace(s.OwnShortCode) &&
+             s.OwnShortCode.Equals(shortCode, StringComparison.OrdinalIgnoreCase)) ||
+            (s.SpaceKcPaybillNumber.Equals(shortCode, StringComparison.OrdinalIgnoreCase))).ToList();
+
+        Apartment? matchedUnit = null;
+        PropertyPaymentSetting? matchedSetting = null;
+
+        foreach (var setting in candidateSettings)
+        {
+            var unit = await RentAllocationHelper.ResolveUnitByReferenceAsync(
+                db, setting.PropertyId, billRef, setting.OwnAccountReferencePrefix, ct);
+            if (unit != null)
+            {
+                matchedUnit = unit;
+                matchedSetting = setting;
+                break;
+            }
+        }
+
+        // Fallback when SpaceKC default PayBill receives a PropertyCode-UnitNumber even before PropertyPaymentSetting is customized
+        if (matchedUnit == null && shortCode.Equals(spaceKcDefault, StringComparison.OrdinalIgnoreCase))
+        {
+            matchedUnit = await RentAllocationHelper.ResolveUnitByReferenceAsync(db, null, billRef, null, ct);
+            if (matchedUnit != null)
+            {
+                var propId = matchedUnit.PropertyId ?? matchedUnit.Building.PropertyId;
+                matchedSetting = settings.FirstOrDefault(s => s.PropertyId == propId);
+            }
+        }
+
+        if (matchedUnit != null)
+        {
+            var activeTenancy = matchedUnit.Tenancies.FirstOrDefault(t => t.Status == TenancyStatus.Active);
+            var isOption1Direct = matchedSetting?.RentCollectionOption == PaymentCollectionOption.Option1OwnPaybillOrTill &&
+                                  string.Equals(matchedSetting.OwnShortCode, shortCode, StringComparison.OrdinalIgnoreCase);
+            var isOption2Rent = (matchedSetting == null || matchedSetting.RentCollectionOption == PaymentCollectionOption.Option2SpaceKcPaybill) &&
+                                shortCode.Equals(matchedSetting?.SpaceKcPaybillNumber ?? spaceKcDefault, StringComparison.OrdinalIgnoreCase);
+
+            if (activeTenancy != null && (isOption1Direct || isOption2Rent))
+            {
+                // Idempotency on RentPayment TransactionReference
+                var existingRent = await db.RentPayments.AsNoTracking()
+                    .FirstOrDefaultAsync(p => p.TransactionReference == cmd.ProviderRef && p.PaymentStatus != RentPaymentStatus.Reversed, ct);
+                if (existingRent != null)
+                {
+                    return new C2BPaybillRouteResultDto(
+                        "Rent",
+                        matchedUnit.UnitNumber,
+                        existingRent.ReceiptNumber ?? cmd.ProviderRef,
+                        existingRent.Amount,
+                        null,
+                        null,
+                        existingRent.Id);
+                }
+
+                var rentPayment = await RentAllocationHelper.RecordMatchedPaymentAsync(
+                    db,
+                    activeTenancy,
+                    cmd.Amount,
+                    RentPaymentMethod.Mpesa,
+                    cmd.PaidAt,
+                    cmd.ProviderRef,
+                    cmd.CustomerPhone,
+                    cmd.PayerName ?? activeTenancy.Tenant?.FullName,
+                    isOption2Rent ? $"Matched via SpaceKC PayBill {shortCode} (Unit {matchedUnit.UnitNumber})" : $"Matched via Direct PayBill {shortCode}",
+                    "System-C2B",
+                    smsGateway,
+                    ct);
+
+                return new C2BPaybillRouteResultDto(
+                    "Rent",
+                    matchedUnit.UnitNumber,
+                    rentPayment.ReceiptNumber ?? cmd.ProviderRef,
+                    cmd.Amount,
+                    null,
+                    null,
+                    rentPayment.Id);
+            }
+
+            // Otherwise if unit has an active water meter and payment arrived on SpaceKC PayBill, vend water
+            var unitMeter = await db.Meters.AsNoTracking()
+                .FirstOrDefaultAsync(m => m.CurrentApartmentId == matchedUnit.Id && m.Status == MeterStatus.Active && !m.IsDeleted, ct);
+            if (unitMeter != null && shortCode.Equals(matchedSetting?.SpaceKcPaybillNumber ?? spaceKcDefault, StringComparison.OrdinalIgnoreCase))
+            {
+                var waterRes = await paybillHandler.Handle(new ProcessPaybillPaymentCommand(
+                    shortCode,
+                    unitMeter.MeterNumber,
+                    cmd.ProviderRef,
+                    cmd.Amount,
+                    cmd.CustomerPhone,
+                    cmd.PaidAt,
+                    cmd.Channel), ct);
+
+                return new C2BPaybillRouteResultDto(
+                    "Water",
+                    unitMeter.MeterNumber,
+                    cmd.ProviderRef,
+                    cmd.Amount,
+                    waterRes.WaterToken,
+                    waterRes.UnitsIssued,
+                    null);
+            }
+        }
+
+        // Default fallback preserves legacy error behavior
+        var fallback = await paybillHandler.Handle(new ProcessPaybillPaymentCommand(
+            shortCode,
+            billRef,
+            cmd.ProviderRef,
+            cmd.Amount,
+            cmd.CustomerPhone,
+            cmd.PaidAt,
+            cmd.Channel), ct);
+
+        return new C2BPaybillRouteResultDto(
+            "Water",
+            fallback.MeterNumber,
+            cmd.ProviderRef,
+            cmd.Amount,
+            fallback.WaterToken,
+            fallback.UnitsIssued,
+            null);
     }
 }
 

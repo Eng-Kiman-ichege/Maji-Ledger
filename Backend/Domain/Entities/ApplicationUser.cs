@@ -24,9 +24,18 @@ public class ApplicationUser : BaseEntity
     /// <summary>Optional link to a <see cref="Tenant"/> profile when this user is a tenant.</summary>
     public Guid? TenantId { get; private set; }
 
+    /// <summary>Unique canonical <see cref="Person"/> record keyed by +2547... phone number.</summary>
+    public Guid? PersonId { get; private set; }
+
+    public string? GoogleSubjectId { get; private set; }
+    public string? AppleSubjectId { get; private set; }
+    public bool PhoneConfirmed { get; private set; }
+    public DateTime? PhoneConfirmedAtUtc { get; private set; }
+
     // Navigation
     public Owner? Owner { get; private set; }
     public Tenant? Tenant { get; private set; }
+    public Person? Person { get; private set; }
     public ICollection<PropertyAccess> PropertyAccesses { get; private set; } = [];
 
     private ApplicationUser() { }
@@ -38,7 +47,11 @@ public class ApplicationUser : BaseEntity
         string passwordHash,
         UserRole role,
         Guid? ownerId = null,
-        Guid? tenantId = null)
+        Guid? tenantId = null,
+        Guid? personId = null,
+        bool phoneConfirmed = false,
+        string? googleSubjectId = null,
+        string? appleSubjectId = null)
     {
         return new ApplicationUser
         {
@@ -48,7 +61,12 @@ public class ApplicationUser : BaseEntity
             PasswordHash = passwordHash,
             Role = role,
             OwnerId = ownerId,
-            TenantId = tenantId
+            TenantId = tenantId,
+            PersonId = personId,
+            PhoneConfirmed = phoneConfirmed,
+            PhoneConfirmedAtUtc = phoneConfirmed ? DateTime.UtcNow : null,
+            GoogleSubjectId = string.IsNullOrWhiteSpace(googleSubjectId) ? null : googleSubjectId.Trim(),
+            AppleSubjectId = string.IsNullOrWhiteSpace(appleSubjectId) ? null : appleSubjectId.Trim()
         };
     }
 
@@ -64,4 +82,16 @@ public class ApplicationUser : BaseEntity
     public void AssignRole(UserRole role) { Role = role; MarkUpdated(); }
     public void LinkToOwner(Guid ownerId) { OwnerId = ownerId; MarkUpdated(); }
     public void LinkToTenant(Guid tenantId) { TenantId = tenantId; MarkUpdated(); }
+    public void LinkPerson(Guid personId) { PersonId = personId; MarkUpdated(); }
+    public void LinkGoogleSubject(string sub) { GoogleSubjectId = sub.Trim(); MarkUpdated(); }
+    public void LinkAppleSubject(string sub) { AppleSubjectId = sub.Trim(); MarkUpdated(); }
+    public void ConfirmPhone(DateTime utcNow)
+    {
+        if (!PhoneConfirmed)
+        {
+            PhoneConfirmed = true;
+            PhoneConfirmedAtUtc = utcNow;
+            MarkUpdated();
+        }
+    }
 }

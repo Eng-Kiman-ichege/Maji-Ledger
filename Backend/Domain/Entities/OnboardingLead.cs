@@ -82,15 +82,22 @@ public class OnboardingSubmission : BaseEntity
     public string CurrentWaterBilling { get; private set; } = string.Empty;
     public string WaterSource { get; private set; } = string.Empty;
 
-    // Step 3 — What you need
+    // Step 3 — What you need & consent snapshot
     public string NeedsCsv { get; private set; } = string.Empty;
     public string BestTimeToReach { get; private set; } = string.Empty;
     public bool ConsentAccepted { get; private set; }
+    public DateTime? ConsentAcceptedAtUtc { get; private set; }
+    public string? ConsentPolicyVersion { get; private set; }
+    public string? ConsentWording { get; private set; }
 
     // Provisioned entities & notification trace
+    public Guid? CreatedAccountId { get; private set; }
+    public Guid? CreatedPersonId { get; private set; }
     public Guid? CreatedUserId { get; private set; }
     public Guid? CreatedOwnerId { get; private set; }
     public Guid? CreatedPropertyId { get; private set; }
+    public Guid? CreatedSalesLeadId { get; private set; }
+    public bool IsDuplicatePropertyFlagged { get; private set; }
     public string SalesNotificationStatus { get; private set; } = "Pending";
 
     private OnboardingSubmission() { }
@@ -115,7 +122,9 @@ public class OnboardingSubmission : BaseEntity
         string waterSource,
         string needsCsv,
         string bestTimeToReach,
-        bool consentAccepted)
+        bool consentAccepted,
+        string? consentPolicyVersion = null,
+        string? consentWording = null)
     {
         return new OnboardingSubmission
         {
@@ -139,15 +148,30 @@ public class OnboardingSubmission : BaseEntity
             WaterSource = waterSource.Trim(),
             NeedsCsv = needsCsv.Trim(),
             BestTimeToReach = bestTimeToReach.Trim(),
-            ConsentAccepted = consentAccepted
+            ConsentAccepted = consentAccepted,
+            ConsentAcceptedAtUtc = consentAccepted ? DateTime.UtcNow : null,
+            ConsentPolicyVersion = string.IsNullOrWhiteSpace(consentPolicyVersion) ? null : consentPolicyVersion.Trim(),
+            ConsentWording = string.IsNullOrWhiteSpace(consentWording) ? null : consentWording.Trim()
         };
     }
 
-    public void AttachProvisionedAccount(Guid userId, Guid? ownerId, Guid? propertyId, string salesNotificationStatus)
+    public void AttachProvisionedAccount(
+        Guid userId,
+        Guid? ownerId,
+        Guid? propertyId,
+        string salesNotificationStatus,
+        Guid? accountId = null,
+        Guid? personId = null,
+        Guid? salesLeadId = null,
+        bool isDuplicateFlagged = false)
     {
         CreatedUserId = userId;
         CreatedOwnerId = ownerId;
         CreatedPropertyId = propertyId;
+        CreatedAccountId = accountId;
+        CreatedPersonId = personId;
+        CreatedSalesLeadId = salesLeadId;
+        IsDuplicatePropertyFlagged = isDuplicateFlagged;
         SalesNotificationStatus = salesNotificationStatus;
         MarkUpdated();
     }

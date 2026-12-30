@@ -32,12 +32,22 @@ public class AdvantaAfricaSmsGatewayService : ISmsGatewayService, ISmsGatewayAdm
         _httpClient.Timeout = TimeSpan.FromSeconds(Math.Max(5, _options.TimeoutSeconds));
     }
 
-    public async Task<string> SendSmsAsync(
+    public Task<string> SendSmsAsync(
         string recipientPhone,
         string message,
         CancellationToken cancellationToken = default)
+        => SendSmsWithSenderAsync(recipientPhone, message, null, cancellationToken);
+
+    public async Task<string> SendSmsWithSenderAsync(
+        string recipientPhone,
+        string message,
+        string? senderIdOverride,
+        CancellationToken cancellationToken = default)
     {
-        var (partnerId, apiKey, primarySenderId) = await EnsureConfiguredAsync(cancellationToken);
+        var (partnerId, apiKey, defaultSenderId) = await EnsureConfiguredAsync(cancellationToken);
+        var primarySenderId = !string.IsNullOrWhiteSpace(senderIdOverride)
+            ? senderIdOverride.Trim()
+            : defaultSenderId;
         var (detail, responseCode) = await DispatchSingleAsync(partnerId, apiKey, primarySenderId, recipientPhone, message, cancellationToken);
 
         if (!detail.Success)

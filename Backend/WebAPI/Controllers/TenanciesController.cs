@@ -1,4 +1,5 @@
 using MajiLedger.Application.Common.Security;
+using MajiLedger.Application.Features.Finance;
 using MajiLedger.Application.Features.Tenancies;
 using MajiLedger.Domain.Enums;
 using MajiLedger.WebAPI.Authorization;
@@ -174,6 +175,44 @@ public class TenanciesController(ISender sender) : ControllerBase
     {
         var result = await sender.Send(new GetApartmentOccupancyHistoryQuery(apartmentId), ct);
         return Ok(result);
+    }
+
+    [HttpGet("{tenancyId:guid}/leases")]
+    [ProducesResponseType(typeof(List<TenancyLeaseDocDto>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetLeaseDocuments(Guid tenancyId, CancellationToken ct)
+        => Ok(await sender.Send(new GetTenancyLeasesQuery(tenancyId), ct));
+
+    public record UploadLeaseBody(
+        string Title,
+        string DocumentCategory,
+        string FileName,
+        string ContentType,
+        long FileSizeBytes,
+        string FileDataUrl,
+        DateTime? SignedByTenantAtUtc = null);
+
+    [HttpPost("{tenancyId:guid}/leases")]
+    [ProducesResponseType(typeof(TenancyLeaseDocDto), StatusCodes.Status201Created)]
+    public async Task<IActionResult> UploadLeaseDocument(Guid tenancyId, [FromBody] UploadLeaseBody body, CancellationToken ct)
+    {
+        var doc = await sender.Send(new UploadTenancyLeaseCommand(
+            tenancyId, body.Title, body.DocumentCategory, body.FileName,
+            body.ContentType, body.FileSizeBytes, body.FileDataUrl, body.SignedByTenantAtUtc), ct);
+        return StatusCode(StatusCodes.Status201Created, doc);
+    }
+
+    [HttpGet("leases/{docId:guid}/download")]
+    public async Task<IActionResult> DownloadLeaseDocument(Guid docId, CancellationToken ct)
+    {
+        var (fileName, contentType, bytes) = await sender.Send(new GetTenancyLeaseFileQuery(docId), ct);
+        return File(bytes, contentType, fileName);
+    }
+
+    [HttpDelete("leases/{docId:guid}")]
+    public async Task<IActionResult> DeleteLeaseDocument(Guid docId, CancellationToken ct)
+    {
+        await sender.Send(new DeleteTenancyLeaseCommand(docId), ct);
+        return NoContent();
     }
 }
 

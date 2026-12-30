@@ -15,9 +15,48 @@ public class MajiLedgerDbContext : DbContext, IApplicationDbContext
 {
     public MajiLedgerDbContext(DbContextOptions<MajiLedgerDbContext> options) : base(options) { }
 
-    // ── Authorization ─────────────────────────────────────────────────────────
+    // ── Authorization & Accounts (Phase 1 Core) ───────────────────────────────
+    public DbSet<Person>                Persons                => Set<Person>();
+    public DbSet<Account>               Accounts               => Set<Account>();
     public DbSet<ApplicationUser>       ApplicationUsers       => Set<ApplicationUser>();
     public DbSet<PropertyAccess>        PropertyAccesses       => Set<PropertyAccess>();
+    public DbSet<PropertyRole>          PropertyRoles          => Set<PropertyRole>();
+    public DbSet<CaretakerReferral>     CaretakerReferrals     => Set<CaretakerReferral>();
+    public DbSet<PropertyActivity>      PropertyActivities     => Set<PropertyActivity>();
+    public DbSet<SalesLead>             SalesLeads             => Set<SalesLead>();
+    public DbSet<TenantSelfRegistrationRequest> TenantSelfRegistrationRequests => Set<TenantSelfRegistrationRequest>();
+    public DbSet<CustomRoleDefinition>  CustomRoleDefinitions  => Set<CustomRoleDefinition>();
+    public DbSet<ApprovalRequest>       ApprovalRequests       => Set<ApprovalRequest>();
+    public DbSet<SmsWallet>             SmsWallets             => Set<SmsWallet>();
+    public DbSet<SmsWalletTransaction>  SmsWalletTransactions  => Set<SmsWalletTransaction>();
+    public DbSet<ManualMeterReading>    ManualMeterReadings    => Set<ManualMeterReading>();
+
+    // ── Phase 2: Money, Communication & Tenancy ──────────────────────────────
+    public DbSet<PropertyPaymentSetting>    PropertyPaymentSettings    => Set<PropertyPaymentSetting>();
+    public DbSet<WaterCommissionEntry>      WaterCommissionEntries      => Set<WaterCommissionEntry>();
+    public DbSet<MpesaStatementImportItem>  MpesaStatementImportItems  => Set<MpesaStatementImportItem>();
+    public DbSet<SenderIdApplication>       SenderIdApplications       => Set<SenderIdApplication>();
+    public DbSet<MoveOutNotice>             MoveOutNotices             => Set<MoveOutNotice>();
+    public DbSet<ManagementContract>        ManagementContracts        => Set<ManagementContract>();
+    public DbSet<OwnerRemittanceStatement>  OwnerRemittanceStatements  => Set<OwnerRemittanceStatement>();
+    public DbSet<PropertyExpense>           PropertyExpenses           => Set<PropertyExpense>();
+    public DbSet<PayoutBatch>               PayoutBatches              => Set<PayoutBatch>();
+    public DbSet<PayoutItem>                PayoutItems                => Set<PayoutItem>();
+    public DbSet<TenancyLeaseDocument>      TenancyLeaseDocuments      => Set<TenancyLeaseDocument>();
+    public DbSet<UserSecuritySetting>       UserSecuritySettings       => Set<UserSecuritySetting>();
+    public DbSet<UserSessionRecord>         UserSessionRecords         => Set<UserSessionRecord>();
+    public DbSet<SecurityAlertEvent>        SecurityAlertEvents        => Set<SecurityAlertEvent>();
+    public DbSet<UnitInspectionPhoto>       UnitInspectionPhotos       => Set<UnitInspectionPhoto>();
+
+    // ── Phase 3: Field Install, Meter Stock, Verification & Mooveinn ─────────
+    public DbSet<MeterStockItem>            MeterStockItems            => Set<MeterStockItem>();
+    public DbSet<FieldInstallJob>           FieldInstallJobs           => Set<FieldInstallJob>();
+    public DbSet<EncryptedVerificationDocument> EncryptedVerificationDocuments => Set<EncryptedVerificationDocument>();
+    public DbSet<PropertyVerificationState> PropertyVerificationStates => Set<PropertyVerificationState>();
+    public DbSet<FraudFlagRecord>           FraudFlagRecords           => Set<FraudFlagRecord>();
+    public DbSet<MooveinnListerProfile>     MooveinnListerProfiles     => Set<MooveinnListerProfile>();
+    public DbSet<MooveinnListing>           MooveinnListings           => Set<MooveinnListing>();
+    public DbSet<MooveinnEnquiry>           MooveinnEnquiries          => Set<MooveinnEnquiry>();
 
     // ── Property Domain ───────────────────────────────────────────────────────
     public DbSet<Owner>                 Owners                 => Set<Owner>();

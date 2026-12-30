@@ -106,21 +106,35 @@ public class AfricasTalkingSmsGatewayService : ISmsGatewayService, ISmsGatewayAd
         _httpClient.Timeout = TimeSpan.FromSeconds(Math.Max(5, _options.TimeoutSeconds));
     }
 
-    public async Task<string> SendSmsAsync(
+    public Task<string> SendSmsAsync(
         string recipientPhone,
         string message,
         CancellationToken cancellationToken = default)
+        => SendSmsWithSenderAsync(recipientPhone, message, null, cancellationToken);
+
+    public async Task<string> SendSmsWithSenderAsync(
+        string recipientPhone,
+        string message,
+        string? senderIdOverride,
+        CancellationToken cancellationToken = default)
     {
-        var result = await SendSmsDetailedAsync(recipientPhone, message, cancellationToken);
+        var result = await SendSmsDetailedWithSenderAsync(recipientPhone, message, senderIdOverride, cancellationToken);
         if (!result.Success)
             throw new ExternalGatewayException(result.ErrorMessage ?? "Africa's Talking SMS dispatch failed.");
 
         return result.MessageId ?? $"AT-{Guid.NewGuid():N}"[..16];
     }
 
-    public async Task<SmsSendDetailResult> SendSmsDetailedAsync(
+    public Task<SmsSendDetailResult> SendSmsDetailedAsync(
         string recipientPhone,
         string message,
+        CancellationToken ct = default)
+        => SendSmsDetailedWithSenderAsync(recipientPhone, message, null, ct);
+
+    private async Task<SmsSendDetailResult> SendSmsDetailedWithSenderAsync(
+        string recipientPhone,
+        string message,
+        string? senderIdOverride,
         CancellationToken ct = default)
     {
         EnsureConfigured();
@@ -138,7 +152,9 @@ public class AfricasTalkingSmsGatewayService : ISmsGatewayService, ISmsGatewayAd
             new("message", message.Trim())
         };
 
-        var activeSenderId = await SmsSenderResolver.ResolveAsync(_scopeFactory, _options.SenderId, ct);
+        var activeSenderId = !string.IsNullOrWhiteSpace(senderIdOverride)
+            ? senderIdOverride.Trim()
+            : await SmsSenderResolver.ResolveAsync(_scopeFactory, _options.SenderId, ct);
         if (!string.IsNullOrWhiteSpace(activeSenderId))
         {
             formPairs.Add(new("from", activeSenderId));

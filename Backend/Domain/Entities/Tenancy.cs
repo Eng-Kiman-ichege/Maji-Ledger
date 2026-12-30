@@ -214,6 +214,18 @@ public class Tenancy : BaseEntity
         MarkUpdated();
     }
 
+    public void MarkNoticeGiven(DateTime expectedMoveOutDateUtc, string? note = null)
+    {
+        if (Status == TenancyStatus.Active || Status == TenancyStatus.NoticeGiven)
+        {
+            Status = TenancyStatus.NoticeGiven;
+            ExpectedEndDate = expectedMoveOutDateUtc;
+            if (!string.IsNullOrWhiteSpace(note))
+                AgreementNotes = string.IsNullOrWhiteSpace(AgreementNotes) ? note : $"{AgreementNotes}\n[NoticeGiven]: {note}";
+            MarkUpdated();
+        }
+    }
+
     public void UpdateAgreement(
         decimal monthlyRent,
         decimal securityDeposit,

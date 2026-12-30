@@ -73,4 +73,16 @@ public class CurrentUserService(IHttpContextAccessor httpContextAccessor) : ICur
 
     public bool HasPropertyAccess(Guid propertyId) =>
         IsInRole("Admin") || AuthorizedPropertyIds.Contains(propertyId);
+
+    public string? SessionJti =>
+        User?.FindFirst("jti")?.Value;
+
+    public string? StepUpToken =>
+        httpContextAccessor.HttpContext?.Request.Headers["X-StepUp-Token"].FirstOrDefault();
+
+    public string? DeviceFingerprint =>
+        httpContextAccessor.HttpContext?.Request.Headers.UserAgent.FirstOrDefault();
+
+    public string? ClientIpAddress =>
+        httpContextAccessor.HttpContext?.Connection.RemoteIpAddress?.ToString();
 }

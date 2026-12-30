@@ -1,4 +1,5 @@
 using MajiLedger.Application.Common.Security;
+using MajiLedger.Application.Features.Finance;
 using MajiLedger.Application.Features.LandlordPortal;
 using MajiLedger.Domain.Enums;
 using MajiLedger.WebAPI.Authorization;
@@ -61,6 +62,23 @@ public class MaintenanceController(ISender sender) : ControllerBase
             request.Description,
             request.EstimatedCost), ct);
 
+        return CreatedAtAction(nameof(GetById), new { id }, new { id });
+    }
+
+    public record TenantMaintenanceBody(
+        MaintenanceCategory Category,
+        MaintenancePriority Priority,
+        string Description,
+        string? Title = null,
+        decimal? EstimatedCost = null);
+
+    /// <summary>Submits a maintenance request on behalf of the signed-in tenant without requiring PropertyId lookup.</summary>
+    [HttpPost("tenant-report")]
+    [ProducesResponseType(typeof(object), StatusCodes.Status201Created)]
+    public async Task<IActionResult> TenantReport([FromBody] TenantMaintenanceBody request, CancellationToken ct)
+    {
+        var id = await sender.Send(new SubmitTenantMaintenanceReportCommand(
+            request.Category, request.Priority, request.Description, request.Title, request.EstimatedCost), ct);
         return CreatedAtAction(nameof(GetById), new { id }, new { id });
     }
 

@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.Json;
 using MajiLedger.Application.Common.Interfaces;
 using MajiLedger.Application.Features.Payments;
+using MajiLedger.Application.Features.SmsWallet;
 using MajiLedger.Domain.Enums;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -155,13 +156,25 @@ public class PaymentsController(
 
             if (resultCode != 0)
             {
-                await sender.Send(new ConfirmPaymentCommand(
-                    ProviderCheckoutId: checkoutId,
-                    ProviderRef: $"DARAJA-FAIL-{checkoutId}",
-                    AmountConfirmed: 0m,
-                    PaidAt: DateTime.UtcNow,
-                    Succeeded: false,
-                    FailureReason: resultDesc ?? $"Daraja error code {resultCode}"), ct);
+                if (await db.SmsWalletTransactions.AsNoTracking().AnyAsync(t => t.ExternalCheckoutId == checkoutId && t.Status == "Pending", ct))
+                {
+                    await sender.Send(new ConfirmSmsWalletTopUpCallbackCommand(
+                        CheckoutId: checkoutId,
+                        ReceiptRef: $"DARAJA-FAIL-{checkoutId}",
+                        AmountConfirmed: 0m,
+                        Succeeded: false,
+                        FailureReason: resultDesc ?? $"Daraja error code {resultCode}"), ct);
+                }
+                else
+                {
+                    await sender.Send(new ConfirmPaymentCommand(
+                        ProviderCheckoutId: checkoutId,
+                        ProviderRef: $"DARAJA-FAIL-{checkoutId}",
+                        AmountConfirmed: 0m,
+                        PaidAt: DateTime.UtcNow,
+                        Succeeded: false,
+                        FailureReason: resultDesc ?? $"Daraja error code {resultCode}"), ct);
+                }
 
                 return Ok(new { ResultCode = 0, ResultDesc = "Accepted" });
             }
@@ -207,13 +220,25 @@ public class PaymentsController(
                 if (attempt != null) amount = attempt.RequestedAmount;
             }
 
-            await sender.Send(new ConfirmPaymentCommand(
-                ProviderCheckoutId: checkoutId,
-                ProviderRef: receipt,
-                AmountConfirmed: amount,
-                PaidAt: paidAt,
-                Succeeded: true,
-                FailureReason: null), ct);
+            if (await db.SmsWalletTransactions.AsNoTracking().AnyAsync(t => t.ExternalCheckoutId == checkoutId && t.Status == "Pending", ct))
+            {
+                await sender.Send(new ConfirmSmsWalletTopUpCallbackCommand(
+                    CheckoutId: checkoutId,
+                    ReceiptRef: receipt,
+                    AmountConfirmed: amount,
+                    Succeeded: true,
+                    FailureReason: null), ct);
+            }
+            else
+            {
+                await sender.Send(new ConfirmPaymentCommand(
+                    ProviderCheckoutId: checkoutId,
+                    ProviderRef: receipt,
+                    AmountConfirmed: amount,
+                    PaidAt: paidAt,
+                    Succeeded: true,
+                    FailureReason: null), ct);
+            }
         }
         catch (Exception ex)
         {
@@ -247,7 +272,15 @@ public class PaymentsController(
 
         if (!meterExists)
         {
-            return Ok(new { ResultCode = "C2B00012", ResultDesc = "Invalid Meter Account Number" });
+            var resolvedUnit = await RentAllocationHelper.ResolveUnitByReferenceAsync(db, null, billRef, null, ct);
+            var hasUnitMatch = resolvedUnit != null &&
+                (resolvedUnit.Tenancies.Any(t => t.Status == TenancyStatus.Active) ||
+                 await db.Meters.AsNoTracking().AnyAsync(m => m.CurrentApartmentId == resolvedUnit.Id && m.Status == MeterStatus.Active, ct));
+
+            if (!hasUnitMatch)
+            {
+                return Ok(new { ResultCode = "C2B00012", ResultDesc = "Invalid Meter or Unit Account Number" });
+            }
         }
 
         return Ok(new { ResultCode = 0, ResultDesc = "Accepted" });
@@ -255,7 +288,7 @@ public class PaymentsController(
 
     /// <summary>
     /// Safaricom M-Pesa Daraja C2B Confirmation webhook.
-    /// Reconciles incoming Paybill C2B payment, generates STS token, and dispatches SMS.
+    /// Reconciles incoming Paybill C2B payments across prepaid water meters and Option 1 / Option 2 rent units.
     /// </summary>
     [AllowAnonymous]
     [HttpPost("daraja/c2b/confirmation")]
@@ -268,6 +301,10 @@ public class PaymentsController(
             var shortCode = GetJsonText(payload, "BusinessShortCode") ?? string.Empty;
             var billRef = (GetJsonText(payload, "BillRefNumber") ?? string.Empty).Trim();
             var msisdn = GetJsonText(payload, "MSISDN") ?? string.Empty;
+            var firstName = GetJsonText(payload, "FirstName");
+            var middleName = GetJsonText(payload, "MiddleName");
+            var lastName = GetJsonText(payload, "LastName");
+            var payerName = string.Join(" ", new[] { firstName, middleName, lastName }.Where(s => !string.IsNullOrWhiteSpace(s)));
             var amountStr = GetJsonText(payload, "TransAmount");
             var transTimeStr = GetJsonText(payload, "TransTime");
 
@@ -281,13 +318,14 @@ public class PaymentsController(
 
             if (amount > 0 && !string.IsNullOrWhiteSpace(billRef) && !string.IsNullOrWhiteSpace(shortCode))
             {
-                await sender.Send(new ProcessPaybillPaymentCommand(
+                await sender.Send(new ProcessC2BPaybillPaymentCommand(
                     BusinessShortCode: shortCode,
-                    MeterNumber: billRef,
+                    BillRefNumber: billRef,
                     ProviderRef: transId,
                     Amount: amount,
                     CustomerPhone: msisdn,
                     PaidAt: paidAt,
+                    PayerName: string.IsNullOrWhiteSpace(payerName) ? null : payerName,
                     Channel: PaymentChannel.MpesaPaybill), ct);
             }
         }

@@ -16,7 +16,14 @@ public class Apartment : AuditableEntity
     public string? Floor { get; private set; }
     public string? Description { get; private set; }
     public decimal MonthlyRent { get; private set; }
+    public decimal DepositAmount { get; private set; }
+    public decimal OpeningArrears { get; private set; }
+    public string? UnitCategory { get; private set; }
+    public string? AssignedMeterNumberPreview { get; private set; }
     public bool IsOccupied { get; private set; }
+    public bool IsArchived { get; private set; }
+    public DateTime? ArchivedAtUtc { get; private set; }
+    public string? ArchivedBy { get; private set; }
 
     // Navigation
     public Building Building { get; private set; } = default!;
@@ -36,7 +43,10 @@ public class Apartment : AuditableEntity
         string? createdBy = null,
         Guid? propertyId = null,
         Guid? unitTypeId = null,
-        decimal monthlyRent = 0)
+        decimal monthlyRent = 0,
+        decimal depositAmount = 0,
+        decimal openingArrears = 0,
+        string? unitCategory = null)
     {
         return new Apartment
         {
@@ -47,7 +57,11 @@ public class Apartment : AuditableEntity
             Floor = floor,
             Description = description,
             MonthlyRent = monthlyRent,
+            DepositAmount = depositAmount,
+            OpeningArrears = openingArrears,
+            UnitCategory = string.IsNullOrWhiteSpace(unitCategory) ? null : unitCategory.Trim(),
             IsOccupied = false,
+            IsArchived = false,
             CreatedBy = createdBy
         };
     }
@@ -55,6 +69,41 @@ public class Apartment : AuditableEntity
     public void SetRent(decimal monthlyRent, string updatedBy)
     {
         MonthlyRent = monthlyRent;
+        UpdatedBy = updatedBy;
+        MarkUpdated();
+    }
+
+    public void SetDepositAndArrears(decimal depositAmount, decimal openingArrears, string? unitCategory, string updatedBy)
+    {
+        DepositAmount = depositAmount;
+        OpeningArrears = openingArrears;
+        if (!string.IsNullOrWhiteSpace(unitCategory))
+            UnitCategory = unitCategory.Trim();
+        UpdatedBy = updatedBy;
+        MarkUpdated();
+    }
+
+    public void SetAssignedMeterPreview(string? meterNumber, string updatedBy)
+    {
+        AssignedMeterNumberPreview = string.IsNullOrWhiteSpace(meterNumber) ? null : meterNumber.Trim();
+        UpdatedBy = updatedBy;
+        MarkUpdated();
+    }
+
+    public void Archive(string updatedBy)
+    {
+        IsArchived = true;
+        ArchivedAtUtc = DateTime.UtcNow;
+        ArchivedBy = updatedBy;
+        UpdatedBy = updatedBy;
+        MarkUpdated();
+    }
+
+    public void Unarchive(string updatedBy)
+    {
+        IsArchived = false;
+        ArchivedAtUtc = null;
+        ArchivedBy = null;
         UpdatedBy = updatedBy;
         MarkUpdated();
     }

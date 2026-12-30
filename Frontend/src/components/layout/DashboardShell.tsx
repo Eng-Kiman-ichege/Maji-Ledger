@@ -12,7 +12,38 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [navLoadingLabel, setNavLoadingLabel] = useState<string | null>(null);
   const pathname = usePathname();
-  const { user, activeSuite, setActiveSuite, isOwner, isTenant } = useAuth();
+  const { user, activeSuite, setActiveSuite, logout, isOwner, isTenant } = useAuth();
+
+  // Idle timeout auto-logout guard (defaults to 15 min, synced from /api/v1/security/overview when signed in)
+  useEffect(() => {
+    if (!user) return;
+    let idleMs = 15 * 60 * 1000;
+    let lastActivity = Date.now();
+    const token = typeof window !== "undefined" ? localStorage.getItem("maji_token") : null;
+    if (token) {
+      fetch("/api/v1/security/overview", { headers: { Authorization: `Bearer ${token}` } })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d: { idleTimeoutMinutes?: number } | null) => {
+          if (d?.idleTimeoutMinutes && d.idleTimeoutMinutes >= 5) {
+            idleMs = d.idleTimeoutMinutes * 60 * 1000;
+          }
+        })
+        .catch(() => {});
+    }
+    const bump = () => { lastActivity = Date.now(); };
+    const events = ["mousedown", "keydown", "touchstart", "scroll"];
+    events.forEach((ev) => window.addEventListener(ev, bump, { passive: true }));
+    const checker = setInterval(() => {
+      if (Date.now() - lastActivity > idleMs) {
+        logout();
+        if (typeof window !== "undefined") window.location.href = "/login?reason=idle";
+      }
+    }, 30000);
+    return () => {
+      events.forEach((ev) => window.removeEventListener(ev, bump));
+      clearInterval(checker);
+    };
+  }, [user, logout]);
 
   const isWaterRoute =
     pathname.startsWith("/dashboard/water") ||

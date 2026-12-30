@@ -338,14 +338,12 @@ export default function HomePage() {
               </div>
             </Link>
 
-            {/* Card 5: Mooveinn Coming Soon */}
-            <a
-              href={SITE_CONFIG.mooveinnUrl}
-              target="_blank"
-              rel="noopener noreferrer"
+            {/* Card 5: Mooveinn */}
+            <Link
+              href="/mooveinn"
               style={{
                 background: BRAND_TOKENS.surfaceCard,
-                border: `1.5px dashed ${BRAND_TOKENS.inputBorder}`,
+                border: `1.5px solid ${BRAND_TOKENS.border}`,
                 borderRadius: 18,
                 padding: "26px 24px",
                 textDecoration: "none",
@@ -370,7 +368,7 @@ export default function HomePage() {
                     marginBottom: 12,
                   }}
                 >
-                  Coming soon
+                  Live vacancies
                 </span>
                 <h3 className="ml-serif" style={{ fontSize: 22, fontWeight: 700, margin: "0 0 10px", color: BRAND_TOKENS.ink }}>
                   Mooveinn
@@ -380,9 +378,9 @@ export default function HomePage() {
                 </p>
               </div>
               <div style={{ fontSize: 14, fontWeight: 700, color: BRAND_TOKENS.amberText }}>
-                mooveinn.com &rarr;
+                Explore verified vacancies &rarr;
               </div>
-            </a>
+            </Link>
           </div>
         </div>
       </section>

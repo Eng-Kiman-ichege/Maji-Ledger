@@ -16,13 +16,17 @@ public class ApplicationUserConfiguration : IEntityTypeConfiguration<Application
         b.Property(x => x.PhoneNumber).HasMaxLength(20).IsRequired();
         b.Property(x => x.FullName).HasMaxLength(200).IsRequired();
         b.Property(x => x.PasswordHash).HasMaxLength(512).IsRequired();
-        b.Property(x => x.Role).HasConversion<string>().HasMaxLength(20).IsRequired();
+        b.Property(x => x.Role).HasConversion<string>().HasMaxLength(40).IsRequired();
         b.Property(x => x.IsActive).HasDefaultValue(true);
+        b.Property(x => x.GoogleSubjectId).HasMaxLength(200);
+        b.Property(x => x.AppleSubjectId).HasMaxLength(200);
+        b.Property(x => x.PhoneConfirmed).HasDefaultValue(false);
         b.Property(x => x.CreatedAt).IsRequired();
 
         b.HasIndex(x => x.Email).IsUnique().HasDatabaseName("IX_ApplicationUsers_Email");
         b.HasIndex(x => x.PhoneNumber).IsUnique().HasDatabaseName("IX_ApplicationUsers_PhoneNumber");
         b.HasIndex(x => x.OwnerId).HasDatabaseName("IX_ApplicationUsers_OwnerId");
+        b.HasIndex(x => x.PersonId).HasDatabaseName("IX_ApplicationUsers_PersonId");
 
         b.HasOne(x => x.Owner)
          .WithMany(x => x.LinkedUsers)
@@ -33,6 +37,12 @@ public class ApplicationUserConfiguration : IEntityTypeConfiguration<Application
         b.HasOne(x => x.Tenant)
          .WithMany()
          .HasForeignKey(x => x.TenantId)
+         .OnDelete(DeleteBehavior.SetNull)
+         .IsRequired(false);
+
+        b.HasOne(x => x.Person)
+         .WithMany(p => p.Users)
+         .HasForeignKey(x => x.PersonId)
          .OnDelete(DeleteBehavior.SetNull)
          .IsRequired(false);
 

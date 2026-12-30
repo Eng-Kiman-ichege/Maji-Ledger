@@ -15,4 +15,9 @@ public interface ICurrentUserService
     bool HasPermission(string permission);
     bool HasModuleAccess(string module);
     bool HasPropertyAccess(Guid propertyId);
+
+    string? SessionJti => null;
+    string? StepUpToken => null;
+    string? DeviceFingerprint => null;
+    string? ClientIpAddress => null;
 }

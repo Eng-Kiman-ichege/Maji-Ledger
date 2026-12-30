@@ -30,6 +30,7 @@ import {
   ChevronRight,
   Loader2,
   X,
+  Wallet,
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import type { PlatformSuite } from "@/contexts/AuthContext";
@@ -42,7 +43,7 @@ export interface DashboardSidebarProps {
 export default function DashboardSidebar({ mobileOpen = false, onClose }: DashboardSidebarProps = {}) {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, isAdmin, isOwner, isTenant, activeSuite, setActiveSuite, logout } = useAuth();
+  const { user, isAdmin, isOwner, isTenant, isSalesTeam, activeSuite, setActiveSuite, logout } = useAuth();
   const [pendingHref, setPendingHref] = useState<string | null>(null);
 
   useEffect(() => {
@@ -102,24 +103,36 @@ export default function DashboardSidebar({ mobileOpen = false, onClose }: Dashbo
   // ── Nav groups ──
   const propertyGeneralItems = [
     { href: "/dashboard", label: "Property Dashboard", icon: LayoutDashboard },
+    { href: "/dashboard/setup", label: "Setup Checklist", icon: Sliders },
+    { href: "/dashboard/permissions", label: "Permissions & Approvals", icon: ShieldCheck },
+    { href: "/dashboard/verification", label: "Verification & Fraud", icon: ShieldCheck },
+    { href: "/dashboard/security", label: "Security & 2FA", icon: ShieldCheck },
     { href: "/dashboard/properties", label: "Properties Portfolio", icon: Building2 },
+    { href: "/dashboard/mooveinn", label: "Mooveinn Vacancies", icon: Home },
     { href: "/dashboard/landlord", label: "Landlord Portal", icon: Home },
     ...(isAdmin ? [{ href: "/dashboard/users", label: "User Management", icon: Users }] : []),
   ];
   const rentLedgerItems = [
     { href: "/dashboard/rent", label: "Rent Dashboard", icon: Home },
+    { href: "/dashboard/payments/setup", label: "Payment & Commissions", icon: Wallet },
+    { href: "/dashboard/finance/payouts", label: "Payouts & Remittances", icon: FileText },
     { href: "/dashboard/rent/charges", label: "Invoicing & Charges", icon: FileText },
     { href: "/dashboard/rent/payments", label: "Record Payment", icon: CreditCard },
     { href: "/dashboard/rent/arrears", label: "Arrears Aging", icon: TrendingDown },
+    { href: "/dashboard/tenancies/move-out", label: "Notice & Move-Out", icon: FileText },
     { href: "/dashboard/rent/statements", label: "Rent Statements", icon: BarChart3 },
+    { href: "/dashboard/sms-wallet", label: "SMS Wallet", icon: Bell },
   ];
   const adminControlItems = [
+    ...(isSalesTeam ? [{ href: "/dashboard/sales", label: "Sales CRM & Pilot 400", icon: Activity }] : []),
+    ...(isSalesTeam ? [{ href: "/dashboard/field-install", label: "Field Agent Install", icon: Gauge }] : []),
     { href: "/dashboard/admin", label: "Admin Control Centre", icon: ShieldCheck },
     { href: "/dashboard/admin/settings", label: "System Parameters", icon: Sliders },
     { href: "/dashboard/admin/audit", label: "Audit Trail", icon: Activity },
   ];
   const reconciliationItems = [
     { href: "/dashboard/finance/reconciliation", label: "Financial Reconciliation", icon: RefreshCw },
+    { href: "/dashboard/finance/payouts", label: "Payouts, Contracts & Exports", icon: Wallet },
     { href: "/dashboard/finance/discrepancies", label: "Discrepancy Queue", icon: AlertTriangle },
     { href: "/dashboard/finance/reports", label: "Consolidated NOI Reports", icon: FileText },
   ];
@@ -128,9 +141,18 @@ export default function DashboardSidebar({ mobileOpen = false, onClose }: Dashbo
   ];
   const landlordPropertyItems = [
     { href: "/dashboard/landlord", label: "Executive Overview", icon: LayoutDashboard },
+    { href: "/dashboard/setup", label: "Setup Checklist", icon: Sliders },
+    { href: "/dashboard/payments/setup", label: "Payment & Commissions", icon: Wallet },
+    { href: "/dashboard/finance/payouts", label: "Payouts & Remittances", icon: FileText },
+    { href: "/dashboard/permissions", label: "Permissions & Approvals", icon: ShieldCheck },
+    { href: "/dashboard/verification", label: "Verification & Fraud", icon: ShieldCheck },
+    { href: "/dashboard/security", label: "Security & 2FA", icon: ShieldCheck },
+    { href: "/dashboard/sms-wallet", label: "SMS Wallet", icon: Bell },
     { href: "/dashboard/landlord/properties", label: "My Properties", icon: Building2 },
     { href: "/dashboard/landlord/apartments", label: "Apartments & Units", icon: Home },
+    { href: "/dashboard/mooveinn", label: "Mooveinn Vacancies", icon: Home },
     { href: "/dashboard/landlord/tenants", label: "Tenants & Leases", icon: Users },
+    { href: "/dashboard/tenancies/move-out", label: "Notice & Move-Out", icon: FileText },
     { href: "/dashboard/landlord/rent", label: "Rent Collections", icon: CreditCard },
     { href: "/dashboard/landlord/maintenance", label: "Maintenance", icon: Wrench },
     { href: "/dashboard/landlord/reports", label: "Financial Reports", icon: BarChart3 },
@@ -153,13 +175,16 @@ export default function DashboardSidebar({ mobileOpen = false, onClose }: Dashbo
     { href: "/dashboard/water/reports", label: "Water Reports", icon: BarChart3 },
   ];
   const waterInfrastructureItems = [
+    { href: "/dashboard/water/readings", label: "Manual Meter Register", icon: FileText },
     { href: "/dashboard/water/meters", label: "Meters Registry", icon: Gauge },
+    { href: "/dashboard/water/stock", label: "Meter Stock & Spares", icon: Gauge },
     { href: "/dashboard/water/tariffs", label: "Tariff Management", icon: Sliders },
     { href: "/dashboard/water/consumption", label: "Consumption Analytics", icon: Activity },
     { href: "/dashboard/water/reconciliation", label: "M-Pesa Reconciliation", icon: RefreshCw },
   ];
   const landlordWaterItems = [
     { href: "/dashboard/landlord/water", label: "Water Overview", icon: LayoutDashboard },
+    { href: "/dashboard/water/readings", label: "Manual Meter Register", icon: FileText },
     { href: "/dashboard/water/meters", label: "My Meters", icon: Gauge },
     { href: "/dashboard/water/transactions", label: "Water Revenue", icon: Receipt },
   ];

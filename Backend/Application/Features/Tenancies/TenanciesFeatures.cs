@@ -428,8 +428,9 @@ public class CreateTenancyHandler(IApplicationDbContext db, ICurrentUserService 
 
         db.Tenancies.Add(tenancy);
 
-        // Authoritative occupancy sync
+        // Authoritative occupancy sync + auto-close any open Mooveinn listings for this unit
         apartment.MarkOccupied(cmd.CreatedBy ?? "system");
+        await MajiLedger.Application.Features.Mooveinn.MooveinnLifecycleHelper.AutoCloseForUnitAsync(db, apartment.Id, cmd.CreatedBy ?? "system", ct);
 
         await db.SaveChangesAsync(ct);
         return tenancy.Id;
@@ -562,6 +563,7 @@ public class RenewTenancyHandler(IApplicationDbContext db)
 
         tenancy.Renew(cmd.NewExpectedEndDate, cmd.NewRent, cmd.Notes);
         tenancy.Apartment.MarkOccupied(cmd.UpdatedBy ?? "system");
+        await MajiLedger.Application.Features.Mooveinn.MooveinnLifecycleHelper.AutoCloseForUnitAsync(db, tenancy.Apartment.Id, cmd.UpdatedBy ?? "system", ct);
 
         await db.SaveChangesAsync(ct);
         return Unit.Value;

@@ -57,9 +57,45 @@ public class OnboardingController(ISender sender, IConfiguration configuration) 
     }
 
     /// <summary>
+    /// Retrieves owner handover invite details from a caretaker referral SMS link.
+    /// </summary>
+    [AllowAnonymous]
+    [HttpGet("owner-invite/{token}")]
+    [ProducesResponseType(typeof(OwnerInviteDetailsDto), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetOwnerInvite(string token, CancellationToken ct)
+    {
+        var result = await sender.Send(new GetOwnerInviteQuery(token), ct);
+        return Ok(result);
+    }
+
+    /// <summary>
+    /// Dispatches a 6-digit verification SMS to the invited landlord's phone number.
+    /// </summary>
+    [AllowAnonymous]
+    [HttpPost("owner-invite/{token}/send-otp")]
+    [ProducesResponseType(typeof(SendOwnerInviteOtpResultDto), StatusCodes.Status200OK)]
+    public async Task<IActionResult> SendOwnerInviteOtp(string token, CancellationToken ct)
+    {
+        var result = await sender.Send(new SendOwnerInviteOtpCommand(token), ct);
+        return Ok(result);
+    }
+
+    /// <summary>
+    /// Verifies OTP and hands over the pending caretaker-created property to the Landlord.
+    /// </summary>
+    [AllowAnonymous]
+    [HttpPost("owner-invite/{token}/accept")]
+    [ProducesResponseType(typeof(AcceptOwnerInviteResultDto), StatusCodes.Status200OK)]
+    public async Task<IActionResult> AcceptOwnerInvite(string token, [FromBody] AcceptOwnerInviteCommand body, CancellationToken ct)
+    {
+        var result = await sender.Send(body with { Token = token }, ct);
+        return Ok(result);
+    }
+
+    /// <summary>
     /// Lists Get Started Free onboarding submissions for authorized administrators.
     /// </summary>
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = "Admin,SalesLead")]
     [HttpGet("submissions")]
     [ProducesResponseType(typeof(List<OnboardingSubmissionSummaryDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetSubmissions([FromQuery] int pageSize = 50, CancellationToken ct = default)

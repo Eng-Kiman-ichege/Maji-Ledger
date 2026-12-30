@@ -50,12 +50,200 @@ public enum NotificationType
 // ─── Users & Authorization ────────────────────────────────────────────────────
 public enum UserRole
 {
-    Admin = 1,          // Platform Super Admin
+    Admin = 1,          // SpaceKC Super Admin
     Owner = 2,          // Property Owner / Landlord
-    Manager = 3,        // Property Manager
+    Manager = 3,        // Property Manager / Agency
     Staff = 4,          // Caretaker / Staff
     FinanceOfficer = 5, // Finance Officer
-    Tenant = 6          // Tenant
+    Tenant = 6,         // Tenant
+    SalesLead = 7,      // SpaceKC Sales Lead
+    SalesAgent = 8,     // SpaceKC Sales Agent
+    FieldAgent = 9,     // SpaceKC Field Agent / Meter Installer
+    Support = 10        // SpaceKC Support Desk
+}
+
+public enum AccountPlanType
+{
+    Free = 1,
+    MajiLedgerMeters = 2,
+    Enterprise = 3
+}
+
+public enum PropertySetupStatus
+{
+    SettingUp = 1,
+    PendingOwnerApproval = 2,
+    Active = 3,
+    Suspended = 4,
+    Archived = 5
+}
+
+public enum PropertyRoleType
+{
+    Landlord = 1,
+    PropertyManager = 2,
+    Agency = 3,
+    Caretaker = 4,
+    Developer = 5,
+    Accountant = 6,
+    Custom = 7
+}
+
+public enum PropertyRoleStatus
+{
+    Active = 1,
+    Invited = 2,
+    Suspended = 3,
+    Revoked = 4
+}
+
+public enum PermissionAccessLevel
+{
+    None = 0,
+    View = 1,
+    Manage = 2,
+    Approve = 3
+}
+
+public enum ApprovalRequestStatus
+{
+    Pending = 1,
+    Approved = 2,
+    Rejected = 3,
+    Cancelled = 4
+}
+
+public enum CaretakerReferralStatus
+{
+    PendingOwnerAcceptance = 1,
+    OwnerAccepted = 2,
+    RewardDue = 3,
+    RewardPaid = 4,
+    Cancelled = 5
+}
+
+public enum SalesLeadStage
+{
+    New = 1,
+    Contacted = 2,
+    VisitBooked = 3,
+    Surveyed = 4,
+    LoiSigned = 5,
+    AgreementSigned = 6,
+    Installed = 7,
+    Live = 8,
+    Lost = 9
+}
+
+public enum SalesLeadSource
+{
+    Website = 1,
+    WhatsApp = 2,
+    CaretakerReferral = 3,
+    Event = 4,
+    AgentVisit = 5,
+    PhoneCall = 6
+}
+
+public enum SmsWalletTransactionType
+{
+    TopUp = 1,
+    MessageDebit = 2,
+    Refund = 3,
+    Bonus = 4
+}
+
+public enum TenantSelfRegistrationStatus
+{
+    LinkIssued = 1,
+    PendingApproval = 2,
+    Approved = 3,
+    Rejected = 4
+}
+
+// ─── Phase 2: Money, Communication & Tenancy ─────────────────────────────────
+public enum PaymentCollectionOption
+{
+    Option1OwnPaybillOrTill = 1,
+    Option2SpaceKcPaybill = 2
+}
+
+public enum WaterCommissionModel
+{
+    Percentage = 1,
+    FixedFee = 2
+}
+
+public enum PayoutFrequency
+{
+    Weekly = 1,
+    BiWeekly = 2,
+    Monthly = 3
+}
+
+public enum SenderIdApplicationStatus
+{
+    PendingFee = 1,
+    UnderReview = 2,
+    SubmittedToCarrier = 3,
+    Approved = 4,
+    Rejected = 5
+}
+
+public enum ManagementContractType
+{
+    CollectionOnly = 1,
+    FullControl = 2
+}
+
+public enum PropertyExpenseStatus
+{
+    PendingApproval = 1,
+    Approved = 2,
+    Rejected = 3,
+    DeductedInStatement = 4
+}
+
+public enum PayoutStatus
+{
+    Scheduled = 1,
+    Processing = 2,
+    Paid = 3,
+    Held48h = 4,
+    Failed = 5
+}
+
+public enum MoveOutNoticeSource
+{
+    TenantApp = 1,
+    SmsExit = 2,
+    WhatsApp = 3,
+    LandlordLogged = 4,
+    CaretakerLogged = 5
+}
+
+public enum MoveOutNoticeStatus
+{
+    NoticeGiven = 1,
+    InspectionScheduled = 2,
+    SettlementProposed = 3,
+    Disputed = 4,
+    Settled = 5,
+    Cancelled = 6
+}
+
+public enum DepositDecisionStatus
+{
+    Pending = 1,
+    Accepted = 2,
+    Disputed = 3
+}
+
+public enum SecondFactorMethod
+{
+    None = 0,
+    Pin = 1,
+    AuthenticatorTotp = 2
 }
 
 public enum PropertyAccessRole
@@ -88,7 +276,8 @@ public enum TenancyStatus
     Suspended = 3,
     Expired = 4,
     Terminated = 5,
-    Cancelled = 6
+    Cancelled = 6,
+    NoticeGiven = 7
 }
 
 public enum BillingFrequency
@@ -310,4 +499,78 @@ public enum SettingCategory
     Water = 4,
     Notifications = 5,
     Security = 6
+}
+
+// ─── Phase 3: Meter Install, Stock, Verification & Mooveinn ──────────────────
+public enum MeterStockStatus
+{
+    InStore = 1,
+    Assigned = 2,
+    Installed = 3,
+    Faulty = 4,
+    Replaced = 5,
+    Retired = 6
+}
+
+public enum InstallJobStatus
+{
+    Scheduled = 1,
+    PinConfirmed = 2,
+    InProgress = 3,
+    CompletedLive = 4,
+    Cancelled = 5
+}
+
+public enum VerificationDocType
+{
+    NationalIdFront = 1,
+    NationalIdBack = 2,
+    Passport = 3,
+    TitleDeed = 4,
+    ManagementMandate = 5,
+    CertificateOfIncorporation = 6,
+    UtilityBill = 7,
+    MeterAgreement = 8,
+    VacancyPhoto = 9
+}
+
+public enum FraudFlagSeverity
+{
+    Low = 1,
+    Medium = 2,
+    High = 3,
+    Critical = 4
+}
+
+public enum FraudFlagStatus
+{
+    OpenUnderReview = 1,
+    Cleared = 2,
+    ConfirmedBlocked = 3
+}
+
+public enum MooveinnListingStatus
+{
+    Draft = 1,
+    PendingReview = 2,
+    Active = 3,
+    Suspended = 4,
+    ClosedTenantPlaced = 5,
+    Expired = 6
+}
+
+public enum MooveinnListingSource
+{
+    MajiLedgerSynced = 1,
+    CaretakerSuggested = 2,
+    StandaloneLister = 3
+}
+
+public enum MooveinnEnquiryStatus
+{
+    New = 1,
+    Contacted = 2,
+    ViewingScheduled = 3,
+    ConvertedToTenancy = 4,
+    Closed = 5
 }

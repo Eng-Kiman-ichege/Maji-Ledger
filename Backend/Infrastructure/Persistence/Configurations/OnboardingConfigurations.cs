@@ -40,6 +40,8 @@ public class OnboardingConfigurations :
         b.Property(x => x.WaterSource).HasMaxLength(80).IsRequired();
         b.Property(x => x.NeedsCsv).HasMaxLength(300).IsRequired();
         b.Property(x => x.BestTimeToReach).HasMaxLength(60).IsRequired();
+        b.Property(x => x.ConsentPolicyVersion).HasMaxLength(60);
+        b.Property(x => x.ConsentWording).HasMaxLength(1000);
         b.Property(x => x.SalesNotificationStatus).HasMaxLength(200).IsRequired();
         b.Property(x => x.CreatedAt).IsRequired();
 

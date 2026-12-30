@@ -1,12 +1,17 @@
 using System.Net;
+using System.Text;
 using System.Text.Json;
 using MajiLedger.Application.Common.Exceptions;
 using Microsoft.AspNetCore.Mvc;
 
 namespace MajiLedger.WebAPI.Middleware;
 
-public class ExceptionHandlingMiddleware(RequestDelegate next, ILogger<ExceptionHandlingMiddleware> logger)
+public class ExceptionHandlingMiddleware(
+    RequestDelegate next,
+    ILogger<ExceptionHandlingMiddleware> logger,
+    IConfiguration? configuration = null)
 {
+    private static readonly HttpClient AlertClient = new() { Timeout = TimeSpan.FromSeconds(5) };
     public async Task InvokeAsync(HttpContext context)
     {
         try
@@ -86,6 +91,7 @@ public class ExceptionHandlingMiddleware(RequestDelegate next, ILogger<Exception
 
             default:
                 logger.LogError(exception, "Unhandled exception occurred: {Message}", exception.Message);
+                _ = DispatchMonitoringAlertAsync(context, exception);
                 response.StatusCode = (int)HttpStatusCode.InternalServerError;
                 problemDetails.Status = response.StatusCode;
                 problemDetails.Title = "Internal Server Error";
@@ -99,5 +105,24 @@ public class ExceptionHandlingMiddleware(RequestDelegate next, ILogger<Exception
         });
 
         await response.WriteAsync(json);
+    }
+
+    private async Task DispatchMonitoringAlertAsync(HttpContext context, Exception exception)
+    {
+        var webhookUrl = configuration?["Monitoring:AlertWebhookUrl"] ?? Environment.GetEnvironmentVariable("MONITORING_ALERT_WEBHOOK_URL");
+        if (string.IsNullOrWhiteSpace(webhookUrl))
+            return;
+
+        try
+        {
+            var serviceName = configuration?["Monitoring:ServiceName"] ?? "MajiLedger-API";
+            var text = $"[{serviceName}] 500 error on {context.Request.Method} {context.Request.Path}: {exception.GetType().Name} - {exception.Message}";
+            using var content = new StringContent(JsonSerializer.Serialize(new { text, content = text }), Encoding.UTF8, "application/json");
+            await AlertClient.PostAsync(webhookUrl.Trim(), content);
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "Could not dispatch monitoring webhook alert.");
+        }
     }
 }

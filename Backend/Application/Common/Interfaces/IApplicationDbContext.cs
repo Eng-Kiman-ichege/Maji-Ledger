@@ -9,9 +9,48 @@ namespace MajiLedger.Application.Common.Interfaces;
 /// </summary>
 public interface IApplicationDbContext
 {
-    // ── Authorization ─────────────────────────────────────────────────────────
+    // ── Authorization & Accounts (Phase 1 Core) ───────────────────────────────
+    DbSet<Person> Persons { get; }
+    DbSet<Account> Accounts { get; }
     DbSet<ApplicationUser> ApplicationUsers { get; }
     DbSet<PropertyAccess> PropertyAccesses { get; }
+    DbSet<PropertyRole> PropertyRoles { get; }
+    DbSet<CaretakerReferral> CaretakerReferrals { get; }
+    DbSet<PropertyActivity> PropertyActivities { get; }
+    DbSet<SalesLead> SalesLeads { get; }
+    DbSet<TenantSelfRegistrationRequest> TenantSelfRegistrationRequests { get; }
+    DbSet<CustomRoleDefinition> CustomRoleDefinitions { get; }
+    DbSet<ApprovalRequest> ApprovalRequests { get; }
+    DbSet<SmsWallet> SmsWallets { get; }
+    DbSet<SmsWalletTransaction> SmsWalletTransactions { get; }
+    DbSet<ManualMeterReading> ManualMeterReadings { get; }
+
+    // ── Phase 2: Money, Communication & Tenancy ──────────────────────────────
+    DbSet<PropertyPaymentSetting> PropertyPaymentSettings { get; }
+    DbSet<WaterCommissionEntry> WaterCommissionEntries { get; }
+    DbSet<MpesaStatementImportItem> MpesaStatementImportItems { get; }
+    DbSet<SenderIdApplication> SenderIdApplications { get; }
+    DbSet<MoveOutNotice> MoveOutNotices { get; }
+    DbSet<ManagementContract> ManagementContracts { get; }
+    DbSet<OwnerRemittanceStatement> OwnerRemittanceStatements { get; }
+    DbSet<PropertyExpense> PropertyExpenses { get; }
+    DbSet<PayoutBatch> PayoutBatches { get; }
+    DbSet<PayoutItem> PayoutItems { get; }
+    DbSet<TenancyLeaseDocument> TenancyLeaseDocuments { get; }
+    DbSet<UserSecuritySetting> UserSecuritySettings { get; }
+    DbSet<UserSessionRecord> UserSessionRecords { get; }
+    DbSet<SecurityAlertEvent> SecurityAlertEvents { get; }
+    DbSet<UnitInspectionPhoto> UnitInspectionPhotos { get; }
+
+    // ── Phase 3: Field Install, Meter Stock, Verification & Mooveinn ─────────
+    DbSet<MeterStockItem> MeterStockItems { get; }
+    DbSet<FieldInstallJob> FieldInstallJobs { get; }
+    DbSet<EncryptedVerificationDocument> EncryptedVerificationDocuments { get; }
+    DbSet<PropertyVerificationState> PropertyVerificationStates { get; }
+    DbSet<FraudFlagRecord> FraudFlagRecords { get; }
+    DbSet<MooveinnListerProfile> MooveinnListerProfiles { get; }
+    DbSet<MooveinnListing> MooveinnListings { get; }
+    DbSet<MooveinnEnquiry> MooveinnEnquiries { get; }
 
     // ── Property Domain ───────────────────────────────────────────────────────
     DbSet<Owner> Owners { get; }
