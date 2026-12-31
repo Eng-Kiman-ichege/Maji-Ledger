@@ -12,6 +12,9 @@ namespace MajiLedger.Infrastructure.Services;
 internal static class SmsSenderResolver
 {
     public const string SystemSettingKey = "SmsGateway:SenderId";
+    private static readonly object CacheLock = new();
+    private static string? _cachedValue;
+    private static DateTime _cacheExpiresAtUtc = DateTime.MinValue;
 
     public static async Task<string> ResolveAsync(
         IServiceScopeFactory? scopeFactory,
@@ -20,6 +23,17 @@ internal static class SmsSenderResolver
     {
         if (scopeFactory != null)
         {
+            var now = DateTime.UtcNow;
+            lock (CacheLock)
+            {
+                if (now < _cacheExpiresAtUtc)
+                {
+                    return !string.IsNullOrWhiteSpace(_cachedValue)
+                        ? _cachedValue!
+                        : (configuredSenderId?.Trim() ?? string.Empty);
+                }
+            }
+
             try
             {
                 await using var scope = scopeFactory.CreateAsyncScope();
@@ -32,8 +46,15 @@ internal static class SmsSenderResolver
                         .Select(s => s.Value)
                         .FirstOrDefaultAsync(ct);
 
-                    if (!string.IsNullOrWhiteSpace(overrideValue))
-                        return overrideValue.Trim();
+                    var resolved = !string.IsNullOrWhiteSpace(overrideValue) ? overrideValue.Trim() : null;
+                    lock (CacheLock)
+                    {
+                        _cachedValue = resolved;
+                        _cacheExpiresAtUtc = DateTime.UtcNow.AddSeconds(15);
+                    }
+
+                    if (!string.IsNullOrWhiteSpace(resolved))
+                        return resolved;
                 }
             }
             catch

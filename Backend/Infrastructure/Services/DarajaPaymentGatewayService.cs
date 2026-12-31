@@ -93,6 +93,12 @@ public class DarajaPaymentGatewayService : IPaymentGatewayService, IDarajaManage
         return result.CheckoutRequestId;
     }
 
+    public async Task WarmUpAsync(CancellationToken ct = default)
+    {
+        EnsureOAuthConfigured();
+        _ = await GetAccessTokenAsync(ct);
+    }
+
     public async Task<DarajaOAuthTestResult> TestConnectionAsync(CancellationToken ct = default)
     {
         EnsureOAuthConfigured();
@@ -320,13 +326,24 @@ public class DarajaPaymentGatewayService : IPaymentGatewayService, IDarajaManage
         string token,
         CancellationToken ct)
     {
-        using var req = new HttpRequestMessage(HttpMethod.Post, relativeUrl);
-        req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
-        req.Content = new StringContent(jsonPayload, Encoding.UTF8, "application/json");
+        for (var attempt = 1; ; attempt++)
+        {
+            using var req = new HttpRequestMessage(HttpMethod.Post, relativeUrl);
+            req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+            req.Content = new StringContent(jsonPayload, Encoding.UTF8, "application/json");
 
-        using var resp = await _httpClient.SendAsync(req, ct);
-        var body = await resp.Content.ReadAsStringAsync(ct);
-        return ((int)resp.StatusCode, resp.IsSuccessStatusCode, body);
+            try
+            {
+                using var resp = await _httpClient.SendAsync(req, ct);
+                var body = await resp.Content.ReadAsStringAsync(ct);
+                return ((int)resp.StatusCode, resp.IsSuccessStatusCode, body);
+            }
+            catch (HttpRequestException ex) when (attempt < 2 && ex.InnerException is System.Net.Sockets.SocketException && !ct.IsCancellationRequested)
+            {
+                _logger.LogWarning(ex, "Transient Daraja socket/DNS error on {RelativeUrl}; retrying once in 250ms.", relativeUrl);
+                await Task.Delay(250, ct);
+            }
+        }
     }
 
     private void InvalidateCachedToken()
@@ -363,31 +380,48 @@ public class DarajaPaymentGatewayService : IPaymentGatewayService, IDarajaManage
                 return (_cachedToken, _tokenExpiresAtUtc);
 
             var credentials = Convert.ToBase64String(Encoding.ASCII.GetBytes($"{_options.ConsumerKey.Trim()}:{_options.ConsumerSecret.Trim()}"));
-            using var req = new HttpRequestMessage(HttpMethod.Get, "oauth/v1/generate?grant_type=client_credentials");
-            req.Headers.Authorization = new AuthenticationHeaderValue("Basic", credentials);
-
-            using var resp = await _httpClient.SendAsync(req, ct);
-            var body = await resp.Content.ReadAsStringAsync(ct);
-
-            if (!resp.IsSuccessStatusCode)
+            HttpResponseMessage? resp = null;
+            string body = string.Empty;
+            for (var attempt = 1; ; attempt++)
             {
-                _logger.LogError("Daraja OAuth failed ({Status}): {Body}", (int)resp.StatusCode, body);
-                throw BuildDarajaGatewayException("Daraja OAuth authentication", (int)resp.StatusCode, body);
+                using var req = new HttpRequestMessage(HttpMethod.Get, "oauth/v1/generate?grant_type=client_credentials");
+                req.Headers.Authorization = new AuthenticationHeaderValue("Basic", credentials);
+
+                try
+                {
+                    resp = await _httpClient.SendAsync(req, ct);
+                    body = await resp.Content.ReadAsStringAsync(ct);
+                    break;
+                }
+                catch (HttpRequestException ex) when (attempt < 2 && ex.InnerException is System.Net.Sockets.SocketException && !ct.IsCancellationRequested)
+                {
+                    _logger.LogWarning(ex, "Transient Daraja OAuth DNS/socket error; retrying once in 250ms.");
+                    await Task.Delay(250, ct);
+                }
             }
 
-            using var doc = JsonDocument.Parse(body);
-            var root = doc.RootElement;
-            var accessToken = GetJsonString(root, "access_token");
-            var expiresInStr = GetJsonString(root, "expires_in");
+            using (resp)
+            {
+                if (!resp.IsSuccessStatusCode)
+                {
+                    _logger.LogError("Daraja OAuth failed ({Status}): {Body}", (int)resp.StatusCode, body);
+                    throw BuildDarajaGatewayException("Daraja OAuth authentication", (int)resp.StatusCode, body);
+                }
 
-            if (string.IsNullOrWhiteSpace(accessToken))
-                throw new ExternalGatewayException($"Daraja OAuth response did not include access_token: {body}", (int)resp.StatusCode);
+                using var doc = JsonDocument.Parse(body);
+                var root = doc.RootElement;
+                var accessToken = GetJsonString(root, "access_token");
+                var expiresInStr = GetJsonString(root, "expires_in");
 
-            var expiresSeconds = int.TryParse(expiresInStr, out var secs) && secs > 120 ? secs - 60 : 3000;
-            _cachedToken = accessToken;
-            _tokenExpiresAtUtc = DateTimeOffset.UtcNow.AddSeconds(expiresSeconds);
+                if (string.IsNullOrWhiteSpace(accessToken))
+                    throw new ExternalGatewayException($"Daraja OAuth response did not include access_token: {body}", (int)resp.StatusCode);
 
-            return (_cachedToken, _tokenExpiresAtUtc);
+                var expiresSeconds = int.TryParse(expiresInStr, out var secs) && secs > 120 ? secs - 60 : 3000;
+                _cachedToken = accessToken;
+                _tokenExpiresAtUtc = DateTimeOffset.UtcNow.AddSeconds(expiresSeconds);
+
+                return (_cachedToken, _tokenExpiresAtUtc);
+            }
         }
         finally
         {

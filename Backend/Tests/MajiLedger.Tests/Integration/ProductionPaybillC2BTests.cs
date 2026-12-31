@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json;
 using FluentAssertions;
 using MajiLedger.Application.Common.Interfaces;
 using MajiLedger.Application.Features.AdminControl;
@@ -12,7 +13,12 @@ using MajiLedger.Application.Services;
 using MajiLedger.Domain.Entities;
 using MajiLedger.Domain.Enums;
 using MajiLedger.Infrastructure.Persistence;
+using MajiLedger.WebAPI.Controllers;
+using MajiLedger.WebAPI.Services;
+using MediatR;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
 
 namespace MajiLedger.Tests.Integration;
@@ -275,5 +281,65 @@ public class ProductionPaybillC2BTests
         var tenantDash = await new GetTenantPortalDashboardHandler(db, new TestUser("Tenant", tenantId: tenant.Id))
             .Handle(new GetTenantPortalDashboardQuery(), CancellationToken.None);
         tenantDash.RecentWaterPurchases.Should().ContainSingle(p => p.Amount == 250m);
+    }
+
+    private sealed class CapturingWebhookQueue : IPaymentWebhookQueue
+    {
+        public List<QueuedC2BWebhook> Items { get; } = [];
+        public ValueTask EnqueueC2BAsync(QueuedC2BWebhook webhook)
+        {
+            Items.Add(webhook);
+            return ValueTask.CompletedTask;
+        }
+    }
+
+    private sealed class ThrowingSender : ISender
+    {
+        public Task<TResponse> Send<TResponse>(IRequest<TResponse> request, CancellationToken cancellationToken = default)
+            => throw new InvalidOperationException("Controller should not block synchronously on C2B confirmation when queue is registered.");
+        public Task Send<TRequest>(TRequest request, CancellationToken cancellationToken = default) where TRequest : IRequest
+            => throw new InvalidOperationException("Controller should not block synchronously on C2B confirmation when queue is registered.");
+        public Task<object?> Send(object request, CancellationToken cancellationToken = default)
+            => throw new InvalidOperationException("Controller should not block synchronously on C2B confirmation when queue is registered.");
+        public IAsyncEnumerable<TResponse> CreateStream<TResponse>(IStreamRequest<TResponse> request, CancellationToken cancellationToken = default)
+            => throw new NotImplementedException();
+        public IAsyncEnumerable<object?> CreateStream(object request, CancellationToken cancellationToken = default)
+            => throw new NotImplementedException();
+    }
+
+    [Fact]
+    public async Task PaymentsController_DarajaC2BConfirmation_ShouldEnqueueAndAckImmediately()
+    {
+        await using var db = CreateDb();
+        var queue = new CapturingWebhookQueue();
+        var controller = new PaymentsController(
+            new ThrowingSender(),
+            db,
+            NullLogger<PaymentsController>.Instance,
+            darajaManagement: null,
+            webhookQueue: queue);
+
+        var payload = JsonSerializer.Deserialize<JsonElement>("""
+        {
+          "TransID": "UL99FAST1",
+          "BusinessShortCode": "7104785",
+          "BillRefNumber": "0152110203170",
+          "TransAmount": "150.00",
+          "TransTime": "20261231130000",
+          "MSISDN": "254721792633",
+          "FirstName": "EVAN"
+        }
+        """);
+
+        var result = await controller.DarajaC2BConfirmation(payload, CancellationToken.None) as OkObjectResult;
+        result.Should().NotBeNull();
+        JsonSerializer.Serialize(result!.Value).Should().Contain("\"ResultCode\":0");
+
+        queue.Items.Should().ContainSingle();
+        queue.Items[0].TransId.Should().Be("UL99FAST1");
+        queue.Items[0].ShortCode.Should().Be("7104785");
+        queue.Items[0].BillRefNumber.Should().Be("0152110203170");
+        queue.Items[0].Amount.Should().Be(150m);
+        queue.Items[0].RawMsisdn.Should().Be("254721792633");
     }
 }

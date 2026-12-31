@@ -1,9 +1,11 @@
+using System.Diagnostics;
 using System.Text.Json;
 using MajiLedger.Application.Common.Exceptions;
 using MajiLedger.Application.Common.Interfaces;
 using MajiLedger.Domain.Entities;
 using MajiLedger.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 
 namespace MajiLedger.Application.Services;
 
@@ -11,7 +13,8 @@ public class PaymentFulfillmentService(
     IApplicationDbContext db,
     ITariffCalculatorService tariffCalculator,
     IStsTokenService stsTokenService,
-    ISmsGatewayService smsGateway) : IPaymentFulfillmentService
+    ISmsGatewayService smsGateway,
+    ILogger<PaymentFulfillmentService>? logger = null) : IPaymentFulfillmentService
 {
     public async Task<WaterPurchase> ProcessConfirmedPaymentAsync(
         PaymentAttempt attempt,
@@ -20,6 +23,7 @@ public class PaymentFulfillmentService(
         DateTime paidAt,
         CancellationToken ct = default)
     {
+        var totalSw = Stopwatch.StartNew();
         // 1. Idempotency Check: Does a payment with this ProviderRef or PaymentAttemptId already exist?
         var existingPayment = await db.Payments
             .Include(p => p.WaterPurchase)
@@ -137,6 +141,7 @@ public class PaymentFulfillmentService(
                 var matches = await db.Tenants
                     .AsNoTracking()
                     .Where(t => !t.IsDeleted && t.PhoneNumber.Contains(suffix))
+                    .OrderBy(t => t.Id)
                     .Select(t => (Guid?)t.Id)
                     .Take(2)
                     .ToListAsync(ct);
@@ -256,7 +261,9 @@ public class PaymentFulfillmentService(
 
         try
         {
+            var stsSw = Stopwatch.StartNew();
             var stsToken = await stsTokenService.GenerateTokenAsync(meter.MeterNumber, unitsCalculated, ct);
+            stsSw.Stop();
             var stsResponsePayload = JsonSerializer.Serialize(new
             {
                 token = stsToken,
@@ -273,7 +280,6 @@ public class PaymentFulfillmentService(
 
             purchase.MarkTokenIssued();
             wtx?.SetTokenGenerated(stsToken);
-            await db.SaveChangesAsync(ct);
 
             // 7. SMS Delivery
             if (!string.IsNullOrWhiteSpace(attempt.CustomerPhone))
@@ -283,22 +289,41 @@ public class PaymentFulfillmentService(
                 db.SmsDeliveryRecords.Add(smsRecord);
                 await db.SaveChangesAsync(ct);
 
+                var smsSw = Stopwatch.StartNew();
                 try
                 {
                     var gatewayRef = await smsGateway.SendSmsAsync(attempt.CustomerPhone, message, ct);
+                    smsSw.Stop();
                     smsRecord.MarkSent(gatewayRef);
                     smsRecord.MarkDelivered();
                     waterToken.MarkDelivered();
                     wtx?.SetTokenDelivered();
                     await db.SaveChangesAsync(ct);
+
+                    totalSw.Stop();
+                    logger?.LogInformation(
+                        "Payment fulfillment complete: Meter={Meter}, Ref={Ref}, StsMs={StsMs}, SmsMs={SmsMs}, TotalMs={TotalMs}",
+                        meter.MeterNumber, providerRef, stsSw.ElapsedMilliseconds, smsSw.ElapsedMilliseconds, totalSw.ElapsedMilliseconds);
                 }
-                catch (Exception)
+                catch (Exception ex)
                 {
+                    smsSw.Stop();
+                    logger?.LogWarning(ex,
+                        "SMS delivery failed after token issuance: Meter={Meter}, Ref={Ref}, StsMs={StsMs}, SmsMs={SmsMs}",
+                        meter.MeterNumber, providerRef, stsSw.ElapsedMilliseconds, smsSw.ElapsedMilliseconds);
                     // SMS delivery failed, but token issuance remains confirmed and valid
                     smsRecord.MarkFailed();
                     waterToken.MarkDeliveryFailed();
                     await db.SaveChangesAsync(ct);
                 }
+            }
+            else
+            {
+                await db.SaveChangesAsync(ct);
+                totalSw.Stop();
+                logger?.LogInformation(
+                    "Payment fulfillment complete (no phone for SMS): Meter={Meter}, Ref={Ref}, StsMs={StsMs}, TotalMs={TotalMs}",
+                    meter.MeterNumber, providerRef, stsSw.ElapsedMilliseconds, totalSw.ElapsedMilliseconds);
             }
         }
         catch (Exception ex)

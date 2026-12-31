@@ -42,6 +42,17 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<MajiLedger.Application.Common.Interfaces.ICurrentUserService,
     MajiLedger.WebAPI.Services.CurrentUserService>();
 
+builder.Services.Configure<HostOptions>(options =>
+{
+    options.ShutdownTimeout = TimeSpan.FromSeconds(25);
+});
+builder.Services.AddSingleton<MajiLedger.WebAPI.Services.PaymentWebhookBackgroundService>();
+builder.Services.AddSingleton<MajiLedger.WebAPI.Services.IPaymentWebhookQueue>(sp =>
+    sp.GetRequiredService<MajiLedger.WebAPI.Services.PaymentWebhookBackgroundService>());
+builder.Services.AddHostedService(sp =>
+    sp.GetRequiredService<MajiLedger.WebAPI.Services.PaymentWebhookBackgroundService>());
+builder.Services.AddHostedService<MajiLedger.WebAPI.Services.StartupWarmupHostedService>();
+
 // ────────────────────────────────────────────
 // 3.  Authentication & JWT
 // ────────────────────────────────────────────

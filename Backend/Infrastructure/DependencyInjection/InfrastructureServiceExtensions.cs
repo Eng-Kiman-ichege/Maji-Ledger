@@ -34,6 +34,7 @@ public static class InfrastructureServiceExtensions
             services.AddDbContext<MajiLedgerDbContext>(options =>
                 options.UseNpgsql(npgsqlConnStr, npgsqlOptions =>
                 {
+                    npgsqlOptions.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery);
                     npgsqlOptions.EnableRetryOnFailure(
                         maxRetryCount: 5,
                         maxRetryDelay: TimeSpan.FromSeconds(15),
@@ -45,6 +46,7 @@ public static class InfrastructureServiceExtensions
             services.AddDbContext<MajiLedgerDbContext>(options =>
                 options.UseSqlServer(rawConnectionString, sqlOptions =>
                 {
+                    sqlOptions.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery);
                     sqlOptions.EnableRetryOnFailure(
                         maxRetryCount: 5,
                         maxRetryDelay: TimeSpan.FromSeconds(30),
@@ -64,6 +66,13 @@ public static class InfrastructureServiceExtensions
             configuration,
             sp.GetRequiredService<ILogger<Security.KenyaIdentityVerificationService>>(),
             new HttpClient { Timeout = TimeSpan.FromSeconds(15) }));
+
+        static SocketsHttpHandler CreateResilientHttpHandler() => new()
+        {
+            PooledConnectionLifetime = TimeSpan.FromMinutes(2),
+            PooledConnectionIdleTimeout = TimeSpan.FromMinutes(1),
+            ConnectTimeout = TimeSpan.FromSeconds(5)
+        };
 
         // ── 1. STS Vending Water API ──
         var stsSection = configuration.GetSection(Services.StsVendingOptions.SectionName);
@@ -85,7 +94,7 @@ public static class InfrastructureServiceExtensions
         services.AddSingleton(Options.Create(stsOptions));
         if (stsEnabled && !string.IsNullOrWhiteSpace(stsBaseUrl))
         {
-            var stsHttp = new HttpClient
+            var stsHttp = new HttpClient(CreateResilientHttpHandler())
             {
                 BaseAddress = new Uri(stsBaseUrl.TrimEnd('/') + "/"),
                 Timeout = TimeSpan.FromSeconds(Math.Max(5, stsOptions.TimeoutSeconds))
@@ -127,7 +136,7 @@ public static class InfrastructureServiceExtensions
         services.AddSingleton(Options.Create(darajaOptions));
         if (darajaEnabled)
         {
-            var darajaHttp = new HttpClient
+            var darajaHttp = new HttpClient(CreateResilientHttpHandler())
             {
                 BaseAddress = new Uri(darajaOptions.ResolveBaseUrl() + "/"),
                 Timeout = TimeSpan.FromSeconds(Math.Max(5, darajaOptions.TimeoutSeconds))
@@ -164,7 +173,7 @@ public static class InfrastructureServiceExtensions
         services.AddSingleton(Options.Create(smsOptions));
         if (smsEnabled)
         {
-            var smsHttp = new HttpClient
+            var smsHttp = new HttpClient(CreateResilientHttpHandler())
             {
                 Timeout = TimeSpan.FromSeconds(Math.Max(5, smsOptions.TimeoutSeconds))
             };

@@ -1,9 +1,11 @@
+using System.Diagnostics;
 using System.Globalization;
 using System.Text.Json;
 using MajiLedger.Application.Common.Interfaces;
 using MajiLedger.Application.Features.Payments;
 using MajiLedger.Application.Features.SmsWallet;
 using MajiLedger.Domain.Enums;
+using MajiLedger.WebAPI.Services;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -19,7 +21,8 @@ public class PaymentsController(
     ISender sender,
     IApplicationDbContext db,
     ILogger<PaymentsController> logger,
-    IDarajaManagementService? darajaManagement = null) : ControllerBase
+    IDarajaManagementService? darajaManagement = null,
+    IPaymentWebhookQueue? webhookQueue = null) : ControllerBase
 {
     /// <summary>
     /// Scan-to-Pay public landing page endpoint.
@@ -135,6 +138,7 @@ public class PaymentsController(
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<IActionResult> DarajaStkCallback([FromBody] JsonElement payload, CancellationToken ct)
     {
+        var sw = Stopwatch.StartNew();
         try
         {
             if (!payload.TryGetProperty("Body", out var body) || !body.TryGetProperty("stkCallback", out var stk))
@@ -154,16 +158,20 @@ public class PaymentsController(
                 return Ok(new { ResultCode = 0, ResultDesc = "Accepted" });
             }
 
+            // Decouple fulfillment from HTTP socket aborts so slow downstream API calls never cancel token/SMS dispatch
+            using var fulfillmentCts = new CancellationTokenSource(TimeSpan.FromSeconds(50));
+            var runToken = fulfillmentCts.Token;
+
             if (resultCode != 0)
             {
-                if (await db.SmsWalletTransactions.AsNoTracking().AnyAsync(t => t.ExternalCheckoutId == checkoutId && t.Status == "Pending", ct))
+                if (await db.SmsWalletTransactions.AsNoTracking().AnyAsync(t => t.ExternalCheckoutId == checkoutId && t.Status == "Pending", runToken))
                 {
                     await sender.Send(new ConfirmSmsWalletTopUpCallbackCommand(
                         CheckoutId: checkoutId,
                         ReceiptRef: $"DARAJA-FAIL-{checkoutId}",
                         AmountConfirmed: 0m,
                         Succeeded: false,
-                        FailureReason: resultDesc ?? $"Daraja error code {resultCode}"), ct);
+                        FailureReason: resultDesc ?? $"Daraja error code {resultCode}"), runToken);
                 }
                 else
                 {
@@ -173,9 +181,11 @@ public class PaymentsController(
                         AmountConfirmed: 0m,
                         PaidAt: DateTime.UtcNow,
                         Succeeded: false,
-                        FailureReason: resultDesc ?? $"Daraja error code {resultCode}"), ct);
+                        FailureReason: resultDesc ?? $"Daraja error code {resultCode}"), runToken);
                 }
 
+                logger.LogInformation("Daraja STK failure callback processed: CheckoutID={CheckoutId}, Code={Code}, ElapsedMs={ElapsedMs}",
+                    checkoutId, resultCode, sw.ElapsedMilliseconds);
                 return Ok(new { ResultCode = 0, ResultDesc = "Accepted" });
             }
 
@@ -216,18 +226,18 @@ public class PaymentsController(
 
             if (amount <= 0)
             {
-                var attempt = await db.PaymentAttempts.FirstOrDefaultAsync(a => a.ProviderCheckoutId == checkoutId, ct);
+                var attempt = await db.PaymentAttempts.FirstOrDefaultAsync(a => a.ProviderCheckoutId == checkoutId, runToken);
                 if (attempt != null) amount = attempt.RequestedAmount;
             }
 
-            if (await db.SmsWalletTransactions.AsNoTracking().AnyAsync(t => t.ExternalCheckoutId == checkoutId && t.Status == "Pending", ct))
+            if (await db.SmsWalletTransactions.AsNoTracking().AnyAsync(t => t.ExternalCheckoutId == checkoutId && t.Status == "Pending", runToken))
             {
                 await sender.Send(new ConfirmSmsWalletTopUpCallbackCommand(
                     CheckoutId: checkoutId,
                     ReceiptRef: receipt,
                     AmountConfirmed: amount,
                     Succeeded: true,
-                    FailureReason: null), ct);
+                    FailureReason: null), runToken);
             }
             else
             {
@@ -237,12 +247,15 @@ public class PaymentsController(
                     AmountConfirmed: amount,
                     PaidAt: paidAt,
                     Succeeded: true,
-                    FailureReason: null), ct);
+                    FailureReason: null), runToken);
             }
+
+            logger.LogInformation("Daraja STK callback completed: CheckoutID={CheckoutId}, Receipt={Receipt}, ElapsedMs={ElapsedMs}",
+                checkoutId, receipt, sw.ElapsedMilliseconds);
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Error processing Daraja STK callback payload.");
+            logger.LogError(ex, "Error processing Daraja STK callback payload after {ElapsedMs}ms.", sw.ElapsedMilliseconds);
         }
 
         return Ok(new { ResultCode = 0, ResultDesc = "Accepted" });
@@ -332,33 +345,41 @@ public class PaymentsController(
 
             if (amount > 0 && !string.IsNullOrWhiteSpace(billRef) && !string.IsNullOrWhiteSpace(shortCode))
             {
-                var msisdnTrim = (msisdn ?? string.Empty).Trim();
-                var msisdnKind = msisdnTrim.Length == 64 && msisdnTrim.All(Uri.IsHexDigit)
-                    ? "sha256"
-                    : msisdnTrim.Contains('*')
-                        ? "masked"
-                        : string.IsNullOrWhiteSpace(msisdnTrim)
-                            ? "empty"
-                            : "plain";
+                var trimmedPayer = string.IsNullOrWhiteSpace(payerName) ? null : payerName;
 
-                var resolvedPhone = await C2BPhoneResolver.ResolveRecipientPhoneAsync(db, msisdn, billRef, ct);
-                logger.LogInformation(
-                    "Daraja C2B Confirmation received: TransID={TransID}, ShortCode={ShortCode}, BillRef={BillRef}, Amount={Amount}, MsisdnKind={MsisdnKind}, ResolvedPhone={HasPhone}",
-                    transId, shortCode, billRef, amount, msisdnKind, !string.IsNullOrWhiteSpace(resolvedPhone));
+                if (webhookQueue != null)
+                {
+                    await webhookQueue.EnqueueC2BAsync(new QueuedC2BWebhook(
+                        ShortCode: shortCode,
+                        BillRefNumber: billRef,
+                        TransId: transId,
+                        Amount: amount,
+                        RawMsisdn: msisdn,
+                        PaidAtUtc: paidAt,
+                        PayerName: trimmedPayer));
 
-                var result = await sender.Send(new ProcessC2BPaybillPaymentCommand(
-                    BusinessShortCode: shortCode,
-                    BillRefNumber: billRef,
-                    ProviderRef: transId,
-                    Amount: amount,
-                    CustomerPhone: resolvedPhone,
-                    PaidAt: paidAt,
-                    PayerName: string.IsNullOrWhiteSpace(payerName) ? null : payerName,
-                    Channel: PaymentChannel.MpesaPaybill), ct);
+                    logger.LogInformation(
+                        "Daraja C2B Confirmation queued immediately: TransID={TransID}, ShortCode={ShortCode}, BillRef={BillRef}, Amount={Amount}",
+                        transId, shortCode, billRef, amount);
+                }
+                else
+                {
+                    using var fulfillmentCts = new CancellationTokenSource(TimeSpan.FromSeconds(50));
+                    var resolvedPhone = await C2BPhoneResolver.ResolveRecipientPhoneAsync(db, msisdn, billRef, fulfillmentCts.Token);
+                    var result = await sender.Send(new ProcessC2BPaybillPaymentCommand(
+                        BusinessShortCode: shortCode,
+                        BillRefNumber: billRef,
+                        ProviderRef: transId,
+                        Amount: amount,
+                        CustomerPhone: resolvedPhone,
+                        PaidAt: paidAt,
+                        PayerName: trimmedPayer,
+                        Channel: PaymentChannel.MpesaPaybill), fulfillmentCts.Token);
 
-                logger.LogInformation(
-                    "Daraja C2B Confirmation processed: TransID={TransID}, MatchedKind={Kind}, Ref={Ref}, TokenIssued={HasToken}, Units={Units}",
-                    transId, result.MatchedKind, result.Reference, !string.IsNullOrWhiteSpace(result.WaterToken), result.UnitsIssued);
+                    logger.LogInformation(
+                        "Daraja C2B Confirmation processed: TransID={TransID}, MatchedKind={Kind}, Ref={Ref}, TokenIssued={HasToken}, Units={Units}",
+                        transId, result.MatchedKind, result.Reference, !string.IsNullOrWhiteSpace(result.WaterToken), result.UnitsIssued);
+                }
             }
         }
         catch (Exception ex)
@@ -391,17 +412,18 @@ public class PaymentsController(
             var queryResult = await darajaManagement.QueryStkPushStatusAsync(attempt.ProviderCheckoutId, ct);
             if (queryResult.IsCompleted)
             {
+                using var fulfillmentCts = new CancellationTokenSource(TimeSpan.FromSeconds(50));
                 await sender.Send(new ConfirmPaymentCommand(
                     ProviderCheckoutId: attempt.ProviderCheckoutId,
                     ProviderRef: $"STK-{attempt.ProviderCheckoutId}",
                     AmountConfirmed: attempt.RequestedAmount,
                     PaidAt: DateTime.UtcNow,
                     Succeeded: queryResult.Succeeded,
-                    FailureReason: queryResult.Succeeded ? null : (queryResult.ResultDescription ?? "M-Pesa transaction declined")), ct);
+                    FailureReason: queryResult.Succeeded ? null : (queryResult.ResultDescription ?? "M-Pesa transaction declined")), fulfillmentCts.Token);
             }
         }
 
-        var updated = await sender.Send(new GetPaymentAttemptQuery(attemptId), ct);
+        var updated = await sender.Send(new GetPaymentAttemptQuery(attemptId), CancellationToken.None);
         return Ok(updated);
     }
 

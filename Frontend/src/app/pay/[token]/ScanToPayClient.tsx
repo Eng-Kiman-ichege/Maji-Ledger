@@ -68,11 +68,11 @@ export default function ScanToPayClient({ token }: Props) {
 
     let pollTimer: NodeJS.Timeout;
     let pollCount = 0;
-    const maxPolls = 60; // 2 minutes (every 2s)
+    const maxPolls = 80; // 2 minutes (every 1.5s)
 
     const checkStatus = async () => {
       try {
-        const useSync = pollCount > 0 && pollCount % 4 === 0;
+        const useSync = pollCount >= 2 && pollCount % 2 === 0;
         const attempt = useSync
           ? await api.post<PaymentAttemptDto>(`/api/v1/payments/attempts/${attemptId}/sync-stk`, {})
           : await api.get<PaymentAttemptDto>(`/api/v1/payments/attempts/${attemptId}`);
@@ -89,7 +89,7 @@ export default function ScanToPayClient({ token }: Props) {
 
         pollCount++;
         if (pollCount < maxPolls) {
-          pollTimer = setTimeout(checkStatus, 2000);
+          pollTimer = setTimeout(checkStatus, 1500);
         } else {
           setErrorMessage("Payment confirmation timed out. If you authorized the payment, please check your SMS for the water token.");
           setStep("failed");
@@ -97,12 +97,12 @@ export default function ScanToPayClient({ token }: Props) {
       } catch {
         pollCount++;
         if (pollCount < maxPolls) {
-          pollTimer = setTimeout(checkStatus, 2500);
+          pollTimer = setTimeout(checkStatus, 2000);
         }
       }
     };
 
-    pollTimer = setTimeout(checkStatus, 2000);
+    pollTimer = setTimeout(checkStatus, 1500);
     return () => clearTimeout(pollTimer);
   }, [step, attemptId]);
 
