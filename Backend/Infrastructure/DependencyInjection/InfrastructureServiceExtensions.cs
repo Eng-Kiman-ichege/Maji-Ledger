@@ -293,7 +293,7 @@ public static class InfrastructureServiceExtensions
 
         var darajaEnabled = bool.TryParse(configuration["MpesaDaraja:Enabled"], out var dEnabled) && dEnabled;
         var liveShortCode = (configuration["MpesaDaraja:BusinessShortCode"] ?? configuration["MpesaDaraja:C2BShortCode"])?.Trim();
-        var expectedMarker = $"Phase3_20261231_{(darajaEnabled && !string.IsNullOrWhiteSpace(liveShortCode) ? liveShortCode : "default")}";
+        var expectedMarker = $"Phase3_20261231_v2_{(darajaEnabled && !string.IsNullOrWhiteSpace(liveShortCode) ? liveShortCode : "default")}";
 
         var rawConnStr = configuration.GetConnectionString("PropertyLedgerDb")
             ?? configuration.GetConnectionString("MajiLedgerDb")

@@ -1006,6 +1006,84 @@ public static class PostgresSchemaSynchronizer
             );
             CREATE INDEX IF NOT EXISTS "IX_MooveinnEnquiries_Listing_Status" ON "MooveinnEnquiries" ("ListingId", "Status");
             CREATE INDEX IF NOT EXISTS "IX_MooveinnEnquiries_PropertyId" ON "MooveinnEnquiries" ("PropertyId");
+
+            -- Allow WaterTransactions for direct / unassigned meters and backfill any prior confirmed M-Pesa payments missing a ledger row
+            ALTER TABLE "WaterTransactions"
+                ALTER COLUMN "PropertyId" DROP NOT NULL,
+                ALTER COLUMN "UnitId" DROP NOT NULL;
+
+            INSERT INTO "WaterTransactions" (
+                "Id",
+                "TransactionReference",
+                "PropertyId",
+                "UnitId",
+                "WaterMeterId",
+                "TenantId",
+                "Amount",
+                "UnitsPurchased",
+                "UnitPrice",
+                "PaymentMethod",
+                "ExternalTransactionReference",
+                "PhoneNumber",
+                "TransactionDate",
+                "PaymentStatus",
+                "TokenStatus",
+                "TokenValue",
+                "FailureReason",
+                "Notes",
+                "CreatedAt",
+                "UpdatedAt"
+            )
+            SELECT
+                md5('backfill-wtx-' || p."Id"::text)::uuid,
+                'WTX-' || to_char(p."PaidAt", 'YYYYMM') || '-' || UPPER(SUBSTRING(REPLACE(p."Id"::text, '-', ''), 1, 8)),
+                a."PropertyId",
+                m."CurrentApartmentId",
+                m."Id",
+                (
+                    SELECT tn."TenantId"
+                    FROM "Tenancies" tn
+                    WHERE tn."ApartmentId" = m."CurrentApartmentId"
+                      AND tn."Status" = 'Active'
+                    LIMIT 1
+                ),
+                p."AmountConfirmed",
+                COALESCE(wp."UnitsCalculated", 0),
+                CASE
+                    WHEN COALESCE(wp."UnitsCalculated", 0) > 0 THEN ROUND(p."AmountConfirmed" / wp."UnitsCalculated", 2)
+                    ELSE p."AmountConfirmed"
+                END,
+                CASE
+                    WHEN pa."Channel" = 'AirtelPaybill' THEN 'AirtelMoney'
+                    ELSE 'Mpesa'
+                END,
+                p."ProviderRef",
+                pa."CustomerPhone",
+                p."PaidAt",
+                'Confirmed',
+                CASE
+                    WHEN wt."Id" IS NOT NULL AND wt."Status" = 'Delivered' THEN 'Delivered'
+                    WHEN wt."Id" IS NOT NULL AND wt."Status" = 'Issued' THEN 'Generated'
+                    WHEN wp."Status" = 'TokenFailed' THEN 'Failed'
+                    ELSE 'Pending'
+                END,
+                wt."StsToken",
+                NULL,
+                'Backfilled from confirmed payment',
+                p."PaidAt",
+                NULL
+            FROM "Payments" p
+            INNER JOIN "PaymentAttempts" pa ON pa."Id" = p."PaymentAttemptId"
+            INNER JOIN "Meters" m ON m."Id" = pa."MeterId"
+            LEFT JOIN "WaterPurchases" wp ON wp."PaymentId" = p."Id"
+            LEFT JOIN "WaterTokens" wt ON wt."WaterPurchaseId" = wp."Id"
+            LEFT JOIN "Apartments" a ON a."Id" = m."CurrentApartmentId"
+            WHERE NOT EXISTS (
+                SELECT 1
+                FROM "WaterTransactions" w
+                WHERE w."ExternalTransactionReference" = p."ProviderRef"
+            )
+            ON CONFLICT DO NOTHING;
             """;
 
         await db.Database.ExecuteSqlRawAsync(ddl, ct);

@@ -62,7 +62,7 @@ public class GetWaterReconciliationSummaryQueryHandler(
         else if (currentUser.Role == "Owner")
         {
             var allowed = currentUser.AuthorizedPropertyIds;
-            query = query.Where(t => allowed.Contains(t.PropertyId));
+            query = query.Where(t => t.PropertyId.HasValue && allowed.Contains(t.PropertyId.Value));
         }
 
         if (request.FromDate.HasValue)
@@ -86,30 +86,7 @@ public class GetWaterReconciliationSummaryQueryHandler(
                         (t.PaymentStatus == WaterTransactionPaymentStatus.Confirmed && t.TokenStatus != WaterTransactionTokenStatus.Delivered))
             .OrderByDescending(t => t.TransactionDate)
             .Take(25)
-            .Select(t => new WaterTransactionDto(
-                t.Id,
-                t.TransactionReference,
-                t.PropertyId,
-                t.Property.Name,
-                t.UnitId,
-                t.Unit.UnitNumber,
-                t.WaterMeterId,
-                t.WaterMeter.MeterNumber,
-                t.TenantId,
-                t.Tenant?.FullName,
-                t.Amount,
-                t.UnitsPurchased,
-                t.UnitPrice,
-                t.PaymentMethod,
-                t.ExternalTransactionReference,
-                t.PhoneNumber,
-                t.TransactionDate,
-                t.PaymentStatus,
-                t.TokenStatus,
-                t.TokenValue,
-                t.FailureReason,
-                t.Notes,
-                t.CreatedAt))
+            .Select(WaterTransactionMapper.ToDto)
             .ToList();
 
         return new WaterReconciliationSummaryDto(
@@ -151,34 +128,16 @@ public class LookupProviderReferenceQueryHandler(
             return new ProviderLookupResultDto(false, refCode, null, $"No water transaction found with provider reference '{refCode}'.");
         }
 
-        if (!currentUser.HasPropertyAccess(t.PropertyId))
+        if (t.PropertyId.HasValue)
+        {
+            if (!currentUser.HasPropertyAccess(t.PropertyId.Value))
+                throw new ForbiddenException("You do not have permission to view transactions for this property.");
+        }
+        else if (currentUser.Role == "Owner")
+        {
             throw new ForbiddenException("You do not have permission to view transactions for this property.");
+        }
 
-        var dto = new WaterTransactionDto(
-            t.Id,
-            t.TransactionReference,
-            t.PropertyId,
-            t.Property.Name,
-            t.UnitId,
-            t.Unit.UnitNumber,
-            t.WaterMeterId,
-            t.WaterMeter.MeterNumber,
-            t.TenantId,
-            t.Tenant?.FullName,
-            t.Amount,
-            t.UnitsPurchased,
-            t.UnitPrice,
-            t.PaymentMethod,
-            t.ExternalTransactionReference,
-            t.PhoneNumber,
-            t.TransactionDate,
-            t.PaymentStatus,
-            t.TokenStatus,
-            t.TokenValue,
-            t.FailureReason,
-            t.Notes,
-            t.CreatedAt);
-
-        return new ProviderLookupResultDto(true, refCode, dto, null);
+        return new ProviderLookupResultDto(true, refCode, WaterTransactionMapper.ToDto(t), null);
     }
 }

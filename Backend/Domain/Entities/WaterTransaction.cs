@@ -10,8 +10,8 @@ namespace MajiLedger.Domain.Entities;
 public class WaterTransaction : BaseEntity
 {
     public string TransactionReference { get; private set; } = default!;
-    public Guid PropertyId { get; private set; }
-    public Guid UnitId { get; private set; }
+    public Guid? PropertyId { get; private set; }
+    public Guid? UnitId { get; private set; }
     public Guid WaterMeterId { get; private set; }
     public Guid? TenantId { get; private set; }
     public decimal Amount { get; private set; }
@@ -28,8 +28,8 @@ public class WaterTransaction : BaseEntity
     public string? Notes { get; private set; }
 
     // Navigations
-    public Property Property { get; private set; } = default!;
-    public Apartment Unit { get; private set; } = default!;
+    public Property? Property { get; private set; }
+    public Apartment? Unit { get; private set; }
     public Meter WaterMeter { get; private set; } = default!;
     public Tenant? Tenant { get; private set; }
 
@@ -37,8 +37,8 @@ public class WaterTransaction : BaseEntity
 
     public static WaterTransaction Create(
         string transactionReference,
-        Guid propertyId,
-        Guid unitId,
+        Guid? propertyId,
+        Guid? unitId,
         Guid waterMeterId,
         decimal amount,
         decimal unitsPurchased,
@@ -75,6 +75,14 @@ public class WaterTransaction : BaseEntity
             TokenStatus = tokenStatus,
             Notes = notes
         };
+    }
+
+    public void AssignLocation(Guid? propertyId, Guid? unitId, Guid? tenantId = null)
+    {
+        if (propertyId.HasValue) PropertyId = propertyId;
+        if (unitId.HasValue) UnitId = unitId;
+        if (tenantId.HasValue) TenantId = tenantId;
+        MarkUpdated();
     }
 
     public void ConfirmPayment(string? externalRef = null)

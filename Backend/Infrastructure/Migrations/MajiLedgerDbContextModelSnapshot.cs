@@ -6020,7 +6020,7 @@ namespace MajiLedger.Infrastructure.Migrations
                         .HasMaxLength(30)
                         .HasColumnType("nvarchar(30)");
 
-                    b.Property<Guid>("PropertyId")
+                    b.Property<Guid?>("PropertyId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid?>("TenantId")
@@ -6043,7 +6043,7 @@ namespace MajiLedger.Infrastructure.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
-                    b.Property<Guid>("UnitId")
+                    b.Property<Guid?>("UnitId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<decimal>("UnitPrice")
@@ -7103,8 +7103,7 @@ namespace MajiLedger.Infrastructure.Migrations
                     b.HasOne("MajiLedger.Domain.Entities.Property", "Property")
                         .WithMany()
                         .HasForeignKey("PropertyId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("MajiLedger.Domain.Entities.Tenant", "Tenant")
                         .WithMany()
@@ -7114,8 +7113,7 @@ namespace MajiLedger.Infrastructure.Migrations
                     b.HasOne("MajiLedger.Domain.Entities.Apartment", "Unit")
                         .WithMany()
                         .HasForeignKey("UnitId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("MajiLedger.Domain.Entities.Meter", "WaterMeter")
                         .WithMany()

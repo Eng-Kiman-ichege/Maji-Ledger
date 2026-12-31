@@ -64,12 +64,19 @@ public class PaymentFulfillmentService(
             .FirstOrDefaultAsync(m => m.Id == attempt.MeterId, ct)
             ?? throw new NotFoundException(nameof(Meter), attempt.MeterId);
 
-        // Lookup priority: meter override -> property active tariff -> global active tariff
+        // Lookup priority: meter override -> apartment active tariff -> property active tariff -> global active tariff
         WaterTariff? tariff = meter.Tariff;
+        if ((tariff == null || !tariff.IsActive) && meter.CurrentApartmentId.HasValue)
+        {
+            tariff = meter.CurrentApartment?.Building?.Property?.Tariffs
+                .FirstOrDefault(t => t.ApartmentId == meter.CurrentApartmentId.Value && t.IsActive && (t.EffectiveTo == null || t.EffectiveTo > DateTime.UtcNow));
+        }
         if (tariff == null || !tariff.IsActive)
         {
             tariff = meter.CurrentApartment?.Building?.Property?.Tariffs
-                .FirstOrDefault(t => t.IsActive && (t.EffectiveTo == null || t.EffectiveTo > DateTime.UtcNow));
+                .FirstOrDefault(t => t.ApartmentId == null && t.IsActive && (t.EffectiveTo == null || t.EffectiveTo > DateTime.UtcNow))
+                ?? meter.CurrentApartment?.Building?.Property?.Tariffs
+                    .FirstOrDefault(t => t.IsActive && (t.EffectiveTo == null || t.EffectiveTo > DateTime.UtcNow));
         }
         if (tariff == null || !tariff.IsActive)
         {
@@ -107,16 +114,48 @@ public class PaymentFulfillmentService(
             await db.SaveChangesAsync(ct);
         }
 
-        // 5b. Synchronize WaterTransaction for the Water Ledger
-        var propId = meter.CurrentApartment?.Building?.PropertyId ?? Guid.Empty;
-        var unitId = meter.CurrentApartmentId ?? Guid.Empty;
+        // 5b. Synchronize WaterTransaction for the Water Ledger (including direct/unassigned meters)
+        Guid? propId = meter.CurrentApartment?.Building?.PropertyId ?? meter.CurrentApartment?.PropertyId;
+        Guid? unitId = meter.CurrentApartmentId;
+        Guid? tenantId = null;
+
+        if (unitId.HasValue && unitId.Value != Guid.Empty)
+        {
+            tenantId = await db.Tenancies
+                .AsNoTracking()
+                .Where(tn => tn.ApartmentId == unitId.Value && tn.Status == TenancyStatus.Active)
+                .Select(tn => (Guid?)tn.TenantId)
+                .FirstOrDefaultAsync(ct);
+        }
+
+        if (!tenantId.HasValue && !string.IsNullOrWhiteSpace(attempt.CustomerPhone))
+        {
+            var digits = new string(attempt.CustomerPhone.Where(char.IsDigit).ToArray());
+            if (digits.Length >= 9)
+            {
+                var suffix = digits[^9..];
+                var matches = await db.Tenants
+                    .AsNoTracking()
+                    .Where(t => !t.IsDeleted && t.PhoneNumber.Contains(suffix))
+                    .Select(t => (Guid?)t.Id)
+                    .Take(2)
+                    .ToListAsync(ct);
+                if (matches.Count == 1)
+                    tenantId = matches[0];
+            }
+        }
 
         var wtx = await db.WaterTransactions
             .FirstOrDefaultAsync(w => w.ExternalTransactionReference == providerRef, ct);
 
-        if (wtx == null && propId != Guid.Empty && unitId != Guid.Empty)
+        if (wtx == null)
         {
-            var txRef = $"WTX-{paidAt:yyyyMM}-{new Random().Next(10000, 99999)}";
+            var txRef = $"WTX-{paidAt:yyyyMM}-{payment.Id.ToString("N")[..8].ToUpperInvariant()}";
+            if (await db.WaterTransactions.AnyAsync(w => w.TransactionReference == txRef, ct))
+            {
+                txRef = $"WTX-{paidAt:yyyyMM}-{Guid.NewGuid().ToString("N")[..8].ToUpperInvariant()}";
+            }
+
             wtx = WaterTransaction.Create(
                 transactionReference: txRef,
                 propertyId: propId,
@@ -124,25 +163,55 @@ public class PaymentFulfillmentService(
                 waterMeterId: meter.Id,
                 amount: amountConfirmed,
                 unitsPurchased: unitsCalculated,
-                unitPrice: unitsCalculated > 0 ? Math.Round(amountConfirmed / unitsCalculated, 2) : 0,
+                unitPrice: unitsCalculated > 0 ? Math.Round(amountConfirmed / unitsCalculated, 2) : amountConfirmed,
                 paymentMethod: attempt.Channel == PaymentChannel.AirtelPaybill ? WaterPaymentMethod.AirtelMoney : WaterPaymentMethod.Mpesa,
                 phoneNumber: attempt.CustomerPhone,
                 transactionDate: paidAt,
+                tenantId: tenantId,
                 externalTransactionReference: providerRef,
                 paymentStatus: WaterTransactionPaymentStatus.Confirmed,
-                tokenStatus: WaterTransactionTokenStatus.Pending);
+                tokenStatus: purchase.WaterToken != null
+                    ? (purchase.WaterToken.Status == WaterTokenStatus.Delivered
+                        ? WaterTransactionTokenStatus.Delivered
+                        : WaterTransactionTokenStatus.Generated)
+                    : WaterTransactionTokenStatus.Pending);
+
+            if (purchase.WaterToken != null)
+            {
+                wtx.SetTokenGenerated(purchase.WaterToken.StsToken);
+                if (purchase.WaterToken.Status == WaterTokenStatus.Delivered)
+                    wtx.SetTokenDelivered();
+            }
 
             db.WaterTransactions.Add(wtx);
             await db.SaveChangesAsync(ct);
         }
+        else
+        {
+            if (wtx.PaymentStatus != WaterTransactionPaymentStatus.Confirmed)
+                wtx.ConfirmPayment(providerRef);
+            if ((!wtx.PropertyId.HasValue && propId.HasValue) ||
+                (!wtx.UnitId.HasValue && unitId.HasValue) ||
+                (!wtx.TenantId.HasValue && tenantId.HasValue))
+            {
+                wtx.AssignLocation(propId, unitId, tenantId);
+            }
+            if (purchase.WaterToken != null)
+            {
+                wtx.SetTokenGenerated(purchase.WaterToken.StsToken);
+                if (purchase.WaterToken.Status == WaterTokenStatus.Delivered)
+                    wtx.SetTokenDelivered();
+            }
+            await db.SaveChangesAsync(ct);
+        }
 
         // 5c. Record Water Commission Split (SpaceKC cut vs Landlord net share)
-        if (propId != Guid.Empty &&
+        if (propId.HasValue && propId.Value != Guid.Empty &&
             !await db.WaterCommissionEntries.AnyAsync(c => c.WaterPurchaseId == purchase.Id, ct))
         {
             var paySetting = await db.PropertyPaymentSettings
                 .AsNoTracking()
-                .FirstOrDefaultAsync(s => s.PropertyId == propId, ct);
+                .FirstOrDefaultAsync(s => s.PropertyId == propId.Value, ct);
 
             var propAccountId = paySetting?.AccountId ?? meter.CurrentApartment?.Building?.Property?.AccountId;
             var commModel = paySetting?.WaterCommissionModel ?? WaterCommissionModel.Percentage;
@@ -151,11 +220,11 @@ public class PaymentFulfillmentService(
             var unitLabel = meter.CurrentApartment?.UnitNumber ?? meter.MeterNumber;
 
             var commEntry = WaterCommissionEntry.CalculateAndCreate(
-                propId,
+                propId.Value,
                 propAccountId,
                 purchase.Id,
-                wtx?.Id,
-                unitId == Guid.Empty ? null : unitId,
+                wtx.Id,
+                unitId,
                 unitLabel,
                 providerRef,
                 amountConfirmed,

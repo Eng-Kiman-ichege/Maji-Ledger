@@ -300,7 +300,7 @@ export default function WaterReconciliationPage() {
                   </div>
                   <div>
                     <span style={{ color: "var(--ml-text-secondary)" }}>Meter: </span>
-                    <strong>{lookupResult.transaction.meterNumber}</strong> ({lookupResult.transaction.propertyName} Unit {lookupResult.transaction.unitNumber})
+                    <strong>{lookupResult.transaction.meterNumber}</strong> ({lookupResult.transaction.propertyName || "Direct / Unassigned"} {lookupResult.transaction.unitId ? `Unit ${lookupResult.transaction.unitNumber}` : "Unassigned Unit"})
                   </div>
                   <div>
                     <span style={{ color: "var(--ml-text-secondary)" }}>Phone: </span>
@@ -428,8 +428,10 @@ export default function WaterReconciliationPage() {
                       </div>
                     </td>
                     <td style={{ padding: "14px 16px" }}>
-                      <div style={{ fontWeight: 600 }}>{tx.propertyName}</div>
-                      <div style={{ fontSize: 12, color: "var(--ml-text-secondary)" }}>Unit {tx.unitNumber}</div>
+                      <div style={{ fontWeight: 600 }}>{tx.propertyName || "Direct / Unassigned"}</div>
+                      <div style={{ fontSize: 12, color: "var(--ml-text-secondary)" }}>
+                        {tx.unitId ? `Unit ${tx.unitNumber}` : "Unassigned Unit"}
+                      </div>
                     </td>
                     <td style={{ padding: "14px 16px", fontFamily: "monospace", fontWeight: 700 }}>
                       {tx.meterNumber}

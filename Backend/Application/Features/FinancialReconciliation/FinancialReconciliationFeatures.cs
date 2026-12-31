@@ -166,14 +166,25 @@ public class GetConsolidatedFinancialReportHandler : IRequestHandler<GetConsolid
         var confirmedRentPayments = await rentPaymentsQuery.CountAsync(p => p.PaymentStatus == RentPaymentStatus.Confirmed, ct);
         var failedRentPayments = await rentPaymentsQuery.CountAsync(p => p.PaymentStatus == RentPaymentStatus.Failed, ct);
 
-        // Water transactions
-        var waterTxQuery = _db.WaterTransactions.Where(w => w.TransactionDate >= req.From && w.TransactionDate <= req.To);
+        // Water transactions (confirmed WaterTransactions + unlinked direct STS vends)
+        var waterTxQuery = _db.WaterTransactions
+            .AsNoTracking()
+            .Where(w => w.PaymentStatus == WaterTransactionPaymentStatus.Confirmed
+                && w.TransactionDate >= req.From && w.TransactionDate <= req.To);
+        var stsLogQuery = _db.StsTokenLogs
+            .AsNoTracking()
+            .Where(l => l.WaterTransactionId == null && l.Status != "Failed" && l.Amount > 0
+                && l.IssuedAt >= req.From && l.IssuedAt <= req.To);
         if (req.PropertyId.HasValue)
+        {
             waterTxQuery = waterTxQuery.Where(w => w.PropertyId == req.PropertyId.Value);
+            stsLogQuery = stsLogQuery.Where(l => l.PropertyId == req.PropertyId.Value);
+        }
 
         var waterTransactions = await waterTxQuery.ToListAsync(ct);
-        var totalWaterRevenue = waterTransactions.Sum(w => w.Amount);
-        var totalUnitsVended = waterTransactions.Sum(w => w.UnitsPurchased);
+        var directStsLogs = await stsLogQuery.ToListAsync(ct);
+        var totalWaterRevenue = waterTransactions.Sum(w => w.Amount) + directStsLogs.Sum(l => l.Amount);
+        var totalUnitsVended = waterTransactions.Sum(w => w.UnitsPurchased) + directStsLogs.Sum(l => l.UnitsCalculated);
 
         // Maintenance expenses
         var maintQuery = _db.MaintenanceRequests
@@ -190,7 +201,7 @@ public class GetConsolidatedFinancialReportHandler : IRequestHandler<GetConsolid
             totalRentBilled, totalRentCollected, totalRentOutstanding,
             totalWaterRevenue, totalUnitsVended,
             totalMaintenanceExpense, netOperatingIncome,
-            confirmedRentPayments + waterTransactions.Count,
+            confirmedRentPayments + waterTransactions.Count + directStsLogs.Count,
             failedRentPayments);
     }
 }
@@ -243,7 +254,9 @@ public class ProcessReconciliationHandler : IRequestHandler<ProcessReconciliatio
         if (cmd.LedgerType == ReconciliationLedgerType.Water || cmd.LedgerType == ReconciliationLedgerType.Consolidated)
         {
             var waterTxs = await _db.WaterTransactions
-                .Where(wt => wt.TransactionDate >= cmd.PeriodFrom && wt.TransactionDate <= cmd.PeriodTo)
+                .AsNoTracking()
+                .Where(wt => wt.PaymentStatus == WaterTransactionPaymentStatus.Confirmed
+                    && wt.TransactionDate >= cmd.PeriodFrom && wt.TransactionDate <= cmd.PeriodTo)
                 .ToListAsync(ct);
 
             foreach (var wt in waterTxs)

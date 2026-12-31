@@ -689,9 +689,9 @@ export interface WaterMeterDetailDto extends WaterMeterDto {
 export interface WaterTransactionDto {
   id: string;
   transactionReference: string;
-  propertyId: string;
+  propertyId?: string | null;
   propertyName: string;
-  unitId: string;
+  unitId?: string | null;
   unitNumber: string;
   waterMeterId: string;
   meterNumber: string;

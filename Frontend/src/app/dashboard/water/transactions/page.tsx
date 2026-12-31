@@ -138,8 +138,11 @@ export default function WaterTransactionsPage() {
     );
   });
 
-  const totalRevenue = filtered.reduce((acc, t) => acc + (t.amount || 0), 0);
-  const totalVolume = filtered.reduce((acc, t) => acc + (t.unitsPurchased || 0), 0);
+  const revenueRows = paymentStatusFilter
+    ? filtered
+    : filtered.filter((t) => t.paymentStatus === "Confirmed");
+  const totalRevenue = revenueRows.reduce((acc, t) => acc + (t.amount || 0), 0);
+  const totalVolume = revenueRows.reduce((acc, t) => acc + (t.unitsPurchased || 0), 0);
   const confirmedCount = filtered.filter((t) => t.paymentStatus === "Confirmed").length;
   const pendingTokensCount = filtered.filter((t) => t.tokenStatus === "Pending").length;
   const failedTxCount = filtered.filter((t) => t.paymentStatus === "Failed").length;
@@ -461,8 +464,10 @@ export default function WaterTransactionsPage() {
                         </div>
                       </td>
                       <td style={{ padding: "14px 16px" }}>
-                        <div style={{ fontWeight: 600, color: "var(--ml-text-primary)" }}>{t.propertyName}</div>
-                        <div style={{ fontSize: 12, color: "var(--ml-accent-link)", fontWeight: 600 }}>Unit {t.unitNumber}</div>
+                        <div style={{ fontWeight: 600, color: "var(--ml-text-primary)" }}>{t.propertyName || "Direct / Unassigned"}</div>
+                        <div style={{ fontSize: 12, color: "var(--ml-accent-link)", fontWeight: 600 }}>
+                          {t.unitId ? `Unit ${t.unitNumber}` : "Unassigned Unit"}
+                        </div>
                       </td>
                       <td style={{ padding: "14px 16px" }}>
                         <span

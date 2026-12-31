@@ -329,13 +329,23 @@ public class RecordGeneratedStsTokenHandler(IApplicationDbContext db)
         var reference = $"STS-{now:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..6].ToUpperInvariant()}";
 
         Guid? waterTxId = null;
-        if (cmd.TokenKind == "Recharge" && meter != null && apt != null && prop != null && amount > 0)
+        if (cmd.TokenKind == "Recharge" && meter != null && amount > 0)
         {
-            var unitPrice = effectiveRate ?? (units > 0 ? Math.Round(amount / units, 2) : 0m);
+            Guid? tenantId = null;
+            if (apt != null)
+            {
+                tenantId = await db.Tenancies
+                    .AsNoTracking()
+                    .Where(tn => tn.ApartmentId == apt.Id && tn.Status == TenancyStatus.Active)
+                    .Select(tn => (Guid?)tn.TenantId)
+                    .FirstOrDefaultAsync(ct);
+            }
+
+            var unitPrice = effectiveRate ?? (units > 0 ? Math.Round(amount / units, 2) : amount);
             var tx = WaterTransaction.Create(
                 transactionReference: reference,
-                propertyId: prop.Id,
-                unitId: apt.Id,
+                propertyId: prop?.Id,
+                unitId: apt?.Id,
                 waterMeterId: meter.Id,
                 amount: amount,
                 unitsPurchased: units,
@@ -343,6 +353,7 @@ public class RecordGeneratedStsTokenHandler(IApplicationDbContext db)
                 paymentMethod: WaterPaymentMethod.Other,
                 phoneNumber: "Direct STS",
                 transactionDate: now,
+                tenantId: tenantId,
                 paymentStatus: WaterTransactionPaymentStatus.Confirmed,
                 tokenStatus: WaterTransactionTokenStatus.Generated,
                 notes: $"Direct STS Vend ({cmd.VendingMode})");
@@ -399,7 +410,7 @@ public class GetGeneratedTokensHandler(
         {
             var allowed = currentUser.AuthorizedPropertyIds;
             logsQuery = logsQuery.Where(l => l.PropertyId != null && allowed.Contains(l.PropertyId.Value));
-            txQuery = txQuery.Where(t => allowed.Contains(t.PropertyId));
+            txQuery = txQuery.Where(t => t.PropertyId.HasValue && allowed.Contains(t.PropertyId.Value));
         }
 
         if (request.MeterId.HasValue)
@@ -460,10 +471,10 @@ public class GetGeneratedTokensHandler(
                 t.WaterMeterId,
                 t.WaterMeter.MeterNumber,
                 t.PropertyId,
-                t.Property.Name,
+                t.Property?.Name ?? "Direct / Unassigned",
                 null,
                 t.UnitId,
-                t.Unit.UnitNumber,
+                t.Unit?.UnitNumber ?? "Unassigned Unit",
                 t.Tenant?.FullName ?? "Tenant",
                 t.PhoneNumber,
                 t.Amount,

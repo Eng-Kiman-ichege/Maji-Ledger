@@ -95,10 +95,21 @@ public class GetAdminExecutiveDashboardHandler : IRequestHandler<GetAdminExecuti
         var totalRentCollected = rentCharges.Sum(rc => rc.AmountPaid);
         var totalRentOutstanding = rentCharges.Sum(rc => Math.Max(0m, rc.Amount - rc.AmountPaid));
 
-        // Water financials
-        var waterTransactions = await _db.WaterTransactions.ToListAsync(ct);
-        var totalWaterRevenue = waterTransactions.Sum(wt => wt.Amount);
-        var totalWaterUnits = waterTransactions.Sum(wt => wt.UnitsPurchased);
+        // Water financials (confirmed WaterTransactions + unlinked direct STS vends)
+        var waterTransactions = await _db.WaterTransactions
+            .AsNoTracking()
+            .Where(wt => wt.PaymentStatus == WaterTransactionPaymentStatus.Confirmed)
+            .Select(wt => new { wt.Amount, wt.UnitsPurchased })
+            .ToListAsync(ct);
+
+        var directStsLogs = await _db.StsTokenLogs
+            .AsNoTracking()
+            .Where(l => l.WaterTransactionId == null && l.Status != "Failed" && l.Amount > 0)
+            .Select(l => new { l.Amount, l.UnitsCalculated })
+            .ToListAsync(ct);
+
+        var totalWaterRevenue = waterTransactions.Sum(wt => wt.Amount) + directStsLogs.Sum(l => l.Amount);
+        var totalWaterUnits = waterTransactions.Sum(wt => wt.UnitsPurchased) + directStsLogs.Sum(l => l.UnitsCalculated);
 
         var activeWaterMeters = await _db.Meters.CountAsync(m => m.Status == MeterStatus.Active, ct);
         var pendingWaterTransactions = await _db.WaterPurchases.CountAsync(wp => wp.Status == WaterPurchaseStatus.Pending, ct);

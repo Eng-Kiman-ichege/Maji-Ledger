@@ -107,11 +107,25 @@ public class GetAnalyticsOverviewHandler : IRequestHandler<GetAnalyticsOverviewQ
             var propOutstanding = rentCharges.Sum(rc => Math.Max(0m, rc.Amount - rc.AmountPaid));
 
             var waterTxs = await _db.WaterTransactions
-                .Where(w => aptIds.Contains(w.UnitId) && w.TransactionDate >= from && w.TransactionDate <= to)
+                .AsNoTracking()
+                .Where(w => ((w.PropertyId.HasValue && w.PropertyId.Value == p.Id) || (w.UnitId.HasValue && aptIds.Contains(w.UnitId.Value)))
+                    && w.PaymentStatus == WaterTransactionPaymentStatus.Confirmed
+                    && w.TransactionDate >= from && w.TransactionDate <= to)
+                .Select(w => new { w.Amount, w.UnitsPurchased })
                 .ToListAsync(ct);
 
-            var propWaterRev = waterTxs.Sum(w => w.Amount);
-            var propWaterUnits = waterTxs.Sum(w => w.UnitsPurchased);
+            var unlinkedSts = await _db.StsTokenLogs
+                .AsNoTracking()
+                .Where(l => l.WaterTransactionId == null
+                    && l.Status != "Failed"
+                    && l.Amount > 0
+                    && l.PropertyId == p.Id
+                    && l.IssuedAt >= from && l.IssuedAt <= to)
+                .Select(l => new { l.Amount, l.UnitsCalculated })
+                .ToListAsync(ct);
+
+            var propWaterRev = waterTxs.Sum(w => w.Amount) + unlinkedSts.Sum(l => l.Amount);
+            var propWaterUnits = waterTxs.Sum(w => w.UnitsPurchased) + unlinkedSts.Sum(l => l.UnitsCalculated);
 
             var propMaintCost = await _db.MaintenanceRequests
                 .Where(m => m.PropertyId == p.Id && m.Status == MaintenanceStatus.Completed && m.CompletedAt >= from && m.CompletedAt <= to)
@@ -131,6 +145,30 @@ public class GetAnalyticsOverviewHandler : IRequestHandler<GetAnalyticsOverviewQ
                 p.Id, p.Name, apartments.Count, occupied, occRate,
                 propBilled, propCollected, propOutstanding,
                 propWaterRev, propMaintCost, netInc));
+        }
+
+        if (_currentUser.IsInRole("Admin") && !req.PropertyId.HasValue)
+        {
+            var unassignedWater = await _db.WaterTransactions
+                .AsNoTracking()
+                .Where(w => w.PropertyId == null
+                    && w.PaymentStatus == WaterTransactionPaymentStatus.Confirmed
+                    && w.TransactionDate >= from && w.TransactionDate <= to)
+                .Select(w => new { w.Amount, w.UnitsPurchased })
+                .ToListAsync(ct);
+
+            var unassignedSts = await _db.StsTokenLogs
+                .AsNoTracking()
+                .Where(l => l.WaterTransactionId == null
+                    && l.Status != "Failed"
+                    && l.Amount > 0
+                    && l.PropertyId == null
+                    && l.IssuedAt >= from && l.IssuedAt <= to)
+                .Select(l => new { l.Amount, l.UnitsCalculated })
+                .ToListAsync(ct);
+
+            totalWaterRevenue += unassignedWater.Sum(w => w.Amount) + unassignedSts.Sum(l => l.Amount);
+            totalWaterVolume += unassignedWater.Sum(w => w.UnitsPurchased) + unassignedSts.Sum(l => l.UnitsCalculated);
         }
 
         var overallOccupancyRate = totalUnitsAll > 0

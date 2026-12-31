@@ -259,7 +259,9 @@ public class GetLandlordPortalDashboardHandler : IRequestHandler<GetLandlordPort
 
         var waterTxs = await _db.WaterTransactions
             .AsNoTracking()
-            .Where(wt => apartmentIds.Contains(wt.UnitId)
+            .Where(wt => ((wt.PropertyId.HasValue && propertyIds.Contains(wt.PropertyId.Value)) || (wt.UnitId.HasValue && apartmentIds.Contains(wt.UnitId.Value)))
+                && wt.PaymentStatus != WaterTransactionPaymentStatus.Failed
+                && wt.PaymentStatus != WaterTransactionPaymentStatus.Reversed
                 && wt.TransactionDate >= from && wt.TransactionDate <= to)
             .Select(wt => new { wt.Amount, wt.UnitsPurchased })
             .ToListAsync(ct);
@@ -385,9 +387,11 @@ public class GetLandlordPortalPropertyListHandler : IRequestHandler<GetLandlordP
 
         var waterTransactions = await _db.WaterTransactions
             .AsNoTracking()
-            .Where(wt => allApartmentIds.Contains(wt.UnitId)
+            .Where(wt => ((wt.PropertyId.HasValue && propertyIds.Contains(wt.PropertyId.Value)) || (wt.UnitId.HasValue && allApartmentIds.Contains(wt.UnitId.Value)))
+                && wt.PaymentStatus != WaterTransactionPaymentStatus.Failed
+                && wt.PaymentStatus != WaterTransactionPaymentStatus.Reversed
                 && wt.TransactionDate >= from && wt.TransactionDate <= to)
-            .Select(wt => new { wt.PropertyId, wt.Amount })
+            .Select(wt => new { wt.PropertyId, wt.UnitId, wt.Amount })
             .ToListAsync(ct);
 
         var directStsLogs = await _db.StsTokenLogs
@@ -410,7 +414,13 @@ public class GetLandlordPortalPropertyListHandler : IRequestHandler<GetLandlordP
             .ToDictionary(g => g.Key, g => g.Select(x => x.MeterId).Distinct().Count());
 
         var waterRevByProp = waterTransactions
-            .GroupBy(wt => wt.PropertyId)
+            .Select(wt => new
+            {
+                PropId = wt.PropertyId ?? (wt.UnitId.HasValue && aptToProperty.TryGetValue(wt.UnitId.Value, out var pid) ? pid : (Guid?)null),
+                wt.Amount
+            })
+            .Where(x => x.PropId.HasValue)
+            .GroupBy(x => x.PropId!.Value)
             .ToDictionary(g => g.Key, g => g.Sum(x => x.Amount));
 
         foreach (var logGroup in directStsLogs.Where(l => l.PropertyId.HasValue).GroupBy(l => l.PropertyId!.Value))
@@ -501,7 +511,10 @@ public class GetLandlordPortalPropertyDetailHandler : IRequestHandler<GetLandlor
 
         var txWaterRev = await _db.WaterTransactions
             .AsNoTracking()
-            .Where(wt => apartmentIds.Contains(wt.UnitId) && wt.TransactionDate >= from)
+            .Where(wt => ((wt.PropertyId == req.PropertyId) || (wt.UnitId.HasValue && apartmentIds.Contains(wt.UnitId.Value)))
+                && wt.PaymentStatus != WaterTransactionPaymentStatus.Failed
+                && wt.PaymentStatus != WaterTransactionPaymentStatus.Reversed
+                && wt.TransactionDate >= from)
             .SumAsync(wt => wt.Amount, ct);
 
         var stsWaterRev = await _db.StsTokenLogs
@@ -592,7 +605,9 @@ public class GetLandlordStatementHandler : IRequestHandler<GetLandlordStatementQ
 
         var waterTxs = await _db.WaterTransactions
             .AsNoTracking()
-            .Where(wt => apartmentIds.Contains(wt.UnitId)
+            .Where(wt => ((wt.PropertyId.HasValue && propertyIds.Contains(wt.PropertyId.Value)) || (wt.UnitId.HasValue && apartmentIds.Contains(wt.UnitId.Value)))
+                && wt.PaymentStatus != WaterTransactionPaymentStatus.Failed
+                && wt.PaymentStatus != WaterTransactionPaymentStatus.Reversed
                 && wt.TransactionDate >= rangeStart && wt.TransactionDate <= rangeEnd)
             .Select(wt => new { wt.TransactionDate, wt.Amount })
             .ToListAsync(ct);

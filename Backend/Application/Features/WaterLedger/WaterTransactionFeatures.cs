@@ -12,9 +12,9 @@ namespace MajiLedger.Application.Features.WaterLedger;
 public record WaterTransactionDto(
     Guid Id,
     string TransactionReference,
-    Guid PropertyId,
+    Guid? PropertyId,
     string PropertyName,
-    Guid UnitId,
+    Guid? UnitId,
     string UnitNumber,
     Guid WaterMeterId,
     string MeterNumber,
@@ -37,9 +37,9 @@ public record WaterTransactionDto(
 public record WaterTransactionDetailDto(
     Guid Id,
     string TransactionReference,
-    Guid PropertyId,
+    Guid? PropertyId,
     string PropertyName,
-    Guid UnitId,
+    Guid? UnitId,
     string UnitNumber,
     Guid WaterMeterId,
     string MeterNumber,
@@ -58,6 +58,59 @@ public record WaterTransactionDetailDto(
     string? FailureReason,
     string? Notes,
     DateTime CreatedAt);
+
+internal static class WaterTransactionMapper
+{
+    internal static WaterTransactionDto ToDto(WaterTransaction t) => new(
+        t.Id,
+        t.TransactionReference,
+        t.PropertyId,
+        t.Property?.Name ?? "Direct / Unassigned",
+        t.UnitId,
+        t.Unit?.UnitNumber ?? "Unassigned",
+        t.WaterMeterId,
+        t.WaterMeter.MeterNumber,
+        t.TenantId,
+        t.Tenant?.FullName,
+        t.Amount,
+        t.UnitsPurchased,
+        t.UnitPrice,
+        t.PaymentMethod,
+        t.ExternalTransactionReference,
+        t.PhoneNumber,
+        t.TransactionDate,
+        t.PaymentStatus,
+        t.TokenStatus,
+        t.TokenValue,
+        t.FailureReason,
+        t.Notes,
+        t.CreatedAt);
+
+    internal static WaterTransactionDetailDto ToDetailDto(WaterTransaction t) => new(
+        t.Id,
+        t.TransactionReference,
+        t.PropertyId,
+        t.Property?.Name ?? "Direct / Unassigned",
+        t.UnitId,
+        t.Unit?.UnitNumber ?? "Unassigned",
+        t.WaterMeterId,
+        t.WaterMeter.MeterNumber,
+        t.TenantId,
+        t.Tenant?.FullName,
+        t.Amount,
+        t.UnitsPurchased,
+        t.UnitPrice,
+        t.PaymentMethod,
+        t.ExternalTransactionReference,
+        t.PhoneNumber,
+        t.TransactionDate,
+        t.PaymentStatus,
+        t.TokenStatus,
+        t.TokenValue,
+        t.FailureReason,
+        t.Notes,
+        t.CreatedAt);
+}
 
 // ── Commands ──────────────────────────────────────────────────────────────────
 
@@ -97,8 +150,15 @@ public class EnterManualTokenCommandHandler(
             .FirstOrDefaultAsync(t => t.Id == request.TransactionId, ct)
             ?? throw new NotFoundException(nameof(WaterTransaction), request.TransactionId);
 
-        if (!currentUser.HasPropertyAccess(tx.PropertyId))
+        if (tx.PropertyId.HasValue)
+        {
+            if (!currentUser.HasPropertyAccess(tx.PropertyId.Value))
+                throw new ForbiddenException("You do not have permission to enter tokens for this property.");
+        }
+        else if (currentUser.Role == "Owner")
+        {
             throw new ForbiddenException("You do not have permission to enter tokens for this property.");
+        }
 
         if (tx.PaymentStatus != WaterTransactionPaymentStatus.Confirmed)
             throw new ConflictException("Cannot issue a token for an unconfirmed payment.");
@@ -125,30 +185,7 @@ public class EnterManualTokenCommandHandler(
 
         await db.SaveChangesAsync(ct);
 
-        return new WaterTransactionDto(
-            tx.Id,
-            tx.TransactionReference,
-            tx.PropertyId,
-            tx.Property.Name,
-            tx.UnitId,
-            tx.Unit.UnitNumber,
-            tx.WaterMeterId,
-            tx.WaterMeter.MeterNumber,
-            tx.TenantId,
-            tx.Tenant?.FullName,
-            tx.Amount,
-            tx.UnitsPurchased,
-            tx.UnitPrice,
-            tx.PaymentMethod,
-            tx.ExternalTransactionReference,
-            tx.PhoneNumber,
-            tx.TransactionDate,
-            tx.PaymentStatus,
-            tx.TokenStatus,
-            tx.TokenValue,
-            tx.FailureReason,
-            tx.Notes,
-            tx.CreatedAt);
+        return WaterTransactionMapper.ToDto(tx);
     }
 }
 
@@ -176,7 +213,7 @@ public class GetWaterTransactionsQueryHandler(
         else if (currentUser.Role == "Owner")
         {
             var allowed = currentUser.AuthorizedPropertyIds;
-            query = query.Where(t => allowed.Contains(t.PropertyId));
+            query = query.Where(t => t.PropertyId.HasValue && allowed.Contains(t.PropertyId.Value));
         }
 
         if (request.MeterId.HasValue)
@@ -202,37 +239,15 @@ public class GetWaterTransactionsQueryHandler(
                 (t.ExternalTransactionReference != null && t.ExternalTransactionReference.ToLower().Contains(s)) ||
                 t.PhoneNumber.Contains(s) ||
                 t.WaterMeter.MeterNumber.ToLower().Contains(s) ||
-                t.Unit.UnitNumber.ToLower().Contains(s));
+                (t.Property != null && t.Property.Name.ToLower().Contains(s)) ||
+                (t.Unit != null && t.Unit.UnitNumber.ToLower().Contains(s)));
         }
 
         var list = await query
             .OrderByDescending(t => t.TransactionDate)
             .ToListAsync(ct);
 
-        return list.Select(t => new WaterTransactionDto(
-            t.Id,
-            t.TransactionReference,
-            t.PropertyId,
-            t.Property.Name,
-            t.UnitId,
-            t.Unit.UnitNumber,
-            t.WaterMeterId,
-            t.WaterMeter.MeterNumber,
-            t.TenantId,
-            t.Tenant?.FullName,
-            t.Amount,
-            t.UnitsPurchased,
-            t.UnitPrice,
-            t.PaymentMethod,
-            t.ExternalTransactionReference,
-            t.PhoneNumber,
-            t.TransactionDate,
-            t.PaymentStatus,
-            t.TokenStatus,
-            t.TokenValue,
-            t.FailureReason,
-            t.Notes,
-            t.CreatedAt)).ToList();
+        return list.Select(WaterTransactionMapper.ToDto).ToList();
     }
 }
 
@@ -252,32 +267,16 @@ public class GetWaterTransactionByIdQueryHandler(
             .FirstOrDefaultAsync(x => x.Id == request.Id, ct)
             ?? throw new NotFoundException(nameof(WaterTransaction), request.Id);
 
-        if (!currentUser.HasPropertyAccess(t.PropertyId))
+        if (t.PropertyId.HasValue)
+        {
+            if (!currentUser.HasPropertyAccess(t.PropertyId.Value))
+                throw new ForbiddenException("You do not have access to this transaction.");
+        }
+        else if (currentUser.Role == "Owner")
+        {
             throw new ForbiddenException("You do not have access to this transaction.");
+        }
 
-        return new WaterTransactionDetailDto(
-            t.Id,
-            t.TransactionReference,
-            t.PropertyId,
-            t.Property.Name,
-            t.UnitId,
-            t.Unit.UnitNumber,
-            t.WaterMeterId,
-            t.WaterMeter.MeterNumber,
-            t.TenantId,
-            t.Tenant?.FullName,
-            t.Amount,
-            t.UnitsPurchased,
-            t.UnitPrice,
-            t.PaymentMethod,
-            t.ExternalTransactionReference,
-            t.PhoneNumber,
-            t.TransactionDate,
-            t.PaymentStatus,
-            t.TokenStatus,
-            t.TokenValue,
-            t.FailureReason,
-            t.Notes,
-            t.CreatedAt);
+        return WaterTransactionMapper.ToDetailDto(t);
     }
 }

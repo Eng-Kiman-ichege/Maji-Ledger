@@ -234,12 +234,14 @@ public class WaterTransactionConfiguration : IEntityTypeConfiguration<WaterTrans
         b.HasOne(x => x.Property)
          .WithMany()
          .HasForeignKey(x => x.PropertyId)
-         .OnDelete(DeleteBehavior.Restrict);
+         .OnDelete(DeleteBehavior.Restrict)
+         .IsRequired(false);
 
         b.HasOne(x => x.Unit)
          .WithMany()
          .HasForeignKey(x => x.UnitId)
-         .OnDelete(DeleteBehavior.Restrict);
+         .OnDelete(DeleteBehavior.Restrict)
+         .IsRequired(false);
 
         b.HasOne(x => x.WaterMeter)
          .WithMany()

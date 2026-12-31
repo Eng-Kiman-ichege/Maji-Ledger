@@ -125,15 +125,18 @@ public class GetTenantPortalDashboardHandler : IRequestHandler<GetTenantPortalDa
             var activeMeter = tenancy.Apartment.MeterAssignments
                 .FirstOrDefault(ma => ma.UnassignedAt == null)?.Meter;
             meterNumber = activeMeter?.MeterNumber;
-
-            recentWaterPurchases = await _db.WaterTransactions
-                .Where(wt => wt.UnitId == tenancy.ApartmentId || wt.TenantId == tenant.Id)
-                .OrderByDescending(wt => wt.TransactionDate)
-                .Take(5)
-                .Select(wt => new TenantRecentWaterPurchaseDto(
-                    wt.Id, wt.TransactionReference, wt.Amount, wt.UnitsPurchased, wt.TokenValue, wt.TransactionDate))
-                .ToListAsync(ct);
         }
+
+        recentWaterPurchases = await _db.WaterTransactions
+            .AsNoTracking()
+            .Where(wt => ((tenancy != null && wt.UnitId == tenancy.ApartmentId) || wt.TenantId == tenant.Id)
+                && wt.PaymentStatus != WaterTransactionPaymentStatus.Failed
+                && wt.PaymentStatus != WaterTransactionPaymentStatus.Reversed)
+            .OrderByDescending(wt => wt.TransactionDate)
+            .Take(5)
+            .Select(wt => new TenantRecentWaterPurchaseDto(
+                wt.Id, wt.TransactionReference, wt.Amount, wt.UnitsPurchased, wt.TokenValue, wt.TransactionDate))
+            .ToListAsync(ct);
 
         // Open maintenance count
         var openMaintenanceCount = await _db.MaintenanceRequests
