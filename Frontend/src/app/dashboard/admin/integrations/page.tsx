@@ -55,7 +55,7 @@ export default function AdminIntegrationsPage() {
   const [darajaBusy, setDarajaBusy] = useState(false);
   const [darajaFeedback, setDarajaFeedback] = useState<{ ok: boolean; text: string } | null>(null);
   const [originUrl, setOriginUrl] = useState("");
-  const [publicBaseUrl, setPublicBaseUrl] = useState("https://tl4sj92v-3000.eun1.devtunnels.ms");
+  const [publicBaseUrl, setPublicBaseUrl] = useState("https://majiledger-api.fly.dev");
   const [stkMeterId, setStkMeterId] = useState("");
   const [stkConfigId, setStkConfigId] = useState("");
   const [stkPhone, setStkPhone] = useState("07");
@@ -64,9 +64,9 @@ export default function AdminIntegrationsPage() {
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
   // Payment Config Form State
-  const [newShortCode, setNewShortCode] = useState("174379");
-  const [newDisplayName, setNewDisplayName] = useState("MajiLedger Daraja Sandbox");
-  const [newEnvironment, setNewEnvironment] = useState<"Sandbox" | "Production">("Sandbox");
+  const [newShortCode, setNewShortCode] = useState("7104785");
+  const [newDisplayName, setNewDisplayName] = useState("SpaceKC M-Pesa PayBill 7104785");
+  const [newEnvironment, setNewEnvironment] = useState<"Sandbox" | "Production">("Production");
   const [cfgBusy, setCfgBusy] = useState(false);
   const [cfgFeedback, setCfgFeedback] = useState<{ ok: boolean; text: string } | null>(null);
 
@@ -74,7 +74,9 @@ export default function AdminIntegrationsPage() {
     if (typeof window !== "undefined") {
       const origin = window.location.origin;
       setOriginUrl(origin);
-      if (origin.startsWith("https://") && !origin.includes("localhost") && !origin.includes("127.0.0.1")) {
+      if (origin.includes("majiledger.spacekc.com") || origin.includes("vercel.app")) {
+        setPublicBaseUrl("https://majiledger-api.fly.dev");
+      } else if (origin.startsWith("https://") && !origin.includes("localhost") && !origin.includes("127.0.0.1")) {
         setPublicBaseUrl(origin);
       }
     }
@@ -781,11 +783,12 @@ export default function AdminIntegrationsPage() {
             <Terminal size={13} /> Run inside Backend/WebAPI to add live keys safely via dotnet user-secrets:
           </div>
           <pre style={{ margin: 0, lineHeight: 1.55 }}>{`dotnet user-secrets set "MpesaDaraja:Enabled" "true"
-dotnet user-secrets set "MpesaDaraja:Environment" "Sandbox"
+dotnet user-secrets set "MpesaDaraja:Environment" "Production"
 dotnet user-secrets set "MpesaDaraja:ConsumerKey" "<YOUR_CONSUMER_KEY>"
-dotnet set "MpesaDaraja:ConsumerSecret" "<YOUR_CONSUMER_SECRET>"
-dotnet user-secrets set "MpesaDaraja:BusinessShortCode" "174379"
-dotnet user-secrets set "MpesaDaraja:Passkey" "<YOUR_DARAJA_PASSKEY>"
+dotnet user-secrets set "MpesaDaraja:ConsumerSecret" "<YOUR_CONSUMER_SECRET>"
+dotnet user-secrets set "MpesaDaraja:BusinessShortCode" "7104785"
+dotnet user-secrets set "MpesaDaraja:C2BShortCode" "7104785"
+dotnet user-secrets set "MpesaDaraja:Passkey" "<YOUR_STK_PUSH_PASSKEY>"
 dotnet user-secrets set "MpesaDaraja:CallbackUrl" "${stkCallbackUrl}"
 
 dotnet user-secrets set "SmsGateway:Enabled" "true"

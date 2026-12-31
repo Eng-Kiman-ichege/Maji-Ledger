@@ -52,6 +52,8 @@ public record DarajaRegisterC2BResult(
 /// </summary>
 public interface IDarajaManagementService
 {
+    string ConfiguredEnvironment => "Sandbox";
+    string ConfiguredShortCode => string.Empty;
     Task<DarajaOAuthTestResult> TestConnectionAsync(CancellationToken ct = default);
     Task<DarajaStkPushResult> InitiateStkPushDetailedAsync(string customerPhone, decimal amount, string accountReference, string? transactionDesc = null, CancellationToken ct = default);
     Task<DarajaStkQueryResult> QueryStkPushStatusAsync(string checkoutRequestId, CancellationToken ct = default);

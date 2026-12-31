@@ -216,17 +216,20 @@ public class GetIntegrationStatusHandler : IRequestHandler<GetIntegrationStatusQ
     private readonly IStsTokenService? _stsTokenService;
     private readonly ISmsGatewayService? _smsGatewayService;
     private readonly IPaymentGatewayService? _paymentGatewayService;
+    private readonly IDarajaManagementService? _darajaManagementService;
 
     public GetIntegrationStatusHandler(
         IApplicationDbContext db,
         IStsTokenService? stsTokenService = null,
         ISmsGatewayService? smsGatewayService = null,
-        IPaymentGatewayService? paymentGatewayService = null)
+        IPaymentGatewayService? paymentGatewayService = null,
+        IDarajaManagementService? darajaManagementService = null)
     {
         _db = db;
         _stsTokenService = stsTokenService;
         _smsGatewayService = smsGatewayService;
         _paymentGatewayService = paymentGatewayService;
+        _darajaManagementService = darajaManagementService;
     }
 
     public async Task<List<IntegrationStatusDto>> Handle(GetIntegrationStatusQuery _, CancellationToken ct)
@@ -248,13 +251,18 @@ public class GetIntegrationStatusHandler : IRequestHandler<GetIntegrationStatusQ
         // M-Pesa Daraja gateway status
         var darajaLive = _paymentGatewayService != null &&
                          !_paymentGatewayService.GetType().Name.Contains("Placeholder", StringComparison.OrdinalIgnoreCase);
+        var darajaEnv = darajaLive
+            ? (_darajaManagementService?.ConfiguredEnvironment ?? "Configured")
+            : "Sandbox";
+        var darajaCode = _darajaManagementService?.ConfiguredShortCode;
+        var shortCodeNote = !string.IsNullOrWhiteSpace(darajaCode) ? $" (PayBill {darajaCode})" : string.Empty;
         list.Add(new IntegrationStatusDto(
             "M-Pesa Daraja (STK & C2B)",
             "Payment Gateway",
             darajaLive ? "Operational" : "Placeholder",
-            darajaLive ? "Configured" : "Sandbox",
+            darajaEnv,
             darajaLive
-                ? "Live Safaricom Daraja STK Push & C2B adapter active"
+                ? $"Live Safaricom Daraja STK Push & C2B adapter active{shortCodeNote}"
                 : "Simulated mode (set MpesaDaraja:Enabled = true and add ConsumerKey/ConsumerSecret/BusinessShortCode/Passkey in User Secrets)",
             DateTime.UtcNow));
 

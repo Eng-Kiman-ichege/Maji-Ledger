@@ -310,5 +310,47 @@ public static class InfrastructureServiceExtensions
             logger.LogInformation("Applying pending SQL Server EF Core migrations.");
             await db.Database.MigrateAsync(ct);
         }
+
+        // Sync configured live M-Pesa PayBill shortcode into PaymentProviderConfigs & SpaceKcPaybillShortCode
+        var darajaEnabled = bool.TryParse(configuration["MpesaDaraja:Enabled"], out var dEnabled) && dEnabled;
+        var liveShortCode = (configuration["MpesaDaraja:BusinessShortCode"] ?? configuration["MpesaDaraja:C2BShortCode"])?.Trim();
+        if (darajaEnabled && !string.IsNullOrWhiteSpace(liveShortCode))
+        {
+            var isProd = string.Equals(configuration["MpesaDaraja:Environment"], "Production", StringComparison.OrdinalIgnoreCase);
+            var envType = isProd ? Domain.Enums.EnvironmentType.Production : Domain.Enums.EnvironmentType.Sandbox;
+
+            var existingCfg = await db.PaymentProviderConfigs
+                .FirstOrDefaultAsync(p => p.PropertyId == null && p.BusinessShortCode == liveShortCode && p.IsActive, ct);
+
+            if (existingCfg == null)
+            {
+                db.PaymentProviderConfigs.Add(Domain.Entities.PaymentProviderConfig.Create(
+                    Domain.Enums.PaymentProviderType.MpesaPaybill,
+                    liveShortCode,
+                    $"SpaceKC M-Pesa PayBill {liveShortCode}",
+                    envType,
+                    null,
+                    "StartupSync"));
+            }
+
+            var paybillSetting = await db.SystemSettings
+                .FirstOrDefaultAsync(s => s.Key == "SpaceKcPaybillShortCode", ct);
+            if (paybillSetting == null)
+            {
+                db.SystemSettings.Add(Domain.Entities.SystemSetting.Create(
+                    "SpaceKcPaybillShortCode",
+                    liveShortCode,
+                    Domain.Enums.SettingCategory.Financial,
+                    "Authoritative M-Pesa PayBill shortcode synced from MpesaDaraja configuration.",
+                    false,
+                    "StartupSync"));
+            }
+            else if (paybillSetting.Value is "522533" or "174379" or "000000" || paybillSetting.Value != liveShortCode)
+            {
+                paybillSetting.Update(liveShortCode, "StartupSync");
+            }
+
+            await db.SaveChangesAsync(ct);
+        }
     }
 }

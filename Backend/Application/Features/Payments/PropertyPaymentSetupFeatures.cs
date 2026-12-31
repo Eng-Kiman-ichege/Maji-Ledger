@@ -281,6 +281,16 @@ public static class PaymentSettingMapper
         if (setting != null) return setting;
 
         setting = PropertyPaymentSetting.CreateDefault(prop.Id, prop.AccountId, "System");
+        var livePaybill = (await db.SystemSettings.AsNoTracking()
+            .FirstOrDefaultAsync(s => s.Key == "SpaceKcPaybillShortCode", ct))?.Value;
+        if (!string.IsNullOrWhiteSpace(livePaybill) && !string.Equals(livePaybill, PropertyPaymentSetting.DefaultSpaceKcPaybill, StringComparison.Ordinal))
+        {
+            setting.UpdatePaymentSetup(
+                setting.RentCollectionOption, setting.OwnShortCode, setting.OwnShortCodeIsTill,
+                setting.OwnAccountReferencePrefix, livePaybill, setting.UseUnitLabelAsDefaultAccountNumber,
+                setting.PayoutSchedule, setting.PayoutDayOfMonth, setting.PayoutDestinationType,
+                setting.PayoutDestinationAccount, setting.PayoutDestinationName, false, "System");
+        }
         db.PropertyPaymentSettings.Add(setting);
         await db.SaveChangesAsync(ct);
         return setting;

@@ -1,5 +1,8 @@
+using System.Security.Cryptography;
+using System.Text;
 using MajiLedger.Application.Common.Exceptions;
 using MajiLedger.Application.Common.Interfaces;
+using MajiLedger.Application.Common.Security;
 using MajiLedger.Domain.Entities;
 using MajiLedger.Domain.Enums;
 using MediatR;
@@ -404,14 +407,22 @@ public class ProcessPaybillPaymentHandler(
 {
     public async Task<PaymentAttemptDto> Handle(ProcessPaybillPaymentCommand cmd, CancellationToken ct)
     {
+        var rawRef = (cmd.MeterNumber ?? string.Empty).Trim();
+        var cleanMeterRef = rawRef.StartsWith("H2O-", StringComparison.OrdinalIgnoreCase)
+            ? rawRef[4..].Trim()
+            : rawRef.StartsWith("WATER-", StringComparison.OrdinalIgnoreCase)
+                ? rawRef[6..].Trim()
+                : rawRef;
+        var cleanMeterUpper = cleanMeterRef.ToUpperInvariant();
+
         var meter = await db.Meters
             .Include(m => m.CurrentApartment).ThenInclude(a => a != null ? a.Building : null)
                 .ThenInclude(b => b != null ? b.Property : null)
-            .FirstOrDefaultAsync(m => m.MeterNumber == cmd.MeterNumber, ct);
+            .FirstOrDefaultAsync(m => !m.IsDeleted && m.MeterNumber.ToUpper() == cleanMeterUpper, ct);
 
         if (meter == null)
         {
-            var unitMatch = await RentAllocationHelper.ResolveUnitByReferenceAsync(db, null, cmd.MeterNumber, null, ct);
+            var unitMatch = await RentAllocationHelper.ResolveUnitByReferenceAsync(db, null, cleanMeterRef, null, ct);
             if (unitMatch != null)
             {
                 meter = await db.Meters
@@ -423,10 +434,10 @@ public class ProcessPaybillPaymentHandler(
         }
 
         if (meter == null)
-            throw new NotFoundException("Meter", cmd.MeterNumber);
+            throw new NotFoundException("Meter", cleanMeterRef);
 
         if (meter.Status != MeterStatus.Active)
-            throw new ConflictException($"Meter '{cmd.MeterNumber}' is not active.");
+            throw new ConflictException($"Meter '{meter.MeterNumber}' is not active.");
 
         var propertyId = meter.CurrentApartment?.Building?.PropertyId;
 
@@ -438,22 +449,28 @@ public class ProcessPaybillPaymentHandler(
         PaymentProviderConfig? matchingConfig = configs.FirstOrDefault(c => c.PropertyId == propertyId)
             ?? configs.FirstOrDefault(c => c.PropertyId == null);
 
-        if (matchingConfig == null && propertyId.HasValue)
+        if (matchingConfig == null)
         {
-            // Check if incoming shortcode is the designated SpaceKC PayBill for water top-ups on this property
+            // Check if incoming shortcode is the designated SpaceKC PayBill for water top-ups on this property or globally
             var spaceKcPaybill = (await db.SystemSettings.AsNoTracking()
                 .FirstOrDefaultAsync(s => s.Key == "SpaceKcPaybillShortCode", ct))?.Value;
-            var propSetting = await db.PropertyPaymentSettings.AsNoTracking()
-                .FirstOrDefaultAsync(s => s.PropertyId == propertyId.Value && !s.IsDeleted, ct);
-            var expectedWaterShortcode = propSetting?.SpaceKcPaybillNumber ?? spaceKcPaybill;
+            string? expectedWaterShortcode = spaceKcPaybill;
+            if (propertyId.HasValue)
+            {
+                var propSetting = await db.PropertyPaymentSettings.AsNoTracking()
+                    .FirstOrDefaultAsync(s => s.PropertyId == propertyId.Value && !s.IsDeleted, ct);
+                expectedWaterShortcode = propSetting?.SpaceKcPaybillNumber ?? spaceKcPaybill;
+            }
 
-            if (!string.IsNullOrWhiteSpace(expectedWaterShortcode) &&
-                expectedWaterShortcode.Equals(cmd.BusinessShortCode, StringComparison.OrdinalIgnoreCase))
+            if ((!string.IsNullOrWhiteSpace(expectedWaterShortcode) &&
+                 expectedWaterShortcode.Equals(cmd.BusinessShortCode, StringComparison.OrdinalIgnoreCase)) ||
+                (!string.IsNullOrWhiteSpace(spaceKcPaybill) &&
+                 spaceKcPaybill.Equals(cmd.BusinessShortCode, StringComparison.OrdinalIgnoreCase)))
             {
                 matchingConfig = PaymentProviderConfig.Create(
                     PaymentProviderType.MpesaPaybill,
                     cmd.BusinessShortCode,
-                    "SpaceKC Water PayBill",
+                    $"SpaceKC Water PayBill {cmd.BusinessShortCode}",
                     EnvironmentType.Production,
                     propertyId: null);
                 db.PaymentProviderConfigs.Add(matchingConfig);
@@ -525,7 +542,7 @@ public class ProcessC2BPaybillPaymentHandler(
             : billRef;
 
         var directMeter = await db.Meters.AsNoTracking()
-            .FirstOrDefaultAsync(m => m.MeterNumber == billRef && m.Status == MeterStatus.Active && !m.IsDeleted, ct);
+            .FirstOrDefaultAsync(m => !m.IsDeleted && m.Status == MeterStatus.Active && m.MeterNumber.ToUpper() == strippedRef.ToUpper(), ct);
 
         if (directMeter != null || isExplicitWaterPrefix)
         {
@@ -683,6 +700,120 @@ public class ProcessC2BPaybillPaymentHandler(
             fallback.UnitsIssued,
             null);
     }
+}
+
+/// <summary>
+/// Resolves Safaricom Daraja Production C2B MSISDN values (plain, masked, or SHA-256 hashed)
+/// back to a valid 2547XXXXXXXX SMS destination so water tokens always reach the payer or unit tenant.
+/// </summary>
+public static class C2BPhoneResolver
+{
+    public static async Task<string> ResolveRecipientPhoneAsync(
+        IApplicationDbContext db,
+        string? rawMsisdn,
+        string billRefOrMeterNumber,
+        CancellationToken ct = default)
+    {
+        var raw = (rawMsisdn ?? string.Empty).Trim();
+        var isHexHash = raw.Length == 64 && raw.All(c => Uri.IsHexDigit(c));
+        var isMasked = raw.Contains('*');
+
+        if (!string.IsNullOrWhiteSpace(raw) && !isHexHash && !isMasked)
+        {
+            var digits = new string(raw.Where(char.IsDigit).ToArray());
+            if ((digits.StartsWith("254") && digits.Length == 12) ||
+                (digits.StartsWith("0") && digits.Length == 10 && (digits[1] == '7' || digits[1] == '1')) ||
+                ((digits.StartsWith("7") || digits.StartsWith("1")) && digits.Length == 9))
+            {
+                return PhoneNormalizer.NormalizeDigits(raw);
+            }
+        }
+
+        // Gather known active MajiLedger numbers to match Safaricom SHA-256 hashes or masked numbers
+        var candidateRaw = new List<string>();
+        candidateRaw.AddRange(await db.Tenants.AsNoTracking().Where(t => !t.IsDeleted && t.PhoneNumber != null).Select(t => t.PhoneNumber!).ToListAsync(ct));
+        candidateRaw.AddRange(await db.Persons.AsNoTracking().Where(p => p.IsActive).Select(p => p.PhoneNumber).ToListAsync(ct));
+        candidateRaw.AddRange(await db.Owners.AsNoTracking().Where(o => o.IsActive).Select(o => o.PhoneNumber).ToListAsync(ct));
+        candidateRaw.AddRange(await db.ApplicationUsers.AsNoTracking().Where(u => u.IsActive && u.PhoneNumber != null).Select(u => u.PhoneNumber!).ToListAsync(ct));
+
+        var normalizedSet = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var p in candidateRaw)
+        {
+            try { normalizedSet.Add(PhoneNormalizer.NormalizeDigits(p)); }
+            catch { }
+        }
+
+        if (isHexHash)
+        {
+            var targetHash = raw.ToLowerInvariant();
+            foreach (var digits254 in normalizedSet)
+            {
+                if (Sha256Hex(digits254) == targetHash ||
+                    Sha256Hex("+" + digits254) == targetHash ||
+                    (digits254.StartsWith("254") && Sha256Hex("0" + digits254[3..]) == targetHash))
+                {
+                    return digits254;
+                }
+            }
+        }
+
+        if (isMasked)
+        {
+            var starParts = raw.Split('*', StringSplitOptions.RemoveEmptyEntries);
+            var prefixDigits = starParts.Length > 0 ? new string(starParts[0].Where(char.IsDigit).ToArray()) : string.Empty;
+            var suffixDigits = starParts.Length > 1 ? new string(starParts[^1].Where(char.IsDigit).ToArray()) : string.Empty;
+            foreach (var digits254 in normalizedSet)
+            {
+                var okPrefix = string.IsNullOrEmpty(prefixDigits) || digits254.StartsWith(prefixDigits, StringComparison.Ordinal);
+                var okSuffix = string.IsNullOrEmpty(suffixDigits) || digits254.EndsWith(suffixDigits, StringComparison.Ordinal);
+                if (okPrefix && okSuffix)
+                    return digits254;
+            }
+        }
+
+        // Unit / meter fallback: look up active tenant or primary property owner on that meter
+        var cleanRef = (billRefOrMeterNumber ?? string.Empty).Trim();
+        if (cleanRef.StartsWith("H2O-", StringComparison.OrdinalIgnoreCase)) cleanRef = cleanRef[4..].Trim();
+        if (cleanRef.StartsWith("WATER-", StringComparison.OrdinalIgnoreCase)) cleanRef = cleanRef[6..].Trim();
+        var cleanUpper = cleanRef.ToUpperInvariant();
+
+        var meter = await db.Meters.AsNoTracking()
+            .Include(m => m.CurrentApartment).ThenInclude(a => a != null ? a.Building : null)
+            .FirstOrDefaultAsync(m => !m.IsDeleted && m.MeterNumber.ToUpper() == cleanUpper, ct);
+
+        if (meter?.CurrentApartmentId != null)
+        {
+            var activeTenantPhone = await db.Tenancies.AsNoTracking()
+                .Where(t => t.ApartmentId == meter.CurrentApartmentId && t.Status == TenancyStatus.Active)
+                .Select(t => t.Tenant.PhoneNumber)
+                .FirstOrDefaultAsync(ct);
+
+            if (!string.IsNullOrWhiteSpace(activeTenantPhone))
+            {
+                try { return PhoneNormalizer.NormalizeDigits(activeTenantPhone); }
+                catch { }
+            }
+
+            if (meter.CurrentApartment?.Building?.PropertyId is Guid pid)
+            {
+                var ownerPhone = await db.PropertyOwnerships.AsNoTracking()
+                    .Where(o => o.PropertyId == pid && o.Role == OwnershipRole.PrimaryOwner && o.EffectiveTo == null)
+                    .Select(o => o.Owner.PhoneNumber)
+                    .FirstOrDefaultAsync(ct);
+
+                if (!string.IsNullOrWhiteSpace(ownerPhone))
+                {
+                    try { return PhoneNormalizer.NormalizeDigits(ownerPhone); }
+                    catch { }
+                }
+            }
+        }
+
+        return string.Empty;
+    }
+
+    private static string Sha256Hex(string input) =>
+        Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(input))).ToLowerInvariant();
 }
 
 // ── Mapper helper ─────────────────────────────────────────────────────────────

@@ -257,32 +257,46 @@ public class PaymentsController(
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<IActionResult> DarajaC2BValidation([FromBody] JsonElement payload, CancellationToken ct)
     {
-        var billRef = GetJsonText(payload, "BillRefNumber")?.Trim();
+        var billRef = GetJsonText(payload, "BillRefNumber")?.Trim() ?? string.Empty;
+        var shortCode = GetJsonText(payload, "BusinessShortCode")?.Trim() ?? string.Empty;
         var transAmountStr = GetJsonText(payload, "TransAmount");
 
         if (string.IsNullOrWhiteSpace(billRef) ||
             !decimal.TryParse(transAmountStr, CultureInfo.InvariantCulture, out var amount) ||
             amount <= 0)
         {
+            logger.LogWarning("Daraja C2B Validation rejected invalid amount/ref: ShortCode={ShortCode}, BillRef={BillRef}, Amount={Amount}",
+                shortCode, billRef, transAmountStr);
             return Ok(new { ResultCode = "C2B00013", ResultDesc = "Invalid Amount or Account Reference" });
         }
 
+        var cleanMeter = billRef.StartsWith("H2O-", StringComparison.OrdinalIgnoreCase)
+            ? billRef[4..].Trim()
+            : billRef.StartsWith("WATER-", StringComparison.OrdinalIgnoreCase)
+                ? billRef[6..].Trim()
+                : billRef;
+        var cleanUpper = cleanMeter.ToUpperInvariant();
+
         var meterExists = await db.Meters.AsNoTracking()
-            .AnyAsync(m => m.MeterNumber == billRef && m.Status == MeterStatus.Active, ct);
+            .AnyAsync(m => !m.IsDeleted && m.MeterNumber.ToUpper() == cleanUpper && m.Status == MeterStatus.Active, ct);
 
         if (!meterExists)
         {
-            var resolvedUnit = await RentAllocationHelper.ResolveUnitByReferenceAsync(db, null, billRef, null, ct);
+            var resolvedUnit = await RentAllocationHelper.ResolveUnitByReferenceAsync(db, null, cleanMeter, null, ct);
             var hasUnitMatch = resolvedUnit != null &&
                 (resolvedUnit.Tenancies.Any(t => t.Status == TenancyStatus.Active) ||
-                 await db.Meters.AsNoTracking().AnyAsync(m => m.CurrentApartmentId == resolvedUnit.Id && m.Status == MeterStatus.Active, ct));
+                 await db.Meters.AsNoTracking().AnyAsync(m => !m.IsDeleted && m.CurrentApartmentId == resolvedUnit.Id && m.Status == MeterStatus.Active, ct));
 
             if (!hasUnitMatch)
             {
+                logger.LogWarning("Daraja C2B Validation rejected unknown account: ShortCode={ShortCode}, BillRef={BillRef}",
+                    shortCode, billRef);
                 return Ok(new { ResultCode = "C2B00012", ResultDesc = "Invalid Meter or Unit Account Number" });
             }
         }
 
+        logger.LogInformation("Daraja C2B Validation accepted: ShortCode={ShortCode}, BillRef={BillRef}, Amount={Amount}",
+            shortCode, billRef, amount);
         return Ok(new { ResultCode = 0, ResultDesc = "Accepted" });
     }
 
@@ -318,12 +332,17 @@ public class PaymentsController(
 
             if (amount > 0 && !string.IsNullOrWhiteSpace(billRef) && !string.IsNullOrWhiteSpace(shortCode))
             {
+                var resolvedPhone = await C2BPhoneResolver.ResolveRecipientPhoneAsync(db, msisdn, billRef, ct);
+                logger.LogInformation(
+                    "Daraja C2B Confirmation received: TransID={TransID}, ShortCode={ShortCode}, BillRef={BillRef}, Amount={Amount}, ResolvedPhone={HasPhone}",
+                    transId, shortCode, billRef, amount, !string.IsNullOrWhiteSpace(resolvedPhone));
+
                 await sender.Send(new ProcessC2BPaybillPaymentCommand(
                     BusinessShortCode: shortCode,
                     BillRefNumber: billRef,
                     ProviderRef: transId,
                     Amount: amount,
-                    CustomerPhone: msisdn,
+                    CustomerPhone: resolvedPhone,
                     PaidAt: paidAt,
                     PayerName: string.IsNullOrWhiteSpace(payerName) ? null : payerName,
                     Channel: PaymentChannel.MpesaPaybill), ct);

@@ -57,6 +57,9 @@ public class DarajaPaymentGatewayService : IPaymentGatewayService, IDarajaManage
     private string? _cachedToken;
     private DateTimeOffset _tokenExpiresAtUtc = DateTimeOffset.MinValue;
 
+    public string ConfiguredEnvironment => _options.Environment;
+    public string ConfiguredShortCode => _options.BusinessShortCode;
+
     public DarajaPaymentGatewayService(
         HttpClient httpClient,
         IOptions<DarajaOptions> options,
