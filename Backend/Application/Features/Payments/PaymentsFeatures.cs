@@ -413,12 +413,12 @@ public class ProcessPaybillPaymentHandler(
             : rawRef.StartsWith("WATER-", StringComparison.OrdinalIgnoreCase)
                 ? rawRef[6..].Trim()
                 : rawRef;
-        var cleanMeterUpper = cleanMeterRef.ToUpperInvariant();
+        var cleanMeterUpper = cleanMeterRef.Replace(" ", string.Empty).ToUpperInvariant();
 
         var meter = await db.Meters
             .Include(m => m.CurrentApartment).ThenInclude(a => a != null ? a.Building : null)
                 .ThenInclude(b => b != null ? b.Property : null)
-            .FirstOrDefaultAsync(m => !m.IsDeleted && m.MeterNumber.ToUpper() == cleanMeterUpper, ct);
+            .FirstOrDefaultAsync(m => !m.IsDeleted && (m.MeterNumber.ToUpper() == cleanMeterUpper || m.MeterNumber.ToUpper() == cleanMeterRef.ToUpper()), ct);
 
         if (meter == null)
         {
@@ -541,8 +541,9 @@ public class ProcessC2BPaybillPaymentHandler(
             ? billRef[6..].Trim()
             : billRef;
 
+        var strippedCompact = strippedRef.Replace(" ", string.Empty).ToUpperInvariant();
         var directMeter = await db.Meters.AsNoTracking()
-            .FirstOrDefaultAsync(m => !m.IsDeleted && m.Status == MeterStatus.Active && m.MeterNumber.ToUpper() == strippedRef.ToUpper(), ct);
+            .FirstOrDefaultAsync(m => !m.IsDeleted && m.Status == MeterStatus.Active && (m.MeterNumber.ToUpper() == strippedRef.ToUpper() || m.MeterNumber.ToUpper() == strippedCompact), ct);
 
         if (directMeter != null || isExplicitWaterPrefix)
         {
@@ -775,11 +776,11 @@ public static class C2BPhoneResolver
         var cleanRef = (billRefOrMeterNumber ?? string.Empty).Trim();
         if (cleanRef.StartsWith("H2O-", StringComparison.OrdinalIgnoreCase)) cleanRef = cleanRef[4..].Trim();
         if (cleanRef.StartsWith("WATER-", StringComparison.OrdinalIgnoreCase)) cleanRef = cleanRef[6..].Trim();
-        var cleanUpper = cleanRef.ToUpperInvariant();
+        var cleanUpper = cleanRef.Replace(" ", string.Empty).ToUpperInvariant();
 
         var meter = await db.Meters.AsNoTracking()
             .Include(m => m.CurrentApartment).ThenInclude(a => a != null ? a.Building : null)
-            .FirstOrDefaultAsync(m => !m.IsDeleted && m.MeterNumber.ToUpper() == cleanUpper, ct);
+            .FirstOrDefaultAsync(m => !m.IsDeleted && (m.MeterNumber.ToUpper() == cleanUpper || m.MeterNumber.ToUpper() == cleanRef.ToUpper()), ct);
 
         if (meter?.CurrentApartmentId != null)
         {

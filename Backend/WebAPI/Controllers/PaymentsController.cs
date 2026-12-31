@@ -275,10 +275,10 @@ public class PaymentsController(
             : billRef.StartsWith("WATER-", StringComparison.OrdinalIgnoreCase)
                 ? billRef[6..].Trim()
                 : billRef;
-        var cleanUpper = cleanMeter.ToUpperInvariant();
+        var cleanUpper = cleanMeter.Replace(" ", string.Empty).ToUpperInvariant();
 
         var meterExists = await db.Meters.AsNoTracking()
-            .AnyAsync(m => !m.IsDeleted && m.MeterNumber.ToUpper() == cleanUpper && m.Status == MeterStatus.Active, ct);
+            .AnyAsync(m => !m.IsDeleted && (m.MeterNumber.ToUpper() == cleanUpper || m.MeterNumber.ToUpper() == cleanMeter.ToUpper()) && m.Status == MeterStatus.Active, ct);
 
         if (!meterExists)
         {
@@ -332,12 +332,21 @@ public class PaymentsController(
 
             if (amount > 0 && !string.IsNullOrWhiteSpace(billRef) && !string.IsNullOrWhiteSpace(shortCode))
             {
+                var msisdnTrim = (msisdn ?? string.Empty).Trim();
+                var msisdnKind = msisdnTrim.Length == 64 && msisdnTrim.All(Uri.IsHexDigit)
+                    ? "sha256"
+                    : msisdnTrim.Contains('*')
+                        ? "masked"
+                        : string.IsNullOrWhiteSpace(msisdnTrim)
+                            ? "empty"
+                            : "plain";
+
                 var resolvedPhone = await C2BPhoneResolver.ResolveRecipientPhoneAsync(db, msisdn, billRef, ct);
                 logger.LogInformation(
-                    "Daraja C2B Confirmation received: TransID={TransID}, ShortCode={ShortCode}, BillRef={BillRef}, Amount={Amount}, ResolvedPhone={HasPhone}",
-                    transId, shortCode, billRef, amount, !string.IsNullOrWhiteSpace(resolvedPhone));
+                    "Daraja C2B Confirmation received: TransID={TransID}, ShortCode={ShortCode}, BillRef={BillRef}, Amount={Amount}, MsisdnKind={MsisdnKind}, ResolvedPhone={HasPhone}",
+                    transId, shortCode, billRef, amount, msisdnKind, !string.IsNullOrWhiteSpace(resolvedPhone));
 
-                await sender.Send(new ProcessC2BPaybillPaymentCommand(
+                var result = await sender.Send(new ProcessC2BPaybillPaymentCommand(
                     BusinessShortCode: shortCode,
                     BillRefNumber: billRef,
                     ProviderRef: transId,
@@ -346,6 +355,10 @@ public class PaymentsController(
                     PaidAt: paidAt,
                     PayerName: string.IsNullOrWhiteSpace(payerName) ? null : payerName,
                     Channel: PaymentChannel.MpesaPaybill), ct);
+
+                logger.LogInformation(
+                    "Daraja C2B Confirmation processed: TransID={TransID}, MatchedKind={Kind}, Ref={Ref}, TokenIssued={HasToken}, Units={Units}",
+                    transId, result.MatchedKind, result.Reference, !string.IsNullOrWhiteSpace(result.WaterToken), result.UnitsIssued);
             }
         }
         catch (Exception ex)

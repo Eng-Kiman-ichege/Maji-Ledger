@@ -279,7 +279,7 @@ public static class InfrastructureServiceExtensions
     /// runs EF Core migrations on SQL Server (Azure SQL / local Docker) and
     /// EnsureCreated on PostgreSQL (Neon / Fly Postgres).
     /// </summary>
-    public static async Task InitializeMajiLedgerDatabaseAsync(
+    public static async Task<bool> InitializeMajiLedgerDatabaseAsync(
         this IServiceProvider services,
         IConfiguration configuration,
         ILogger logger,
@@ -288,13 +288,52 @@ public static class InfrastructureServiceExtensions
         var autoInitSetting = configuration["Database:AutoInitialize"];
         if (bool.TryParse(autoInitSetting, out var autoInitialize) && !autoInitialize)
         {
-            return;
+            return true;
+        }
+
+        var darajaEnabled = bool.TryParse(configuration["MpesaDaraja:Enabled"], out var dEnabled) && dEnabled;
+        var liveShortCode = (configuration["MpesaDaraja:BusinessShortCode"] ?? configuration["MpesaDaraja:C2BShortCode"])?.Trim();
+        var expectedMarker = $"Phase3_20261231_{(darajaEnabled && !string.IsNullOrWhiteSpace(liveShortCode) ? liveShortCode : "default")}";
+
+        var rawConnStr = configuration.GetConnectionString("PropertyLedgerDb")
+            ?? configuration.GetConnectionString("MajiLedgerDb")
+            ?? configuration.GetConnectionString("DefaultConnection")
+            ?? configuration["DATABASE_URL"];
+
+        if (!string.IsNullOrWhiteSpace(rawConnStr) && IsPostgresConfiguration(rawConnStr, configuration["Database:Provider"]))
+        {
+            try
+            {
+                await using var conn = new NpgsqlConnection(NormalizePostgresConnectionString(rawConnStr));
+                await conn.OpenAsync(ct);
+                await using var cmd = conn.CreateCommand();
+                cmd.CommandText = """
+                    SELECT
+                      COALESCE((SELECT "Value" FROM "SystemSettings" WHERE "Key" = 'SchemaSyncMarker' LIMIT 1), '') AS marker,
+                      EXISTS(SELECT 1 FROM "ApplicationUsers" WHERE "Role" = 'Admin') AS has_admin
+                    """;
+                await using var reader = await cmd.ExecuteReaderAsync(ct);
+                if (await reader.ReadAsync(ct))
+                {
+                    var marker = reader.IsDBNull(0) ? string.Empty : reader.GetString(0);
+                    var hasAdmin = !reader.IsDBNull(1) && reader.GetBoolean(1);
+                    if (marker == expectedMarker && hasAdmin)
+                    {
+                        logger.LogInformation("Fast startup: PostgreSQL schema marker ({Marker}) verified.", marker);
+                        return true;
+                    }
+                }
+            }
+            catch
+            {
+                // Fresh DB or missing table; fall through to full initialization below
+            }
         }
 
         var db = services.GetRequiredService<MajiLedgerDbContext>();
         if (!db.Database.IsRelational())
         {
-            return;
+            return false;
         }
 
         if (db.Database.IsNpgsql())
@@ -312,8 +351,6 @@ public static class InfrastructureServiceExtensions
         }
 
         // Sync configured live M-Pesa PayBill shortcode into PaymentProviderConfigs & SpaceKcPaybillShortCode
-        var darajaEnabled = bool.TryParse(configuration["MpesaDaraja:Enabled"], out var dEnabled) && dEnabled;
-        var liveShortCode = (configuration["MpesaDaraja:BusinessShortCode"] ?? configuration["MpesaDaraja:C2BShortCode"])?.Trim();
         if (darajaEnabled && !string.IsNullOrWhiteSpace(liveShortCode))
         {
             var isProd = string.Equals(configuration["MpesaDaraja:Environment"], "Production", StringComparison.OrdinalIgnoreCase);
@@ -352,5 +389,28 @@ public static class InfrastructureServiceExtensions
 
             await db.SaveChangesAsync(ct);
         }
+
+        if (db.Database.IsNpgsql())
+        {
+            var markerSetting = await db.SystemSettings.FirstOrDefaultAsync(s => s.Key == "SchemaSyncMarker", ct);
+            if (markerSetting == null)
+            {
+                db.SystemSettings.Add(Domain.Entities.SystemSetting.Create(
+                    "SchemaSyncMarker",
+                    expectedMarker,
+                    Domain.Enums.SettingCategory.General,
+                    "PostgreSQL DDL synchronization fast-boot marker.",
+                    false,
+                    "StartupSync"));
+            }
+            else if (markerSetting.Value != expectedMarker)
+            {
+                markerSetting.Update(expectedMarker, "StartupSync");
+            }
+
+            await db.SaveChangesAsync(ct);
+        }
+
+        return false;
     }
 }

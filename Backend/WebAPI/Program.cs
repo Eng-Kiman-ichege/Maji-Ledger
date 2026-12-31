@@ -280,12 +280,17 @@ using (var scope = app.Services.CreateScope())
     var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
     try
     {
-        await scope.ServiceProvider.InitializeMajiLedgerDatabaseAsync(builder.Configuration, logger);
+        var fastReady = await scope.ServiceProvider.InitializeMajiLedgerDatabaseAsync(builder.Configuration, logger);
 
-        var sender = scope.ServiceProvider.GetRequiredService<ISender>();
-        await sender.Send(new MajiLedger.Application.Features.Auth.SeedDefaultAdminCommand());
+        if (!fastReady)
+        {
+            var sender = scope.ServiceProvider.GetRequiredService<ISender>();
+            await sender.Send(new MajiLedger.Application.Features.Auth.SeedDefaultAdminCommand());
+        }
+
         if (builder.Configuration.GetValue<bool>("SeedDemoData", defaultValue: false))
         {
+            var sender = scope.ServiceProvider.GetRequiredService<ISender>();
             await sender.Send(new MajiLedger.Application.Features.Auth.SeedDemoDataCommand());
         }
     }
