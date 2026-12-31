@@ -273,7 +273,7 @@ public class DarajaPaymentGatewayService : IPaymentGatewayService, IDarajaManage
         var code = GetJsonString(root, "ResponseCode") ?? "0";
         var desc = GetJsonString(root, "ResponseDescription") ?? "Success";
 
-        return new DarajaRegisterC2BResult(code == "0", code, desc, shortCode, valUrl, confUrl);
+        return new DarajaRegisterC2BResult(code is "0" or "00000000", code, desc, shortCode, valUrl, confUrl);
     }
 
     public static string NormalizeKenyanMsisdn(string phone)
