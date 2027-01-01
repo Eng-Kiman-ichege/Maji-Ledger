@@ -302,7 +302,7 @@ public static class InfrastructureServiceExtensions
 
         var darajaEnabled = bool.TryParse(configuration["MpesaDaraja:Enabled"], out var dEnabled) && dEnabled;
         var liveShortCode = (configuration["MpesaDaraja:BusinessShortCode"] ?? configuration["MpesaDaraja:C2BShortCode"])?.Trim();
-        var expectedMarker = $"Phase3_20261231_v2_{(darajaEnabled && !string.IsNullOrWhiteSpace(liveShortCode) ? liveShortCode : "default")}";
+        var expectedMarker = $"Phase3_20261231_v3_{(darajaEnabled && !string.IsNullOrWhiteSpace(liveShortCode) ? liveShortCode : "default")}";
 
         var rawConnStr = configuration.GetConnectionString("PropertyLedgerDb")
             ?? configuration.GetConnectionString("MajiLedgerDb")
@@ -394,6 +394,14 @@ public static class InfrastructureServiceExtensions
             else if (paybillSetting.Value is "522533" or "174379" or "000000" || paybillSetting.Value != liveShortCode)
             {
                 paybillSetting.Update(liveShortCode, "StartupSync");
+            }
+
+            var staleSettings = await db.PropertyPaymentSettings
+                .Where(s => s.SpaceKcPaybillNumber == "522533" || s.SpaceKcPaybillNumber == "174379" || s.SpaceKcPaybillNumber == "000000")
+                .ToListAsync(ct);
+            foreach (var stale in staleSettings)
+            {
+                stale.SyncSpaceKcPaybill(liveShortCode, "StartupSync");
             }
 
             await db.SaveChangesAsync(ct);

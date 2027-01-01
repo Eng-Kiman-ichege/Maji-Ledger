@@ -122,6 +122,16 @@ public class PropertyPaymentSetting : AuditableEntity
         MarkUpdated();
     }
 
+    public void SyncSpaceKcPaybill(string shortCode, string updatedBy)
+    {
+        if (string.IsNullOrWhiteSpace(shortCode))
+            return;
+
+        SpaceKcPaybillNumber = shortCode.Trim();
+        UpdatedBy = updatedBy;
+        MarkUpdated();
+    }
+
     public bool IsPayoutHeld(DateTime utcNow) => PayoutHoldUntilUtc.HasValue && utcNow < PayoutHoldUntilUtc.Value;
 
     public string FormatPaymentInstructions(string unitLabel)

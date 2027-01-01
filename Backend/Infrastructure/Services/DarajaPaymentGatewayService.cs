@@ -207,12 +207,13 @@ public class DarajaPaymentGatewayService : IPaymentGatewayService, IDarajaManage
         using var doc = JsonDocument.Parse(body);
         var root = doc.RootElement;
 
-        // Daraja returns errorCode 500.001.1001 ("The transaction is being processed") while pending
+        // Daraja returns errorCode 500.001.1001 ("The transaction is being processed" / "still under processing")
+        // or ResultCode 4999 while awaiting customer PIN entry.
         var errorCode = GetJsonString(root, "errorCode");
         if (!string.IsNullOrWhiteSpace(errorCode))
         {
             var errMsg = GetJsonString(root, "errorMessage") ?? body;
-            if (errMsg.Contains("being processed", StringComparison.OrdinalIgnoreCase))
+            if (IsProcessingPendingMessage(errMsg))
             {
                 return new DarajaStkQueryResult(false, false, checkoutRequestId, null, errMsg, body);
             }
@@ -222,9 +223,11 @@ public class DarajaPaymentGatewayService : IPaymentGatewayService, IDarajaManage
         var resultCode = GetJsonString(root, "ResultCode");
         var resultDesc = GetJsonString(root, "ResultDesc") ?? GetJsonString(root, "ResponseDescription");
 
-        if (string.IsNullOrWhiteSpace(resultCode))
+        if (string.IsNullOrWhiteSpace(resultCode) ||
+            resultCode == "4999" ||
+            IsProcessingPendingMessage(resultDesc))
         {
-            return new DarajaStkQueryResult(false, false, checkoutRequestId, null, resultDesc, body);
+            return new DarajaStkQueryResult(false, false, checkoutRequestId, resultCode, resultDesc, body);
         }
 
         var succeeded = resultCode == "0";
@@ -360,6 +363,14 @@ public class DarajaPaymentGatewayService : IPaymentGatewayService, IDarajaManage
             return false;
         return body.Contains("404.001.03", StringComparison.OrdinalIgnoreCase) ||
                body.Contains("Invalid Access Token", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static bool IsProcessingPendingMessage(string? message)
+    {
+        if (string.IsNullOrWhiteSpace(message))
+            return false;
+        return message.Contains("being processed", StringComparison.OrdinalIgnoreCase) ||
+               message.Contains("under processing", StringComparison.OrdinalIgnoreCase);
     }
 
     private async Task<string> GetAccessTokenAsync(CancellationToken ct)

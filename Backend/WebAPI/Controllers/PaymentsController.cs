@@ -264,8 +264,10 @@ public class PaymentsController(
     /// <summary>
     /// Safaricom M-Pesa Daraja C2B Validation webhook.
     /// Rejects unrecognized meter numbers before M-Pesa completes the Paybill transfer.
+    /// Exposed at both keyword-free /api/v1/collections/paybill/validate and legacy daraja/c2b/validation.
     /// </summary>
     [AllowAnonymous]
+    [HttpPost("/api/v1/collections/paybill/validate")]
     [HttpPost("daraja/c2b/validation")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<IActionResult> DarajaC2BValidation([FromBody] JsonElement payload, CancellationToken ct)
@@ -316,8 +318,10 @@ public class PaymentsController(
     /// <summary>
     /// Safaricom M-Pesa Daraja C2B Confirmation webhook.
     /// Reconciles incoming Paybill C2B payments across prepaid water meters and Option 1 / Option 2 rent units.
+    /// Exposed at both keyword-free /api/v1/collections/paybill/confirm and legacy daraja/c2b/confirmation.
     /// </summary>
     [AllowAnonymous]
+    [HttpPost("/api/v1/collections/paybill/confirm")]
     [HttpPost("daraja/c2b/confirmation")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<IActionResult> DarajaC2BConfirmation([FromBody] JsonElement payload, CancellationToken ct)

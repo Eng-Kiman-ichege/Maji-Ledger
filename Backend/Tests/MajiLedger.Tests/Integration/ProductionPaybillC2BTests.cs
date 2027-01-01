@@ -342,4 +342,17 @@ public class ProductionPaybillC2BTests
         queue.Items[0].Amount.Should().Be(150m);
         queue.Items[0].RawMsisdn.Should().Be("254721792633");
     }
+
+    [Fact]
+    public void PaymentAttempt_Confirm_ShouldClearPreviousPendingOrFailureReason()
+    {
+        var attempt = PaymentAttempt.Initiate(
+            Guid.NewGuid(), Guid.NewGuid(), PaymentChannel.ScanToPay, "254721792633", 20m);
+        attempt.Fail("The transaction is still under processing");
+        attempt.FailureReason.Should().Be("The transaction is still under processing");
+
+        attempt.Confirm();
+        attempt.Status.Should().Be(PaymentAttemptStatus.Confirmed);
+        attempt.FailureReason.Should().BeNull();
+    }
 }

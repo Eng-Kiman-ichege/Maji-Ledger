@@ -162,6 +162,14 @@ public class DarajaAndSmsIntegrationTests
                 };
             }
 
+            if (callIndex == 2)
+            {
+                return new HttpResponseMessage(HttpStatusCode.OK)
+                {
+                    Content = new StringContent("""{"ResponseCode":"0","ResultCode":"4999","ResultDesc":"The transaction is still under processing"}""", Encoding.UTF8, "application/json")
+                };
+            }
+
             return new HttpResponseMessage(HttpStatusCode.OK)
             {
                 Content = new StringContent("""{"ResponseCode":"0","ResultCode":"0","ResultDesc":"The service request is processed successfully."}""", Encoding.UTF8, "application/json")
@@ -184,6 +192,9 @@ public class DarajaAndSmsIntegrationTests
 
         var pending = await service.QueryStkPushStatusAsync("ws_CO_1");
         pending.IsCompleted.Should().BeFalse();
+
+        var stillProcessing = await service.QueryStkPushStatusAsync("ws_CO_1");
+        stillProcessing.IsCompleted.Should().BeFalse();
 
         var completed = await service.QueryStkPushStatusAsync("ws_CO_1");
         completed.IsCompleted.Should().BeTrue();

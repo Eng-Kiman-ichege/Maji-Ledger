@@ -141,6 +141,13 @@ public class CreateUserHandler(
             throw new ConflictException($"User with email '{request.Email}' already exists.");
         }
 
+        var normalizedPhone = request.PhoneNumber.Trim();
+        var phoneExists = await db.ApplicationUsers.AnyAsync(u => u.PhoneNumber == normalizedPhone, ct);
+        if (phoneExists)
+        {
+            throw new ConflictException($"User with phone number '{request.PhoneNumber}' already exists.");
+        }
+
         var passwordHash = passwordHasher.HashPassword(request.Password);
         Guid? ownerId = request.OwnerId;
 

@@ -63,6 +63,7 @@ public class PaymentAttempt : BaseEntity
     public void Confirm()
     {
         Status = PaymentAttemptStatus.Confirmed;
+        FailureReason = null;
         CompletedAt = DateTime.UtcNow;
     }
 
