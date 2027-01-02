@@ -1,8 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   Home,
   UserCheck,
@@ -27,7 +27,6 @@ import {
   QrCode,
   FileText,
   CreditCard,
-  TrendingDown,
   BarChart3,
   Sliders,
   Activity,
@@ -64,34 +63,49 @@ interface NavDropdownGroup {
   items: NavSubItem[];
 }
 
+function SearchParamsObserver({ onChange }: { onChange: (qs: string) => void }) {
+  const searchParams = useSearchParams();
+  const str = searchParams?.toString() || "";
+  useEffect(() => {
+    onChange(str ? `?${str}` : "");
+  }, [str, onChange]);
+  return null;
+}
+
 export default function DashboardSidebar({ mobileOpen = false, onClose }: DashboardSidebarProps = {}) {
   const pathname = usePathname();
   const router = useRouter();
   const { user, isAdmin, isOwner, isManager, isCaretaker, isTenant, isSalesTeam, logout } = useAuth();
-  const [pendingHref, setPendingHref] = useState<string | null>(null);
-  const [currentSearchAndHash, setCurrentSearchAndHash] = useState("");
-  const [menuContext, setMenuContext] = useState<MenuContractContextDto | null>(null);
-  const [openGroupIds, setOpenGroupIds] = useState<Record<string, boolean>>({});
 
-  // Track query & hash safely without triggering Next.js SSR useSearchParams bailout
+  const [pendingHref, setPendingHref] = useState<string | null>(null);
+  const [currentSearch, setCurrentSearch] = useState("");
+  const [currentHash, setCurrentHash] = useState("");
+  const [menuContext, setMenuContext] = useState<MenuContractContextDto | null>(null);
+  // Single open accordion group at a time: opening one automatically closes any other
+  const [openGroupId, setOpenGroupId] = useState<string | null>(null);
+
+  const groupRefs = useRef<Record<string, HTMLDivElement | null>>({});
+
   useEffect(() => {
-    const syncLoc = () => {
+    if (typeof window !== "undefined") {
+      setCurrentHash(window.location.hash || "");
+    }
+    const syncHash = () => {
       if (typeof window !== "undefined") {
-        setCurrentSearchAndHash(`${window.location.search}${window.location.hash}`);
+        setCurrentHash(window.location.hash || "");
       }
     };
-    syncLoc();
-    window.addEventListener("popstate", syncLoc);
-    window.addEventListener("hashchange", syncLoc);
+    window.addEventListener("hashchange", syncHash);
+    window.addEventListener("popstate", syncHash);
     return () => {
-      window.removeEventListener("popstate", syncLoc);
-      window.removeEventListener("hashchange", syncLoc);
+      window.removeEventListener("hashchange", syncHash);
+      window.removeEventListener("popstate", syncHash);
     };
-  }, [pathname]);
+  }, [pathname, currentSearch]);
 
   useEffect(() => {
     setPendingHref(null);
-  }, [pathname, currentSearchAndHash]);
+  }, [pathname, currentSearch, currentHash]);
 
   useEffect(() => {
     if (!pendingHref) return;
@@ -121,20 +135,20 @@ export default function DashboardSidebar({ mobileOpen = false, onClose }: Dashbo
     return () => window.removeEventListener("maji:contracts-updated", onUpdated);
   }, [loadMenuContext]);
 
-  const startNavigation = (href: string, label: string) => {
+  const startNavigation = (href: string, label: string, groupId: string) => {
     onClose?.();
-    const targetClean = href.split("#")[0];
-    const curFull = `${pathname}${typeof window !== "undefined" ? window.location.search : ""}`;
-    if (curFull !== targetClean && !href.includes("#")) {
+    setOpenGroupId(groupId);
+    const hashIdx = href.indexOf("#");
+    const nextHash = hashIdx >= 0 ? href.slice(hashIdx) : "";
+    setCurrentHash(nextHash);
+
+    const targetBase = href.split("#")[0];
+    const curFull = `${pathname}${currentSearch}`;
+    if (curFull !== targetBase && !href.includes("#")) {
       setPendingHref(href);
       if (typeof window !== "undefined") {
         window.dispatchEvent(new CustomEvent("maji:nav-start", { detail: { href, label } }));
       }
-    }
-    if (typeof window !== "undefined") {
-      setTimeout(() => {
-        setCurrentSearchAndHash(`${window.location.search}${window.location.hash}`);
-      }, 60);
     }
   };
 
@@ -143,40 +157,11 @@ export default function DashboardSidebar({ mobileOpen = false, onClose }: Dashbo
     router.push("/login");
   };
 
-  const fullUrl = `${pathname}${currentSearchAndHash}`;
-
-  const isSubItemActive = useCallback(
-    (item: NavSubItem) => {
-      const [base, queryOrHash] = item.href.split("?");
-      const [baseClean, hashPart] = base.split("#");
-      if (queryOrHash) {
-        return pathname === baseClean && currentSearchAndHash.includes(queryOrHash);
-      }
-      if (hashPart) {
-        return pathname === baseClean && currentSearchAndHash.includes(`#${hashPart}`);
-      }
-      if (baseClean === "/dashboard" || baseClean === "/dashboard/landlord" || baseClean === "/dashboard/tenant" || baseClean === "/dashboard/water") {
-        return pathname === baseClean && (!currentSearchAndHash || !currentSearchAndHash.includes("tab="));
-      }
-      if (item.matchPaths?.some((p) => pathname === p || pathname.startsWith(`${p}/`))) {
-        return true;
-      }
-      return pathname === baseClean || pathname.startsWith(`${baseClean}/`);
-    },
-    [pathname, currentSearchAndHash]
-  );
-
-  // Determine effective contract mode across held properties:
-  // If user holds >= 1 FullControl property -> Full Control features unlock (even in mixed portfolios);
-  // If 0 FullControl properties -> Collection Only mode ("Paid straight to owner", How You Get Paid hidden).
   const hasFullControl = menuContext?.hasFullControl ?? false;
-  const isCollectionOnlyPortfolio = menuContext ? menuContext.isCollectionOnlyPortfolio : true;
   const setupPending = menuContext ? (menuContext.setupIncompleteCount > 0 || menuContext.totalProperties === 0) : true;
   const actionCount = menuContext?.totalActionItems ?? 0;
-
   const isPureLandlord = isOwner && !isManager && !isAdmin;
 
-  // Build dropdown menu groups cleanly adapted to role & contracts held
   const menuGroups: NavDropdownGroup[] = useMemo(() => {
     if (isTenant) {
       return [
@@ -269,7 +254,7 @@ export default function DashboardSidebar({ mobileOpen = false, onClose }: Dashbo
       ];
     }
 
-    // Core 10-item Property Manager / Simplified Owner Menu Structure
+    // Core Property Manager / Simplified Owner Menu Structure
     const homeItems: NavSubItem[] = [
       {
         href: isPureLandlord ? "/dashboard/landlord" : "/dashboard",
@@ -299,12 +284,11 @@ export default function DashboardSidebar({ mobileOpen = false, onClose }: Dashbo
 
     const moneyItems: NavSubItem[] = hasFullControl
       ? [
-          // Exact order the money moves for Full-Control Properties
           { href: "/dashboard/money?tab=collections", label: "1. Rent Collections", icon: CreditCard, matchPaths: ["/dashboard/rent", "/dashboard/rent/payments", "/dashboard/rent/charges"] },
           { href: "/dashboard/money?tab=expenses", label: "2. Expenses", icon: Receipt },
           { href: "/dashboard/money?tab=commission", label: "3. Commission", icon: Percent },
           { href: "/dashboard/money?tab=remittances", label: "4. Remittances to Owners", icon: Banknote, matchPaths: ["/dashboard/finance/payouts"] },
-          { href: "/dashboard/money?tab=payouts", label: "5. Payouts (Option 2)", icon: Wallet, matchPaths: ["/dashboard/payments/setup"] },
+          { href: "/dashboard/money?tab=payouts", label: "5. Payouts (Option 2)", icon: Wallet },
           { href: "/dashboard/money?tab=reports", label: "6. Financial Reports", icon: BarChart3, matchPaths: ["/dashboard/finance/reports", "/dashboard/rent/arrears", "/dashboard/rent/statements"] },
         ]
       : [
@@ -326,7 +310,7 @@ export default function DashboardSidebar({ mobileOpen = false, onClose }: Dashbo
         id: "owners",
         label: "Owners",
         icon: UserCheck,
-        subtitle: hasFullControl ? "Contracts, statements & remittances" : "Contracts & statements",
+        subtitle: hasFullControl ? "Contracts & remittances" : "Contracts & statements",
         items: ownerItems,
       },
       {
@@ -386,7 +370,7 @@ export default function DashboardSidebar({ mobileOpen = false, onClose }: Dashbo
         id: "money",
         label: "Money",
         icon: Wallet,
-        subtitle: hasFullControl ? "Full control money flow" : "View only · Paid straight to owner",
+        subtitle: hasFullControl ? "Full control money flow" : "Paid straight to owner",
         badgeText: hasFullControl ? undefined : "View only",
         badgeTone: hasFullControl ? undefined : "muted",
         items: moneyItems,
@@ -433,7 +417,7 @@ export default function DashboardSidebar({ mobileOpen = false, onClose }: Dashbo
         id: "repairs",
         label: "Repairs",
         icon: Wrench,
-        subtitle: hasFullControl ? "Costs -> expenses / owner" : "Costs passed to owner",
+        subtitle: hasFullControl ? "Expenses & owner costs" : "Passed to owner",
         items: [
           {
             href: "/dashboard/repairs",
@@ -476,7 +460,45 @@ export default function DashboardSidebar({ mobileOpen = false, onClose }: Dashbo
     return groups;
   }, [isTenant, isCaretaker, isPureLandlord, isAdmin, isSalesTeam, hasFullControl, setupPending, actionCount, menuContext]);
 
-  // Automatically open the dropdown containing the current route while preserving user toggles
+  const isSubItemActive = useCallback(
+    (item: NavSubItem) => {
+      const [beforeHash, hashPart] = item.href.split("#");
+      const [baseClean, queryPart] = beforeHash.split("?");
+
+      // Explicit hash items (e.g., #actions, #approvals, #statement)
+      if (hashPart) {
+        return pathname === baseClean && currentHash === `#${hashPart}`;
+      }
+
+      // Explicit query items (e.g., ?tab=invite, ?tab=collections)
+      if (queryPart) {
+        return pathname === baseClean && currentSearch.includes(queryPart);
+      }
+
+      // When viewing a tabbed/hashed sub-route on the same pathname, don't light up the default bare item too
+      const hasTabQuery = currentSearch.includes("tab=");
+      if (hasTabQuery && pathname === baseClean) {
+        return false;
+      }
+
+      if (baseClean === "/dashboard/permissions" && currentHash === "#approvals") return false;
+      if (baseClean === "/dashboard/sms-wallet" && (currentHash === "#statement" || currentHash === "#sender-id")) return false;
+      if (baseClean === "/dashboard" && currentHash === "#actions") return false;
+
+      if (baseClean === "/dashboard" || baseClean === "/dashboard/landlord" || baseClean === "/dashboard/tenant" || baseClean === "/dashboard/water") {
+        return pathname === baseClean;
+      }
+
+      if (item.matchPaths?.some((p) => pathname === p || pathname.startsWith(`${p}/`))) {
+        return true;
+      }
+
+      return pathname === baseClean || pathname.startsWith(`${baseClean}/`);
+    },
+    [pathname, currentSearch, currentHash]
+  );
+
+  // Resolve which group holds the current active page so only that group opens automatically on route transitions
   const activeGroupId = useMemo(() => {
     for (const g of menuGroups) {
       if (g.items.some((item) => isSubItemActive(item))) {
@@ -487,11 +509,19 @@ export default function DashboardSidebar({ mobileOpen = false, onClose }: Dashbo
   }, [menuGroups, isSubItemActive]);
 
   useEffect(() => {
-    setOpenGroupIds((prev) => (prev[activeGroupId] === true ? prev : { ...prev, [activeGroupId]: true }));
+    setOpenGroupId(activeGroupId);
   }, [activeGroupId]);
 
   const toggleGroup = (id: string) => {
-    setOpenGroupIds((prev) => ({ ...prev, [id]: !prev[id] }));
+    setOpenGroupId((prev) => {
+      const next = prev === id ? null : id;
+      if (next && typeof window !== "undefined") {
+        requestAnimationFrame(() => {
+          groupRefs.current[next]?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        });
+      }
+      return next;
+    });
   };
 
   const userInitials = user?.fullName
@@ -506,7 +536,7 @@ export default function DashboardSidebar({ mobileOpen = false, onClose }: Dashbo
   const contractBadgeText = !menuContext || menuContext.totalProperties === 0
     ? "Setup"
     : menuContext.fullControlCount > 0 && menuContext.collectionOnlyCount > 0
-      ? `Mixed (${menuContext.fullControlCount} Full · ${menuContext.collectionOnlyCount} Collection)`
+      ? `Mixed (${menuContext.fullControlCount} Full · ${menuContext.collectionOnlyCount} Coll.)`
       : menuContext.hasFullControl
         ? "Full Control"
         : "Collection Only";
@@ -519,20 +549,26 @@ export default function DashboardSidebar({ mobileOpen = false, onClose }: Dashbo
       style={{
         background: "linear-gradient(180deg, var(--ml-deep-navy) 0%, var(--ml-navy) 55%, var(--ml-panel-navy) 100%)",
         borderRight: "1px solid var(--ml-border)",
-        overflowY: "auto",
-        overflowX: "hidden",
         boxShadow: "2px 0 20px rgba(0,0,0,0.25)",
-        scrollbarWidth: "none",
       }}
     >
       <style>{`
-        aside::-webkit-scrollbar { display: none; }
         @keyframes majiSidebarSpin { to { transform: rotate(360deg); } }
       `}</style>
 
-      {/* ── BRAND HEADER ── */}
-      <div style={{ padding: "18px 16px 14px", borderBottom: "1px solid rgba(255,255,255,0.08)" }}>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
+      <Suspense fallback={null}>
+        <SearchParamsObserver onChange={setCurrentSearch} />
+      </Suspense>
+
+      {/* ── BRAND HEADER (Fixed height, never shrinks) ── */}
+      <div
+        style={{
+          flexShrink: 0,
+          padding: "16px 16px 14px",
+          borderBottom: "1px solid rgba(255,255,255,0.09)",
+        }}
+      >
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 11 }}>
           <Link
             href={isPureLandlord ? "/dashboard/landlord" : isTenant ? "/dashboard/tenant" : "/dashboard"}
             onClick={() => onClose?.()}
@@ -562,7 +598,7 @@ export default function DashboardSidebar({ mobileOpen = false, onClose }: Dashbo
                   fontSize: 17,
                   fontWeight: 700,
                   color: "#fff",
-                  lineHeight: 1.1,
+                  lineHeight: 1.15,
                   letterSpacing: "-0.02em",
                   whiteSpace: "nowrap",
                   overflow: "hidden",
@@ -581,6 +617,7 @@ export default function DashboardSidebar({ mobileOpen = false, onClose }: Dashbo
                   whiteSpace: "nowrap",
                   overflow: "hidden",
                   textOverflow: "ellipsis",
+                  marginTop: 1,
                 }}
               >
                 Property &amp; Utility Suite
@@ -590,6 +627,7 @@ export default function DashboardSidebar({ mobileOpen = false, onClose }: Dashbo
 
           {onClose && (
             <button
+              type="button"
               onClick={onClose}
               className="sidebar-mobile-close-btn"
               aria-label="Close navigation menu"
@@ -613,9 +651,9 @@ export default function DashboardSidebar({ mobileOpen = false, onClose }: Dashbo
           )}
         </div>
 
-        {/* Role & Active Contract Adaptation Indicator */}
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6, flexWrap: "wrap" }}>
-          <div
+        {/* Role & Contract Adaptation Pill */}
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6 }}>
+          <span
             style={{
               fontSize: 9,
               fontWeight: 800,
@@ -626,10 +664,11 @@ export default function DashboardSidebar({ mobileOpen = false, onClose }: Dashbo
               border: "1px solid rgba(255,255,255,0.16)",
               textTransform: "uppercase",
               letterSpacing: "0.08em",
+              flexShrink: 0,
             }}
           >
             {isAdmin ? "ADMIN" : isManager ? "MANAGER" : isOwner ? "OWNER" : isCaretaker ? "CARETAKER" : isTenant ? "TENANT" : user?.role || "USER"}
-          </div>
+          </span>
 
           {!isTenant && (
             <Link
@@ -648,7 +687,7 @@ export default function DashboardSidebar({ mobileOpen = false, onClose }: Dashbo
                 whiteSpace: "nowrap",
                 overflow: "hidden",
                 textOverflow: "ellipsis",
-                maxWidth: 155,
+                minWidth: 0,
               }}
             >
               {contractBadgeText}
@@ -657,54 +696,84 @@ export default function DashboardSidebar({ mobileOpen = false, onClose }: Dashbo
         </div>
       </div>
 
-      {/* ── COLLAPSIBLE DROPDOWN NAVIGATION ── */}
+      {/* ── SCROLLABLE ACCORDION NAVIGATION ── */}
       <nav
         aria-label="Main Menu"
+        className="ml-sidebar-nav"
         style={{
-          flex: 1,
-          padding: "12px 10px",
-          overflowY: "auto",
+          padding: "10px 10px 14px",
           display: "flex",
           flexDirection: "column",
-          gap: 4,
-          scrollbarWidth: "none",
+          gap: 3,
         }}
       >
         {menuGroups.map((group) => {
-          const isOpen = !!openGroupIds[group.id];
+          const isOpen = openGroupId === group.id;
           const hasActiveChild = group.items.some((it) => isSubItemActive(it));
           const GroupIcon = group.icon;
 
           return (
-            <div key={group.id} style={{ borderRadius: 11, overflow: "hidden" }}>
+            <div
+              key={group.id}
+              ref={(el) => {
+                groupRefs.current[group.id] = el;
+              }}
+              style={{
+                flexShrink: 0,
+                borderRadius: 11,
+                background: isOpen ? "rgba(255,255,255,0.035)" : "transparent",
+                transition: "background 0.16s ease",
+              }}
+            >
               <button
                 type="button"
                 aria-expanded={isOpen}
                 onClick={() => toggleGroup(group.id)}
+                className="ml-sidebar-group-btn"
                 style={{
                   width: "100%",
                   display: "flex",
                   alignItems: "center",
                   gap: 10,
-                  padding: "10px 12px",
+                  padding: "9px 11px",
                   borderRadius: 10,
-                  border: "none",
+                  border: hasActiveChild
+                    ? "1px solid rgba(242, 169, 59, 0.28)"
+                    : "1px solid transparent",
                   cursor: "pointer",
                   textAlign: "left",
                   background: hasActiveChild
                     ? "rgba(242, 169, 59, 0.14)"
                     : isOpen
-                      ? "rgba(255,255,255,0.07)"
+                      ? "rgba(255,255,255,0.08)"
                       : "transparent",
-                  color: hasActiveChild || isOpen ? "#FFFFFF" : "rgba(255,255,255,0.78)",
-                  transition: "background 0.15s ease, color 0.15s ease",
+                  color: hasActiveChild || isOpen ? "#FFFFFF" : "rgba(255,255,255,0.82)",
+                  transition: "background 0.15s ease, color 0.15s ease, border-color 0.15s ease",
                 }}
               >
-                <span style={{ color: hasActiveChild ? "#F2A93B" : "rgba(255,255,255,0.75)", display: "flex", flexShrink: 0 }}>
+                <span
+                  style={{
+                    color: hasActiveChild || isOpen ? "#F2A93B" : "rgba(255,255,255,0.74)",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    flexShrink: 0,
+                  }}
+                >
                   <GroupIcon size={17} />
                 </span>
                 <span style={{ flex: 1, minWidth: 0 }}>
-                  <span style={{ display: "block", fontSize: 13.5, fontWeight: hasActiveChild ? 700 : 600, lineHeight: 1.2 }}>
+                  <span
+                    style={{
+                      display: "block",
+                      fontSize: 13.5,
+                      fontWeight: hasActiveChild || isOpen ? 700 : 600,
+                      lineHeight: 1.25,
+                      whiteSpace: "nowrap",
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                    }}
+                  >
                     {group.label}
                   </span>
                   {group.subtitle && (
@@ -712,8 +781,9 @@ export default function DashboardSidebar({ mobileOpen = false, onClose }: Dashbo
                       style={{
                         display: "block",
                         fontSize: 10,
-                        color: "rgba(201, 214, 229, 0.65)",
-                        marginTop: 1,
+                        lineHeight: 1.25,
+                        color: "rgba(201, 214, 229, 0.68)",
+                        marginTop: 2,
                         whiteSpace: "nowrap",
                         overflow: "hidden",
                         textOverflow: "ellipsis",
@@ -730,6 +800,7 @@ export default function DashboardSidebar({ mobileOpen = false, onClose }: Dashbo
                       fontWeight: 800,
                       padding: "2px 7px",
                       borderRadius: 999,
+                      lineHeight: 1.2,
                       background:
                         group.badgeTone === "amber"
                           ? "#F2A93B"
@@ -748,7 +819,15 @@ export default function DashboardSidebar({ mobileOpen = false, onClose }: Dashbo
                     {group.badgeText}
                   </span>
                 )}
-                <span style={{ color: "rgba(255,255,255,0.5)", display: "flex", flexShrink: 0 }}>
+                <span
+                  style={{
+                    color: isOpen ? "#F2A93B" : "rgba(255,255,255,0.5)",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    flexShrink: 0,
+                  }}
+                >
                   {isOpen ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
                 </span>
               </button>
@@ -756,42 +835,57 @@ export default function DashboardSidebar({ mobileOpen = false, onClose }: Dashbo
               {isOpen && (
                 <div
                   style={{
-                    marginTop: 3,
-                    marginBottom: 6,
+                    marginTop: 4,
+                    marginBottom: 8,
                     marginLeft: 18,
                     paddingLeft: 10,
-                    borderLeft: "1.5px solid rgba(242, 169, 59, 0.35)",
+                    paddingRight: 4,
+                    borderLeft: "1.5px solid rgba(242, 169, 59, 0.38)",
                     display: "flex",
                     flexDirection: "column",
                     gap: 2,
                   }}
                 >
                   {group.items.map((item) => {
-                    const active = isSubItemActive(item) || (fullUrl === item.href);
+                    const active = isSubItemActive(item);
                     const isPending = pendingHref === item.href;
                     const Icon = item.icon;
                     return (
                       <Link
                         key={item.href}
                         href={item.href}
-                        onClick={() => startNavigation(item.href, item.label)}
+                        onClick={() => startNavigation(item.href, item.label, group.id)}
+                        className="ml-sidebar-sublink"
                         style={{
                           display: "flex",
                           alignItems: "center",
                           gap: 9,
                           padding: "7px 10px",
+                          minHeight: 33,
                           borderRadius: 8,
                           textDecoration: "none",
                           fontSize: 12.5,
+                          lineHeight: 1.25,
                           fontWeight: active || isPending ? 700 : 500,
-                          color: active || isPending ? "#FFFFFF" : "rgba(201, 214, 229, 0.78)",
-                          background: active || isPending ? "rgba(255,255,255,0.13)" : "transparent",
+                          color: active || isPending ? "#FFFFFF" : "rgba(201, 214, 229, 0.82)",
+                          background: active || isPending ? "rgba(255,255,255,0.14)" : "transparent",
                           borderLeft: active || isPending ? "3px solid #F2A93B" : "3px solid transparent",
-                          transition: "all 0.14s ease",
+                          transition: "background 0.14s ease, color 0.14s ease",
+                          flexShrink: 0,
                         }}
                       >
-                        <Icon size={14} />
-                        <span style={{ flex: 1, minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                        <span style={{ display: "flex", alignItems: "center", flexShrink: 0, color: active ? "#F2A93B" : "inherit" }}>
+                          <Icon size={14} />
+                        </span>
+                        <span
+                          style={{
+                            flex: 1,
+                            minWidth: 0,
+                            whiteSpace: "nowrap",
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                          }}
+                        >
                           {item.label}
                         </span>
                         {item.badgeText && (
@@ -803,13 +897,14 @@ export default function DashboardSidebar({ mobileOpen = false, onClose }: Dashbo
                               borderRadius: 999,
                               background: "#F2A93B",
                               color: "#0B2545",
+                              flexShrink: 0,
                             }}
                           >
                             {item.badgeText}
                           </span>
                         )}
                         {isPending && (
-                          <Loader2 size={13} style={{ animation: "majiSidebarSpin 0.8s linear infinite" }} />
+                          <Loader2 size={13} style={{ flexShrink: 0, animation: "majiSidebarSpin 0.8s linear infinite" }} />
                         )}
                       </Link>
                     );
@@ -821,8 +916,15 @@ export default function DashboardSidebar({ mobileOpen = false, onClose }: Dashbo
         })}
       </nav>
 
-      {/* ── BOTTOM SECTION ── */}
-      <div style={{ padding: "12px", borderTop: "1px solid rgba(255,255,255,0.08)" }}>
+      {/* ── BOTTOM SECTION (Fixed height, never shrinks) ── */}
+      <div
+        style={{
+          flexShrink: 0,
+          padding: "10px 12px 12px",
+          borderTop: "1px solid rgba(255,255,255,0.09)",
+          background: "rgba(5, 19, 38, 0.35)",
+        }}
+      >
         <Link
           href="/dashboard/water/qr"
           onClick={() => onClose?.()}
@@ -830,23 +932,23 @@ export default function DashboardSidebar({ mobileOpen = false, onClose }: Dashbo
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
-            padding: "9px 12px",
-            background: "rgba(255,255,255,0.08)",
+            padding: "8px 11px",
+            background: "rgba(255,255,255,0.07)",
             borderRadius: 10,
             border: "1px solid rgba(255,255,255,0.1)",
             textDecoration: "none",
             fontSize: 12,
-            color: "rgba(255,255,255,0.72)",
+            color: "rgba(255,255,255,0.78)",
             fontWeight: 600,
-            marginBottom: 10,
+            marginBottom: 8,
             transition: "all 0.15s ease",
           }}
         >
-          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <QrCode size={14} color="#F2A93B" />
-            <span>Resident Scan-to-Pay</span>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
+            <QrCode size={14} color="#F2A93B" style={{ flexShrink: 0 }} />
+            <span style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>Resident Scan-to-Pay</span>
           </div>
-          <ExternalLink size={12} />
+          <ExternalLink size={12} style={{ flexShrink: 0 }} />
         </Link>
 
         {/* User Profile */}
@@ -855,22 +957,22 @@ export default function DashboardSidebar({ mobileOpen = false, onClose }: Dashbo
             display: "flex",
             alignItems: "center",
             gap: 10,
-            padding: "10px 12px",
-            background: "rgba(255,255,255,0.08)",
+            padding: "9px 11px",
+            background: "rgba(255,255,255,0.07)",
             borderRadius: 10,
             border: "1px solid rgba(255,255,255,0.1)",
           }}
         >
           <div
             style={{
-              width: 34,
-              height: 34,
+              width: 32,
+              height: 32,
               borderRadius: "50%",
               background: "#F2A93B",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              fontSize: 13,
+              fontSize: 12,
               fontWeight: 800,
               color: "#0B2545",
               flexShrink: 0,
@@ -896,7 +998,7 @@ export default function DashboardSidebar({ mobileOpen = false, onClose }: Dashbo
             <div
               style={{
                 fontSize: 10,
-                color: "rgba(255,255,255,0.5)",
+                color: "rgba(255,255,255,0.55)",
                 whiteSpace: "nowrap",
                 overflow: "hidden",
                 textOverflow: "ellipsis",
@@ -907,6 +1009,7 @@ export default function DashboardSidebar({ mobileOpen = false, onClose }: Dashbo
             </div>
           </div>
           <button
+            type="button"
             onClick={handleLogout}
             title="Sign out"
             style={{
@@ -915,10 +1018,11 @@ export default function DashboardSidebar({ mobileOpen = false, onClose }: Dashbo
               cursor: "pointer",
               padding: 7,
               borderRadius: 8,
-              color: "rgba(255,255,255,0.65)",
+              color: "rgba(255,255,255,0.7)",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
+              flexShrink: 0,
             }}
           >
             <LogOut size={15} />
