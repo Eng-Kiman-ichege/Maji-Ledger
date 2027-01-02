@@ -736,6 +736,8 @@ public static class C2BPhoneResolver
         candidateRaw.AddRange(await db.Persons.AsNoTracking().Where(p => p.IsActive).Select(p => p.PhoneNumber).ToListAsync(ct));
         candidateRaw.AddRange(await db.Owners.AsNoTracking().Where(o => o.IsActive).Select(o => o.PhoneNumber).ToListAsync(ct));
         candidateRaw.AddRange(await db.ApplicationUsers.AsNoTracking().Where(u => u.IsActive && u.PhoneNumber != null).Select(u => u.PhoneNumber!).ToListAsync(ct));
+        candidateRaw.AddRange(await db.PaymentAttempts.AsNoTracking().Where(a => !string.IsNullOrEmpty(a.CustomerPhone)).Select(a => a.CustomerPhone).Distinct().ToListAsync(ct));
+        candidateRaw.AddRange(await db.SmsDeliveryRecords.AsNoTracking().Where(s => !string.IsNullOrEmpty(s.RecipientPhone)).Select(s => s.RecipientPhone).Distinct().ToListAsync(ct));
 
         var normalizedSet = new HashSet<string>(StringComparer.Ordinal);
         foreach (var p in candidateRaw)

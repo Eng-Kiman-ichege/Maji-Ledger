@@ -333,7 +333,9 @@ public class ProductionPaybillC2BTests
 
         var result = await controller.DarajaC2BConfirmation(payload, CancellationToken.None) as OkObjectResult;
         result.Should().NotBeNull();
-        JsonSerializer.Serialize(result!.Value).Should().Contain("\"ResultCode\":0");
+        // Verify PascalCase ResultCode/ResultDesc is preserved even under ASP.NET Core Web camelCase defaults
+        var webOptions = new JsonSerializerOptions(JsonSerializerDefaults.Web);
+        JsonSerializer.Serialize(result!.Value, webOptions).Should().Be("""{"ResultCode":0,"ResultDesc":"Accepted"}""");
 
         queue.Items.Should().ContainSingle();
         queue.Items[0].TransId.Should().Be("UL99FAST1");

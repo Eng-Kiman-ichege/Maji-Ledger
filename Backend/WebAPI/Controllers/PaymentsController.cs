@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Globalization;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using MajiLedger.Application.Common.Interfaces;
 using MajiLedger.Application.Features.Payments;
 using MajiLedger.Application.Features.SmsWallet;
@@ -186,7 +187,7 @@ public class PaymentsController(
 
                 logger.LogInformation("Daraja STK failure callback processed: CheckoutID={CheckoutId}, Code={Code}, ElapsedMs={ElapsedMs}",
                     checkoutId, resultCode, sw.ElapsedMilliseconds);
-                return Ok(new { ResultCode = 0, ResultDesc = "Accepted" });
+                return Ok(new DarajaAckResponse(0, "Accepted"));
             }
 
             decimal amount = 0m;
@@ -258,7 +259,7 @@ public class PaymentsController(
             logger.LogError(ex, "Error processing Daraja STK callback payload after {ElapsedMs}ms.", sw.ElapsedMilliseconds);
         }
 
-        return Ok(new { ResultCode = 0, ResultDesc = "Accepted" });
+        return Ok(new DarajaAckResponse(0, "Accepted"));
     }
 
     /// <summary>
@@ -272,9 +273,13 @@ public class PaymentsController(
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<IActionResult> DarajaC2BValidation([FromBody] JsonElement payload, CancellationToken ct)
     {
+        var transId = GetJsonText(payload, "TransID") ?? "unknown";
         var billRef = GetJsonText(payload, "BillRefNumber")?.Trim() ?? string.Empty;
         var shortCode = GetJsonText(payload, "BusinessShortCode")?.Trim() ?? string.Empty;
         var transAmountStr = GetJsonText(payload, "TransAmount");
+
+        logger.LogInformation("Daraja C2B Validation hit: TransID={TransID}, ShortCode={ShortCode}, BillRef={BillRef}, Amount={Amount}",
+            transId, shortCode, billRef, transAmountStr);
 
         if (string.IsNullOrWhiteSpace(billRef) ||
             !decimal.TryParse(transAmountStr, CultureInfo.InvariantCulture, out var amount) ||
@@ -282,7 +287,7 @@ public class PaymentsController(
         {
             logger.LogWarning("Daraja C2B Validation rejected invalid amount/ref: ShortCode={ShortCode}, BillRef={BillRef}, Amount={Amount}",
                 shortCode, billRef, transAmountStr);
-            return Ok(new { ResultCode = "C2B00013", ResultDesc = "Invalid Amount or Account Reference" });
+            return Ok(new DarajaAckResponse("C2B00013", "Invalid Amount or Account Reference"));
         }
 
         var cleanMeter = billRef.StartsWith("H2O-", StringComparison.OrdinalIgnoreCase)
@@ -306,13 +311,13 @@ public class PaymentsController(
             {
                 logger.LogWarning("Daraja C2B Validation rejected unknown account: ShortCode={ShortCode}, BillRef={BillRef}",
                     shortCode, billRef);
-                return Ok(new { ResultCode = "C2B00012", ResultDesc = "Invalid Meter or Unit Account Number" });
+                return Ok(new DarajaAckResponse("C2B00012", "Invalid Meter or Unit Account Number"));
             }
         }
 
         logger.LogInformation("Daraja C2B Validation accepted: ShortCode={ShortCode}, BillRef={BillRef}, Amount={Amount}",
             shortCode, billRef, amount);
-        return Ok(new { ResultCode = 0, ResultDesc = "Accepted" });
+        return Ok(new DarajaAckResponse(0, "Accepted"));
     }
 
     /// <summary>
@@ -338,6 +343,10 @@ public class PaymentsController(
             var payerName = string.Join(" ", new[] { firstName, middleName, lastName }.Where(s => !string.IsNullOrWhiteSpace(s)));
             var amountStr = GetJsonText(payload, "TransAmount");
             var transTimeStr = GetJsonText(payload, "TransTime");
+
+            logger.LogInformation(
+                "Daraja C2B Confirmation hit: TransID={TransID}, ShortCode={ShortCode}, BillRef={BillRef}, Amount={Amount}, MsisdnLen={MsisdnLen}",
+                transId, shortCode, billRef, amountStr, msisdn.Length);
 
             decimal.TryParse(amountStr, CultureInfo.InvariantCulture, out var amount);
             var paidAt = DateTime.UtcNow;
@@ -385,13 +394,19 @@ public class PaymentsController(
                         transId, result.MatchedKind, result.Reference, !string.IsNullOrWhiteSpace(result.WaterToken), result.UnitsIssued);
                 }
             }
+            else
+            {
+                logger.LogWarning(
+                    "Daraja C2B Confirmation ignored incomplete payload: TransID={TransID}, ShortCode={ShortCode}, BillRef={BillRef}, Amount={Amount}",
+                    transId, shortCode, billRef, amountStr);
+            }
         }
         catch (Exception ex)
         {
             logger.LogError(ex, "Error processing Daraja C2B confirmation payload.");
         }
 
-        return Ok(new { ResultCode = 0, ResultDesc = "Accepted" });
+        return Ok(new DarajaAckResponse(0, "Accepted"));
     }
 
     /// <summary>
@@ -470,8 +485,24 @@ public class PaymentsController(
 
     private static string? GetJsonText(JsonElement el, string propName)
     {
-        if (!el.TryGetProperty(propName, out var prop))
+        if (el.ValueKind != JsonValueKind.Object)
             return null;
+
+        if (!el.TryGetProperty(propName, out var prop))
+        {
+            bool found = false;
+            foreach (var candidate in el.EnumerateObject())
+            {
+                if (string.Equals(candidate.Name, propName, StringComparison.OrdinalIgnoreCase))
+                {
+                    prop = candidate.Value;
+                    found = true;
+                    break;
+                }
+            }
+            if (!found) return null;
+        }
+
         return prop.ValueKind switch
         {
             JsonValueKind.String => prop.GetString(),
@@ -480,6 +511,10 @@ public class PaymentsController(
         };
     }
 }
+
+public sealed record DarajaAckResponse(
+    [property: JsonPropertyName("ResultCode")] object ResultCode,
+    [property: JsonPropertyName("ResultDesc")] string ResultDesc);
 
 public record DarajaStkQueryRequest(string CheckoutRequestId);
 public record DarajaRegisterC2BRequest(string? ValidationUrl = null, string? ConfirmationUrl = null, string? ResponseType = null);
