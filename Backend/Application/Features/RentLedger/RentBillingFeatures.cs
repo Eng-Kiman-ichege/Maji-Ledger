@@ -1,5 +1,6 @@
 using MajiLedger.Application.Common.Exceptions;
 using MajiLedger.Application.Common.Interfaces;
+using MajiLedger.Application.Features.SetupChecklist;
 using MajiLedger.Domain.Entities;
 using MajiLedger.Domain.Enums;
 using MediatR;
@@ -128,15 +129,16 @@ public class GenerateMonthlyRentChargesCommandHandler(
 
         if (request.PropertyId.HasValue)
         {
-            if (!currentUser.HasPropertyAccess(request.PropertyId.Value))
+            var allowed = await SetupAccessHelper.GetAccessiblePropertyIdsAsync(db, currentUser, ct);
+            if (!currentUser.IsInRole("Admin") && !allowed.Contains(request.PropertyId.Value))
                 throw new ForbiddenException("You do not have access to this property.");
 
             tenanciesQuery = tenanciesQuery
                 .Where(t => t.Apartment.Building.PropertyId == request.PropertyId.Value);
         }
-        else if (currentUser.Role == "Owner")
+        else if (currentUser.IsAuthenticated && !currentUser.IsInRole("Admin") && !currentUser.IsInRole("PlatformAdmin"))
         {
-            var allowed = currentUser.AuthorizedPropertyIds;
+            var allowed = await SetupAccessHelper.GetAccessiblePropertyIdsAsync(db, currentUser, ct);
             tenanciesQuery = tenanciesQuery
                 .Where(t => allowed.Contains(t.Apartment.Building.PropertyId));
         }
@@ -221,7 +223,8 @@ public class CreateManualRentChargeCommandHandler(
             .FirstOrDefaultAsync(t => t.Id == request.TenancyId, ct)
             ?? throw new NotFoundException(nameof(Tenancy), request.TenancyId);
 
-        if (!currentUser.HasPropertyAccess(tenancy.Apartment.Building.PropertyId))
+        var allowedProps = await SetupAccessHelper.GetAccessiblePropertyIdsAsync(db, currentUser, ct);
+        if (!currentUser.IsInRole("Admin") && !allowedProps.Contains(tenancy.Apartment.Building.PropertyId))
             throw new ForbiddenException("You do not have access to create charges for this property.");
 
         var chargeRef = $"CHG-MAN-{DateTime.UtcNow:yyyyMM}-{new Random().Next(10000, 99999)}";
@@ -265,7 +268,8 @@ public class CancelRentChargeCommandHandler(
         var charge = await db.RentCharges.FirstOrDefaultAsync(c => c.Id == request.Id, ct)
             ?? throw new NotFoundException(nameof(RentCharge), request.Id);
 
-        if (!currentUser.HasPropertyAccess(charge.PropertyId))
+        var allowedProps = await SetupAccessHelper.GetAccessiblePropertyIdsAsync(db, currentUser, ct);
+        if (!currentUser.IsInRole("Admin") && !allowedProps.Contains(charge.PropertyId))
             throw new ForbiddenException("You do not have access to modify charges for this property.");
 
         charge.Cancel(request.Reason);
@@ -290,13 +294,14 @@ public class GetRentChargesQueryHandler(
 
         if (request.PropertyId.HasValue)
         {
-            if (!currentUser.HasPropertyAccess(request.PropertyId.Value))
+            var allowed = await SetupAccessHelper.GetAccessiblePropertyIdsAsync(db, currentUser, ct);
+            if (!currentUser.IsInRole("Admin") && !allowed.Contains(request.PropertyId.Value))
                 throw new ForbiddenException("You do not have access to this property.");
             query = query.Where(c => c.PropertyId == request.PropertyId.Value);
         }
-        else if (currentUser.Role == "Owner")
+        else if (currentUser.IsAuthenticated && !currentUser.IsInRole("Admin") && !currentUser.IsInRole("PlatformAdmin"))
         {
-            var allowed = currentUser.AuthorizedPropertyIds;
+            var allowed = await SetupAccessHelper.GetAccessiblePropertyIdsAsync(db, currentUser, ct);
             query = query.Where(c => allowed.Contains(c.PropertyId));
         }
 

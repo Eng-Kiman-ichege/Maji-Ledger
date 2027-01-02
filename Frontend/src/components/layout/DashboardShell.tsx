@@ -186,7 +186,7 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
             </button>
 
             <Link
-              href={isProperty ? (isOwner ? "/dashboard/landlord" : isTenant ? "/dashboard/tenant" : "/dashboard") : "/dashboard/water"}
+              href={isOwner ? "/dashboard/landlord" : isTenant ? "/dashboard/tenant" : "/dashboard"}
               style={{ textDecoration: "none", display: "flex", alignItems: "center", gap: 8, color: "#fff" }}
             >
               <div
@@ -203,43 +203,45 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
                   boxShadow: "0 2px 8px rgba(0,0,0,0.2)",
                 }}
               >
-                {isProperty ? "🏢" : "💧"}
+                💧
               </div>
               <div style={{ display: "flex", flexDirection: "column" }}>
                 <span className="ml-serif" style={{ fontSize: 15, fontWeight: 700, lineHeight: 1.1, letterSpacing: "-0.02em" }}>
-                  {isProperty ? "PropertyLedger" : "MajiLedger"}
+                  MajiLedger
                 </span>
                 <span style={{ fontSize: 9, color: "#9FB3C8", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em" }}>
-                  {isProperty ? "Property Management" : "Utility Management"}
+                  Property &amp; Utility Suite
                 </span>
               </div>
             </Link>
           </div>
 
-          {/* Suite switcher pill + User initials */}
+          {/* Quick Theme + User initials */}
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
             <ThemeSwitcher variant="on-navy" compact />
 
-            <Link
-              href={isProperty ? "/dashboard/water" : "/dashboard"}
-              onClick={() => toggleSuite()}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 5,
-                background: "rgba(255,255,255,0.15)",
-                border: "1px solid rgba(255,255,255,0.25)",
-                borderRadius: 8,
-                padding: "6px 10px",
-                color: "#fff",
-                fontSize: 11,
-                fontWeight: 700,
-                textDecoration: "none",
-              }}
-            >
-              <ArrowLeftRight size={12} />
-              <span>{isProperty ? "💧 Water" : "🏢 Property"}</span>
-            </Link>
+            {!isTenant && (
+              <Link
+                href={isProperty ? "/dashboard/water" : "/dashboard/money"}
+                onClick={() => toggleSuite()}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 5,
+                  background: "rgba(255,255,255,0.15)",
+                  border: "1px solid rgba(255,255,255,0.25)",
+                  borderRadius: 8,
+                  padding: "6px 10px",
+                  color: "#fff",
+                  fontSize: 11,
+                  fontWeight: 700,
+                  textDecoration: "none",
+                }}
+              >
+                <ArrowLeftRight size={12} />
+                <span>{isProperty ? "💧 Water" : "💰 Money"}</span>
+              </Link>
+            )}
 
             <div
               style={{
@@ -293,10 +295,10 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
                 textTransform: "uppercase",
               }}
             >
-              {isProperty ? "PropertyLedger" : "MajiLedger Utilities"}
+              {isProperty ? "MajiLedger · Property & Utilities" : "MajiLedger · Water"}
             </span>
             <span style={{ fontSize: 12, color: "var(--ml-text-dim)", fontWeight: 500 }}>
-              {user?.role ? `${user.role} Workspace` : "Workspace"}
+              {user?.role === "Manager" ? "Property Manager Workspace" : user?.role ? `${user.role} Workspace` : "Workspace"}
             </span>
           </div>
 

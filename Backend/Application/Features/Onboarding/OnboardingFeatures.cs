@@ -739,10 +739,16 @@ public class SubmitOnboardingHandler(
         return (null, null);
     }
 
-    private static UserRole MapApplicantRole(string role) =>
-        role.Trim().Equals("Caretaker", StringComparison.OrdinalIgnoreCase)
-            ? UserRole.Staff
-            : UserRole.Owner;
+    private static UserRole MapApplicantRole(string role)
+    {
+        var r = role.Trim();
+        if (r.Equals("Caretaker", StringComparison.OrdinalIgnoreCase))
+            return UserRole.Staff;
+        if (r.Contains("Manager", StringComparison.OrdinalIgnoreCase) ||
+            r.Equals("Agency", StringComparison.OrdinalIgnoreCase))
+            return UserRole.Manager;
+        return UserRole.Owner;
+    }
 
     private static PropertyType MapPropertyType(string buildingType)
     {

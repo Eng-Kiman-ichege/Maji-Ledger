@@ -51,12 +51,16 @@ public static class RolePermissions
         UserRole.Manager =>
         [
             Permissions.Properties.View,
+            Permissions.Properties.Manage,
             Permissions.Units.View,
             Permissions.Units.Manage,
             Permissions.Tenancies.View,
             Permissions.Tenancies.Manage,
             Permissions.Rent.View,
-            Permissions.Water.View
+            Permissions.Rent.Manage,
+            Permissions.Water.View,
+            Permissions.Water.Manage,
+            Permissions.Users.View
         ],
         UserRole.Staff =>
         [

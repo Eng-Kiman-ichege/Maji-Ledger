@@ -196,6 +196,12 @@ public enum ManagementContractType
     FullControl = 2
 }
 
+public enum ManagementCommissionType
+{
+    Percentage = 1,
+    FixedFee = 2
+}
+
 public enum PropertyExpenseStatus
 {
     PendingApproval = 1,

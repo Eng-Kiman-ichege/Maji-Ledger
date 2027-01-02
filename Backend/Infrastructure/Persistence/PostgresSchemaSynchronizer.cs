@@ -1084,6 +1084,26 @@ public static class PostgresSchemaSynchronizer
                 WHERE w."ExternalTransactionReference" = p."ProviderRef"
             )
             ON CONFLICT DO NOTHING;
+
+            -- Phase 4: Manager contract commission model, manager payout profile, and repair cost routing
+            ALTER TABLE "ManagementContracts"
+                ADD COLUMN IF NOT EXISTS "CommissionModel" character varying(24) NOT NULL DEFAULT 'Percentage',
+                ADD COLUMN IF NOT EXISTS "FixedCommissionAmountKes" numeric(18,2) NOT NULL DEFAULT 0;
+
+            ALTER TABLE "Accounts"
+                ADD COLUMN IF NOT EXISTS "ManagerPayoutMethod" character varying(24) NOT NULL DEFAULT 'Bank',
+                ADD COLUMN IF NOT EXISTS "ManagerPayoutBankName" character varying(120) NULL,
+                ADD COLUMN IF NOT EXISTS "ManagerPayoutAccountNumber" character varying(80) NULL,
+                ADD COLUMN IF NOT EXISTS "ManagerPayoutAccountReference" character varying(80) NULL,
+                ADD COLUMN IF NOT EXISTS "ManagerPayoutAccountName" character varying(200) NULL,
+                ADD COLUMN IF NOT EXISTS "ManagerPayoutSchedule" character varying(24) NOT NULL DEFAULT 'Monthly',
+                ADD COLUMN IF NOT EXISTS "ManagerPayoutDayOfMonth" integer NOT NULL DEFAULT 5,
+                ADD COLUMN IF NOT EXISTS "ManagerPayoutUpdatedAtUtc" timestamp without time zone NULL,
+                ADD COLUMN IF NOT EXISTS "ManagerPayoutHoldUntilUtc" timestamp without time zone NULL;
+
+            ALTER TABLE "MaintenanceRequests"
+                ADD COLUMN IF NOT EXISTS "CostTreatment" character varying(30) NULL,
+                ADD COLUMN IF NOT EXISTS "LinkedExpenseId" uuid NULL;
             """;
 
         await db.Database.ExecuteSqlRawAsync(ddl, ct);

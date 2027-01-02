@@ -31,7 +31,9 @@ public class PayoutsFinanceController(ISender sender) : ControllerBase
         decimal ExpenseApprovalLimitKes,
         string? ContractFileName = null,
         string? ContractFileDataUrl = null,
-        string? Notes = null);
+        string? Notes = null,
+        ManagementCommissionType CommissionModel = ManagementCommissionType.Percentage,
+        decimal FixedCommissionAmountKes = 0m);
 
     [HttpPost("contracts")]
     [ProducesResponseType(typeof(ManagementContractDto), StatusCodes.Status200OK)]
@@ -39,7 +41,8 @@ public class PayoutsFinanceController(ISender sender) : ControllerBase
         => Ok(await sender.Send(new SaveManagementContractCommand(
             body.PropertyId, body.ContractType, body.CommissionPercent,
             body.RemittanceDayOfMonth, body.ExpenseApprovalLimitKes,
-            body.ContractFileName, body.ContractFileDataUrl, body.Notes), ct));
+            body.ContractFileName, body.ContractFileDataUrl, body.Notes,
+            body.CommissionModel, body.FixedCommissionAmountKes), ct));
 
     public record SubmitExpenseBody(
         Guid PropertyId,
@@ -115,4 +118,34 @@ public class PayoutsFinanceController(ISender sender) : ControllerBase
         var bytes = Encoding.UTF8.GetBytes(sb.ToString());
         return File(bytes, "text/csv", $"majiledger-accountant-export-{DateTime.UtcNow:yyyyMMdd}.csv");
     }
+
+    [HttpGet("commissions")]
+    [ProducesResponseType(typeof(CommissionLedgerDto), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetCommissions(
+        [FromQuery] string? billingPeriod = null,
+        [FromQuery] Guid? propertyId = null,
+        CancellationToken ct = default)
+        => Ok(await sender.Send(new GetCommissionLedgerQuery(billingPeriod, propertyId), ct));
+
+    [HttpGet("how-you-get-paid")]
+    [ProducesResponseType(typeof(ManagerPayoutProfileDto), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetManagerPayoutProfile(CancellationToken ct = default)
+        => Ok(await sender.Send(new GetManagerPayoutProfileQuery(), ct));
+
+    public record SaveManagerPayoutBody(
+        string PayoutMethod,
+        string? BankName,
+        string? AccountNumber,
+        string? AccountReference,
+        string? BeneficiaryName,
+        PayoutFrequency PayoutSchedule,
+        int PayoutDayOfMonth);
+
+    [HttpPut("how-you-get-paid")]
+    [ProducesResponseType(typeof(ManagerPayoutProfileDto), StatusCodes.Status200OK)]
+    public async Task<IActionResult> SaveManagerPayoutProfile([FromBody] SaveManagerPayoutBody body, CancellationToken ct = default)
+        => Ok(await sender.Send(new SaveManagerPayoutProfileCommand(
+            body.PayoutMethod, body.BankName, body.AccountNumber,
+            body.AccountReference, body.BeneficiaryName,
+            body.PayoutSchedule, body.PayoutDayOfMonth), ct));
 }

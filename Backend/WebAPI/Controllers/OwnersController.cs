@@ -19,6 +19,30 @@ public class OwnersController(ISender sender) : ControllerBase
         return Ok(result);
     }
 
+    [HttpGet("portfolio")]
+    [ProducesResponseType(typeof(OwnersPortfolioDto), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetPortfolio(CancellationToken ct)
+    {
+        var result = await sender.Send(new GetOwnersPortfolioQuery(), ct);
+        return Ok(result);
+    }
+
+    public record InviteOwnerBody(
+        Guid PropertyId,
+        string FullName,
+        string PhoneNumber,
+        string? Email = null,
+        string? SiteOriginUrl = null);
+
+    [HttpPost("invite")]
+    [ProducesResponseType(typeof(InviteOwnerResultDto), StatusCodes.Status200OK)]
+    public async Task<IActionResult> InviteOwner([FromBody] InviteOwnerBody body, CancellationToken ct)
+    {
+        var result = await sender.Send(new InviteOwnerCommand(
+            body.PropertyId, body.FullName, body.PhoneNumber, body.Email, body.SiteOriginUrl), ct);
+        return Ok(result);
+    }
+
     [HttpGet("{id:guid}")]
     [ProducesResponseType(typeof(OwnerDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]

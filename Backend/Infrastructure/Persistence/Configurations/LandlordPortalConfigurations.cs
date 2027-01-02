@@ -24,6 +24,7 @@ public class LandlordPortalConfigurations :
 
         b.Property(x => x.EstimatedCost).HasColumnType("decimal(18,2)");
         b.Property(x => x.ActualCost).HasColumnType("decimal(18,2)");
+        b.Property(x => x.CostTreatment).HasMaxLength(30);
 
         b.Property(x => x.Category).HasConversion<int>();
         b.Property(x => x.Priority).HasConversion<int>();

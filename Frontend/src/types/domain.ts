@@ -548,6 +548,22 @@ export interface RentDashboardDto {
   lastSixMonths: MonthlyCollectionDto[];
 }
 
+export interface TenantDto {
+  id: string;
+  firstName: string;
+  middleName?: string;
+  lastName: string;
+  fullName: string;
+  phoneNumber: string;
+  alternativePhoneNumber?: string;
+  email?: string;
+  nationalId?: string;
+  address?: string;
+  isActive: boolean;
+  userId?: string;
+  createdAt?: string;
+}
+
 export interface PrimaryTenantDto {
   tenantId: string;
   fullName: string;
@@ -939,6 +955,9 @@ export interface MaintenanceRequestDto {
   createdBy: string;
   createdAt: string;
   updatedAt: string;
+  costTreatment?: "PassedToOwner" | "Expense" | null;
+  linkedExpenseId?: string | null;
+  contractType?: "CollectionOnly" | "FullControl";
 }
 
 export type NotificationType =
@@ -1282,6 +1301,123 @@ export interface AnalyticsOverviewDto {
   totalWaterVolume: number;
   totalMaintenanceCost: number;
   propertyComparison: PropertyComparisonItemDto[];
+}
+
+// ─── Property Manager Menu Structure & Contracts ─────────
+export type ManagementContractType = "CollectionOnly" | "FullControl";
+export type ManagementCommissionType = "Percentage" | "FixedFee";
+export type PaymentCollectionOption = "Option1OwnPaybillOrTill" | "Option2SpaceKcPaybill";
+
+export interface PropertyContractSummaryDto {
+  propertyId: string;
+  propertyName: string;
+  ownerName?: string | null;
+  contractType: ManagementContractType;
+  commissionModel: ManagementCommissionType;
+  commissionPercent: number;
+  fixedCommissionAmountKes: number;
+  remittanceDayOfMonth: number;
+  expenseApprovalLimitKes: number;
+  rentCollectionOption: PaymentCollectionOption;
+  totalUnits: number;
+  occupiedUnits: number;
+  vacantUnits: number;
+  setupCompleted: boolean;
+}
+
+export interface HomeActionItemDto {
+  kind: string;
+  title: string;
+  detail: string;
+  href: string;
+  count: number;
+}
+
+export interface MenuContractContextDto {
+  totalProperties: number;
+  fullControlCount: number;
+  collectionOnlyCount: number;
+  hasFullControl: boolean;
+  isCollectionOnlyPortfolio: boolean;
+  moneyMode: "Full" | "ViewOnlyPaidStraightToOwner";
+  showHowYouGetPaid: boolean;
+  monthlyExpectedRentKes: number;
+  monthlyCollectedRentKes: number;
+  totalArrearsKes: number;
+  totalUnits: number;
+  occupiedUnits: number;
+  vacantUnits: number;
+  smsMessagesRemaining: number;
+  lowSmsAlert: boolean;
+  pendingApprovalsCount: number;
+  pendingExpensesCount: number;
+  activeNoticesCount: number;
+  pendingTenantRegistrationsCount: number;
+  setupIncompleteCount: number;
+  totalActionItems: number;
+  actionItems: HomeActionItemDto[];
+  propertyContracts: PropertyContractSummaryDto[];
+}
+
+export interface CommissionEntryDto {
+  propertyId: string;
+  propertyName: string;
+  ownerName?: string | null;
+  contractType: ManagementContractType;
+  commissionModel: ManagementCommissionType;
+  commissionPercent: number;
+  fixedCommissionAmountKes: number;
+  billingPeriod: string;
+  grossRentCollectedKes: number;
+  calculatedCommissionKes: number;
+  approvedExpensesKes: number;
+  netRemittanceDueKes: number;
+  remittanceStatus: string;
+}
+
+export interface CommissionLedgerDto {
+  billingPeriod: string;
+  totalRentCollectedKes: number;
+  totalCommissionEarnedKes: number;
+  fullControlPropertiesCount: number;
+  collectionOnlyPropertiesCount: number;
+  entries: CommissionEntryDto[];
+}
+
+export interface PayoutItemDto {
+  id: string;
+  propertyId?: string;
+  itemType: string;
+  recipientName: string;
+  destinationType: string;
+  destinationAccount: string;
+  grossAmountKes: number;
+  feesAndDeductionsKes: number;
+  netPayoutKes: number;
+  description: string;
+  status: "Scheduled" | "Processing" | "Paid" | "Held48h" | "Failed";
+  providerRef?: string;
+  holdOrFailureReason?: string;
+  processedAtUtc?: string;
+}
+
+export interface ManagerPayoutProfileDto {
+  accountId: string;
+  accountName: string;
+  hasFullControlContract: boolean;
+  fullControlPropertyCount: number;
+  collectionOnlyPropertyCount: number;
+  payoutMethod: string;
+  bankName?: string | null;
+  accountNumber?: string | null;
+  accountReference?: string | null;
+  beneficiaryName?: string | null;
+  payoutSchedule: "Weekly" | "BiWeekly" | "Monthly";
+  payoutDayOfMonth: number;
+  isPayoutHeld: boolean;
+  payoutHoldUntilUtc?: string | null;
+  updatedAtUtc?: string | null;
+  payoutHistory: PayoutItemDto[];
 }
 
 

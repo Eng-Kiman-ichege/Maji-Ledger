@@ -1,5 +1,6 @@
 using MajiLedger.Application.Common.Exceptions;
 using MajiLedger.Application.Common.Interfaces;
+using MajiLedger.Application.Features.SetupChecklist;
 using MajiLedger.Domain.Entities;
 using MajiLedger.Domain.Enums;
 using MediatR;
@@ -127,7 +128,8 @@ public class RecordRentPaymentCommandHandler(
             ?? throw new NotFoundException(nameof(Tenancy), request.TenancyId);
 
         var propertyId = tenancy.Apartment.Building.PropertyId;
-        if (!currentUser.HasPropertyAccess(propertyId))
+        var allowedProps = await SetupAccessHelper.GetAccessiblePropertyIdsAsync(db, currentUser, ct);
+        if (!currentUser.IsInRole("Admin") && !allowedProps.Contains(propertyId))
             throw new ForbiddenException("You do not have access to record payments for this property.");
 
         // 2. Check duplicate M-Pesa/bank transaction reference
@@ -246,7 +248,8 @@ public class ReverseRentPaymentCommandHandler(
             .FirstOrDefaultAsync(p => p.Id == request.PaymentId, ct)
             ?? throw new NotFoundException(nameof(RentPayment), request.PaymentId);
 
-        if (!currentUser.HasPropertyAccess(payment.PropertyId))
+        var allowedProps = await SetupAccessHelper.GetAccessiblePropertyIdsAsync(db, currentUser, ct);
+        if (!currentUser.IsInRole("Admin") && !allowedProps.Contains(payment.PropertyId))
             throw new ForbiddenException("You do not have access to reverse this payment.");
 
         // Reverse all active allocations
@@ -279,13 +282,14 @@ public class GetRentPaymentsQueryHandler(
 
         if (request.PropertyId.HasValue)
         {
-            if (!currentUser.HasPropertyAccess(request.PropertyId.Value))
+            var allowed = await SetupAccessHelper.GetAccessiblePropertyIdsAsync(db, currentUser, ct);
+            if (!currentUser.IsInRole("Admin") && !allowed.Contains(request.PropertyId.Value))
                 throw new ForbiddenException("You do not have access to this property.");
             query = query.Where(p => p.PropertyId == request.PropertyId.Value);
         }
-        else if (currentUser.Role == "Owner")
+        else if (currentUser.IsAuthenticated && !currentUser.IsInRole("Admin") && !currentUser.IsInRole("PlatformAdmin"))
         {
-            var allowed = currentUser.AuthorizedPropertyIds;
+            var allowed = await SetupAccessHelper.GetAccessiblePropertyIdsAsync(db, currentUser, ct);
             query = query.Where(p => allowed.Contains(p.PropertyId));
         }
 

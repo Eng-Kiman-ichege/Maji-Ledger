@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
 import { api } from "@/lib/api/client";
 import type {
+  MenuContractContextDto,
   PropertyDto,
   PropertyType,
   RentDashboardDto,
@@ -27,6 +28,8 @@ import {
   RefreshCw,
   LayoutDashboard,
   AlertTriangle,
+  MessageSquare,
+  Sliders,
 } from "lucide-react";
 
 function formatKes(n: number) {
@@ -91,14 +94,15 @@ function DonutChart({ pct, color, size = 76 }: { pct: number; color: string; siz
 
 export default function DashboardOverviewClient() {
   const router = useRouter();
-  const { isOwner, setActiveSuite } = useAuth();
+  const { isOwner, isManager, setActiveSuite } = useAuth();
 
   useEffect(() => {
-    if (isOwner) {
+    if (isOwner && !isManager) {
       router.replace("/dashboard/landlord");
     }
-  }, [isOwner, router]);
+  }, [isOwner, isManager, router]);
 
+  const [menuCtx, setMenuCtx] = useState<MenuContractContextDto | null>(null);
   const [properties, setProperties] = useState<PropertyDto[]>([]);
   const [rentData, setRentData] = useState<RentDashboardDto | null>(null);
   const [recentPayments, setRecentPayments] = useState<RentPaymentDto[]>([]);
@@ -122,11 +126,13 @@ export default function DashboardOverviewClient() {
     setLoading(true);
     setError("");
     try {
-      const [propsRes, rentRes, paymentsRes] = await Promise.all([
+      const [ctxRes, propsRes, rentRes, paymentsRes] = await Promise.all([
+        api.get<MenuContractContextDto>("/api/v1/dashboard/menu-context").catch(() => null),
         api.get<PropertyDto[]>("/api/v1/properties"),
         api.get<RentDashboardDto>("/api/v1/rent/dashboard").catch(() => null),
         api.get<RentPaymentDto[]>("/api/v1/rent/payments").catch(() => []),
       ]);
+      setMenuCtx(ctxRes);
       setProperties(propsRes || []);
       setRentData(rentRes);
       setRecentPayments(Array.isArray(paymentsRes) ? paymentsRes.slice(0, 8) : []);
@@ -183,8 +189,9 @@ export default function DashboardOverviewClient() {
       ? Math.round((rentData.collectedThisMonth / rentData.totalRentRoll) * 100)
       : 0;
 
-  const totalUnits = properties.reduce((s, p) => s + (p.buildingCount || 0), 0);
-  const occupiedUnits = 0; // PropertyDto doesn't expose occupied count directly
+  const totalUnits = menuCtx?.totalUnits ?? properties.reduce((s, p) => s + (p.buildingCount || 0), 0);
+  const occupiedUnits = menuCtx?.occupiedUnits ?? 0;
+  const vacantUnits = menuCtx?.vacantUnits ?? Math.max(0, totalUnits - occupiedUnits);
   const occupancyPct = totalUnits > 0 ? Math.round((occupiedUnits / totalUnits) * 100) : 0;
 
   // Monthly collected trend computed from real payment records (last 6 months)
@@ -282,7 +289,8 @@ export default function DashboardOverviewClient() {
             { label: "Properties", value: properties.length, icon: "🏢" },
             { label: "Total Units", value: totalUnits, icon: "🏠" },
             { label: "Occupied", value: occupiedUnits, icon: "✅" },
-            { label: "Vacant", value: totalUnits - occupiedUnits, icon: "🔑" },
+            { label: "Vacancies", value: vacantUnits, icon: "🔑" },
+            { label: "SMS Remaining", value: menuCtx ? `${menuCtx.smsMessagesRemaining}` : "—", icon: "💬" },
             { label: "Collection Rate", value: `${collectionRate}%`, icon: "📈" },
           ].map(s => (
             <div key={s.label} className="responsive-stat-pill" style={{ background:"rgba(255,255,255,0.1)", backdropFilter:"blur(8px)", border:"1px solid rgba(255,255,255,0.15)", borderRadius:12, padding:"10px 16px", display:"flex", flexDirection:"column", gap:2, minWidth:100 }}>
@@ -292,6 +300,54 @@ export default function DashboardOverviewClient() {
           ))}
         </div>
       </div>
+
+      {/* ── ITEMS NEEDING ACTION & SETUP CHECKLIST (Until Finished) ── */}
+      {(menuCtx && (menuCtx.actionItems.length > 0 || menuCtx.setupIncompleteCount > 0 || menuCtx.totalProperties === 0)) && (
+        <div id="actions" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 340px), 1fr))", gap: 18, marginBottom: 24 }}>
+          {menuCtx.actionItems.length > 0 && (
+            <div style={{ background: "var(--ml-surface-card)", borderRadius: 16, border: "1px solid #F2A93B", padding: 20, display: "flex", flexDirection: "column", gap: 10 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <h2 className="ml-serif" style={{ margin: 0, fontSize: 18, display: "flex", alignItems: "center", gap: 7 }}>
+                  <AlertTriangle size={17} color="#9A5A0B" /> Items That Need Action ({menuCtx.totalActionItems})
+                </h2>
+                <Link href="/dashboard/sms-wallet" style={{ fontSize: 12, fontWeight: 700, color: "#9A5A0B", textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 4 }}>
+                  <MessageSquare size={13} /> {menuCtx.smsMessagesRemaining} SMS left
+                </Link>
+              </div>
+              {menuCtx.actionItems.map((it, idx) => (
+                <Link key={`${it.kind}-${idx}`} href={it.href} style={{ textDecoration: "none", padding: "10px 12px", borderRadius: 10, background: "var(--ml-surface-soft)", border: "1px solid var(--ml-border)", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
+                  <div>
+                    <div style={{ fontSize: 13, fontWeight: 700, color: "var(--ml-text-primary)" }}>{it.title}</div>
+                    <div style={{ fontSize: 11, color: "var(--ml-text-secondary)" }}>{it.detail}</div>
+                  </div>
+                  <ArrowUpRight size={15} color="#9A5A0B" />
+                </Link>
+              ))}
+            </div>
+          )}
+
+          {(menuCtx.setupIncompleteCount > 0 || menuCtx.totalProperties === 0) && (
+            <div style={{ background: "var(--ml-surface-card)", borderRadius: 16, border: "1px solid var(--ml-border)", padding: 20, display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 12 }}>
+              <div>
+                <div style={{ fontSize: 11, fontWeight: 700, color: "var(--ml-amber-text)", textTransform: "uppercase", letterSpacing: "0.07em", display: "flex", alignItems: "center", gap: 6 }}>
+                  <Sliders size={13} /> Building Onboarding
+                </div>
+                <h2 className="ml-serif" style={{ margin: "4px 0 6px", fontSize: 19 }}>
+                  Finish Your Setup Checklist
+                </h2>
+                <p style={{ margin: 0, fontSize: 13, color: "var(--ml-text-secondary)", lineHeight: 1.5 }}>
+                  {menuCtx.setupIncompleteCount} building{menuCtx.setupIncompleteCount === 1 ? "" : "s"} still need units, team invites, tenants, or first invoices confirmed. This panel automatically clears once finished.
+                </p>
+              </div>
+              <div>
+                <Link href="/dashboard/setup" style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "10px 16px", borderRadius: 10, background: "#0B2545", color: "#fff", fontSize: 13, fontWeight: 700, textDecoration: "none" }}>
+                  Continue Setup Checklist <ArrowUpRight size={15} />
+                </Link>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* ── KPI CARDS ── */}
       <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit, minmax(260px, 1fr))", gap:20, marginBottom:28 }}>

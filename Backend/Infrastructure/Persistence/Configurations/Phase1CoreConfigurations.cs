@@ -42,6 +42,13 @@ public class AccountConfiguration : IEntityTypeConfiguration<Account>
         b.Property(x => x.ActiveSenderId).HasMaxLength(20).IsRequired().HasDefaultValue(Account.DefaultSharedSenderId);
         b.Property(x => x.IsActive).HasDefaultValue(true);
         b.Property(x => x.SuspensionReason).HasMaxLength(500);
+        b.Property(x => x.ManagerPayoutMethod).HasMaxLength(24).IsRequired().HasDefaultValue("Bank");
+        b.Property(x => x.ManagerPayoutBankName).HasMaxLength(120);
+        b.Property(x => x.ManagerPayoutAccountNumber).HasMaxLength(80);
+        b.Property(x => x.ManagerPayoutAccountReference).HasMaxLength(80);
+        b.Property(x => x.ManagerPayoutAccountName).HasMaxLength(200);
+        b.Property(x => x.ManagerPayoutSchedule).HasConversion<string>().HasMaxLength(24).IsRequired().HasDefaultValue(PayoutFrequency.Monthly);
+        b.Property(x => x.ManagerPayoutDayOfMonth).HasDefaultValue(5);
         b.Property(x => x.CreatedBy).HasMaxLength(200);
         b.Property(x => x.CreatedAt).IsRequired();
 

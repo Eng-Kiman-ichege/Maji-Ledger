@@ -12,7 +12,7 @@ interface Props {
 }
 
 export default function AuthGuard({ allowedRoles, children }: Props) {
-  const { user, isLoading, activeSuite } = useAuth();
+  const { user, isLoading, isManager, activeSuite } = useAuth();
   const router = useRouter();
 
   useEffect(() => {
@@ -25,7 +25,7 @@ export default function AuthGuard({ allowedRoles, children }: Props) {
 
     if (allowedRoles && !allowedRoles.includes(user.role)) {
       // Redirect to the role-appropriate dashboard
-      if (user.role === "Owner") {
+      if (user.role === "Owner" && !isManager) {
         router.replace(activeSuite === "water" ? "/dashboard/landlord/water" : "/dashboard/landlord");
       } else if (user.role === "Tenant") {
         router.replace(activeSuite === "water" ? "/dashboard/tenant/water" : "/dashboard/tenant");
@@ -33,7 +33,7 @@ export default function AuthGuard({ allowedRoles, children }: Props) {
         router.replace(activeSuite === "water" ? "/dashboard/water" : "/dashboard");
       }
     }
-  }, [user, isLoading, router, allowedRoles]);
+  }, [user, isLoading, router, allowedRoles, isManager, activeSuite]);
 
   if (isLoading || !user) {
     return (

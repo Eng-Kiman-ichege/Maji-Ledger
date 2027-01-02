@@ -28,6 +28,17 @@ public class DashboardController(ISender sender) : ControllerBase
     }
 
     /// <summary>
+    /// Returns contract-adaptive navigation context, action-needed counts, and Home portfolio overview.
+    /// </summary>
+    [HttpGet("menu-context")]
+    [ProducesResponseType(typeof(MenuContractContextDto), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetMenuContext(CancellationToken ct = default)
+    {
+        var result = await sender.Send(new GetMenuContractContextQuery(), ct);
+        return Ok(result);
+    }
+
+    /// <summary>
     /// Property owner dashboard scoped strictly to authorized properties.
     /// </summary>
     [HttpGet("owner/{ownerId:guid}")]

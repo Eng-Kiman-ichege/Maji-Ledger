@@ -177,7 +177,9 @@ public class ManagementContractConfiguration : IEntityTypeConfiguration<Manageme
         b.HasKey(x => x.Id);
         b.Property(x => x.Id).HasDefaultValueSql("NEWSEQUENTIALID()");
         b.Property(x => x.ContractType).HasConversion<string>().HasMaxLength(30).IsRequired();
+        b.Property(x => x.CommissionModel).HasConversion<string>().HasMaxLength(24).IsRequired().HasDefaultValue(ManagementCommissionType.Percentage);
         b.Property(x => x.CommissionPercent).HasColumnType("decimal(18,2)");
+        b.Property(x => x.FixedCommissionAmountKes).HasColumnType("decimal(18,2)").HasDefaultValue(0m);
         b.Property(x => x.ExpenseApprovalLimitKes).HasColumnType("decimal(18,2)");
         b.Property(x => x.ContractFileName).HasMaxLength(255);
         b.Property(x => x.CreatedBy).HasMaxLength(200);

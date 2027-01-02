@@ -1,5 +1,6 @@
 using MajiLedger.Application.Common.Exceptions;
 using MajiLedger.Application.Common.Interfaces;
+using MajiLedger.Application.Features.SetupChecklist;
 using MajiLedger.Domain.Entities;
 using MajiLedger.Domain.Enums;
 using MediatR;
@@ -168,14 +169,9 @@ public class GetTenanciesHandler(IApplicationDbContext db, ICurrentUserService c
                 .ThenInclude(tt => tt.Tenant)
             .AsQueryable();
 
-        // Landlord authorization scoping
-        if (currentUser.OwnerId.HasValue && !currentUser.IsInRole("Admin") && !currentUser.IsInRole("PlatformAdmin"))
+        if (currentUser.IsAuthenticated && !currentUser.IsInRole("Admin") && !currentUser.IsInRole("PlatformAdmin"))
         {
-            var assignedPropertyIds = await db.PropertyOwnerships
-                .Where(po => po.OwnerId == currentUser.OwnerId.Value && po.EffectiveTo == null)
-                .Select(po => po.PropertyId)
-                .ToListAsync(ct);
-
+            var assignedPropertyIds = await SetupAccessHelper.GetAccessiblePropertyIdsAsync(db, currentUser, ct);
             query = query.Where(t => assignedPropertyIds.Contains(t.Apartment.Building.PropertyId));
         }
 
@@ -249,15 +245,10 @@ public class GetTenancyByIdHandler(IApplicationDbContext db, ICurrentUserService
             .FirstOrDefaultAsync(t => t.Id == request.Id, ct)
             ?? throw new NotFoundException(nameof(Tenancy), request.Id);
 
-        // Landlord authorization check
-        if (currentUser.OwnerId.HasValue && !currentUser.IsInRole("Admin") && !currentUser.IsInRole("PlatformAdmin"))
+        if (currentUser.IsAuthenticated && !currentUser.IsInRole("Admin") && !currentUser.IsInRole("PlatformAdmin"))
         {
-            var hasAccess = await db.PropertyOwnerships
-                .AnyAsync(po => po.PropertyId == tenancy.Apartment.Building.PropertyId &&
-                                po.OwnerId == currentUser.OwnerId.Value &&
-                                po.EffectiveTo == null, ct);
-
-            if (!hasAccess)
+            var assignedPropertyIds = await SetupAccessHelper.GetAccessiblePropertyIdsAsync(db, currentUser, ct);
+            if (!assignedPropertyIds.Contains(tenancy.Apartment.Building.PropertyId))
                 throw new ForbiddenException("You are not authorized to view this tenancy.");
         }
 
@@ -319,14 +310,10 @@ public class GetApartmentOccupancyHistoryHandler(IApplicationDbContext db, ICurr
             .FirstOrDefaultAsync(a => a.Id == request.ApartmentId && !a.IsDeleted, ct)
             ?? throw new NotFoundException(nameof(Apartment), request.ApartmentId);
 
-        if (currentUser.OwnerId.HasValue && !currentUser.IsInRole("Admin") && !currentUser.IsInRole("PlatformAdmin"))
+        if (currentUser.IsAuthenticated && !currentUser.IsInRole("Admin") && !currentUser.IsInRole("PlatformAdmin"))
         {
-            var hasAccess = await db.PropertyOwnerships
-                .AnyAsync(po => po.PropertyId == apartment.Building.PropertyId &&
-                                po.OwnerId == currentUser.OwnerId.Value &&
-                                po.EffectiveTo == null, ct);
-
-            if (!hasAccess)
+            var assignedPropertyIds = await SetupAccessHelper.GetAccessiblePropertyIdsAsync(db, currentUser, ct);
+            if (!assignedPropertyIds.Contains(apartment.Building.PropertyId))
                 throw new ForbiddenException("You are not authorized to view occupancy history for this unit.");
         }
 
@@ -380,15 +367,10 @@ public class CreateTenancyHandler(IApplicationDbContext db, ICurrentUserService 
             .FirstOrDefaultAsync(a => a.Id == cmd.UnitId && !a.IsDeleted, ct)
             ?? throw new NotFoundException(nameof(Apartment), cmd.UnitId);
 
-        // Landlord authorization check
-        if (currentUser.OwnerId.HasValue && !currentUser.IsInRole("Admin") && !currentUser.IsInRole("PlatformAdmin"))
+        if (currentUser.IsAuthenticated && !currentUser.IsInRole("Admin") && !currentUser.IsInRole("PlatformAdmin"))
         {
-            var hasAccess = await db.PropertyOwnerships
-                .AnyAsync(po => po.PropertyId == apartment.Building.PropertyId &&
-                                po.OwnerId == currentUser.OwnerId.Value &&
-                                po.EffectiveTo == null, ct);
-
-            if (!hasAccess)
+            var assignedPropertyIds = await SetupAccessHelper.GetAccessiblePropertyIdsAsync(db, currentUser, ct);
+            if (!assignedPropertyIds.Contains(apartment.Building.PropertyId))
                 throw new ForbiddenException("You are not authorized to create a tenancy for this property.");
         }
 

@@ -1,5 +1,6 @@
 using MajiLedger.Application.Common.Exceptions;
 using MajiLedger.Application.Common.Interfaces;
+using MajiLedger.Application.Features.SetupChecklist;
 using MajiLedger.Domain.Entities;
 using MajiLedger.Domain.Enums;
 using MediatR;
@@ -169,14 +170,10 @@ public class GetPropertiesManagementHandler(IApplicationDbContext db, ICurrentUs
     {
         var query = db.Properties.AsQueryable();
 
-        // Landlord data isolation: if caller is an Owner/Landlord, restrict to assigned properties
-        if (currentUser.OwnerId.HasValue && !currentUser.IsInRole("Admin") && !currentUser.IsInRole("PlatformAdmin"))
+        // Property-level authorization isolation for Owners, Managers, Staff
+        if (currentUser.IsAuthenticated && !currentUser.IsInRole("Admin") && !currentUser.IsInRole("PlatformAdmin"))
         {
-            var assignedPropertyIds = await db.PropertyOwnerships
-                .Where(po => po.OwnerId == currentUser.OwnerId.Value && po.EffectiveTo == null)
-                .Select(po => po.PropertyId)
-                .ToListAsync(ct);
-
+            var assignedPropertyIds = await SetupAccessHelper.GetAccessiblePropertyIdsAsync(db, currentUser, ct);
             query = query.Where(p => assignedPropertyIds.Contains(p.Id));
         }
 
@@ -231,12 +228,10 @@ public class GetPropertyManagementByIdHandler(IApplicationDbContext db, ICurrent
 {
     public async Task<PropertyDetailDto> Handle(GetPropertyManagementByIdQuery request, CancellationToken ct)
     {
-        // Enforce landlord authorization
-        if (currentUser.OwnerId.HasValue && !currentUser.IsInRole("Admin") && !currentUser.IsInRole("PlatformAdmin"))
+        if (currentUser.IsAuthenticated && !currentUser.IsInRole("Admin") && !currentUser.IsInRole("PlatformAdmin"))
         {
-            var hasAccess = await db.PropertyOwnerships
-                .AnyAsync(po => po.PropertyId == request.Id && po.OwnerId == currentUser.OwnerId.Value && po.EffectiveTo == null, ct);
-            if (!hasAccess)
+            var allowed = await SetupAccessHelper.GetAccessiblePropertyIdsAsync(db, currentUser, ct);
+            if (!allowed.Contains(request.Id))
                 throw new ForbiddenException("You are not authorized to access this property.");
         }
 
@@ -293,7 +288,7 @@ public class GetPropertyManagementByIdHandler(IApplicationDbContext db, ICurrent
     }
 }
 
-public class CreatePropertyManagementHandler(IApplicationDbContext db)
+public class CreatePropertyManagementHandler(IApplicationDbContext db, ICurrentUserService? currentUser = null)
     : IRequestHandler<CreatePropertyManagementCommand, Guid>
 {
     public async Task<Guid> Handle(CreatePropertyManagementCommand cmd, CancellationToken ct)
@@ -341,6 +336,17 @@ public class CreatePropertyManagementHandler(IApplicationDbContext db)
         }
 
         await db.SaveChangesAsync(ct);
+
+        if (currentUser != null && currentUser.IsAuthenticated && Guid.TryParse(currentUser.UserId, out var creatorUid))
+        {
+            db.PropertyAccesses.Add(PropertyAccess.Grant(
+                creatorUid,
+                property.Id,
+                PropertyAccessRole.FullAccess,
+                currentUser.Email ?? cmd.CreatedBy ?? "Manager"));
+            await db.SaveChangesAsync(ct);
+        }
+
         return property.Id;
     }
 }
@@ -416,11 +422,10 @@ public class GetBuildingsManagementHandler(IApplicationDbContext db, ICurrentUse
 {
     public async Task<List<BuildingSummaryDto>> Handle(GetBuildingsManagementQuery request, CancellationToken ct)
     {
-        if (currentUser.OwnerId.HasValue && !currentUser.IsInRole("Admin") && !currentUser.IsInRole("PlatformAdmin"))
+        if (currentUser.IsAuthenticated && !currentUser.IsInRole("Admin") && !currentUser.IsInRole("PlatformAdmin"))
         {
-            var hasAccess = await db.PropertyOwnerships
-                .AnyAsync(po => po.PropertyId == request.PropertyId && po.OwnerId == currentUser.OwnerId.Value && po.EffectiveTo == null, ct);
-            if (!hasAccess)
+            var allowed = await SetupAccessHelper.GetAccessiblePropertyIdsAsync(db, currentUser, ct);
+            if (!allowed.Contains(request.PropertyId))
                 throw new ForbiddenException("You are not authorized to access this property's buildings.");
         }
 
@@ -463,11 +468,10 @@ public class GetBuildingManagementByIdHandler(IApplicationDbContext db, ICurrent
             .FirstOrDefaultAsync(ct)
             ?? throw new NotFoundException(nameof(Building), request.Id);
 
-        if (currentUser.OwnerId.HasValue && !currentUser.IsInRole("Admin") && !currentUser.IsInRole("PlatformAdmin"))
+        if (currentUser.IsAuthenticated && !currentUser.IsInRole("Admin") && !currentUser.IsInRole("PlatformAdmin"))
         {
-            var hasAccess = await db.PropertyOwnerships
-                .AnyAsync(po => po.PropertyId == building.PropertyId && po.OwnerId == currentUser.OwnerId.Value && po.EffectiveTo == null, ct);
-            if (!hasAccess)
+            var allowed = await SetupAccessHelper.GetAccessiblePropertyIdsAsync(db, currentUser, ct);
+            if (!allowed.Contains(building.PropertyId))
                 throw new ForbiddenException("You are not authorized to access this building.");
         }
 
@@ -579,14 +583,10 @@ public class GetUnitsManagementHandler(IApplicationDbContext db, ICurrentUserSer
         if (request.BuildingId.HasValue)
             query = query.Where(a => a.BuildingId == request.BuildingId.Value);
 
-        // Landlord authorization filter
-        if (currentUser.OwnerId.HasValue && !currentUser.IsInRole("Admin") && !currentUser.IsInRole("PlatformAdmin"))
+        // Authorization filter
+        if (currentUser.IsAuthenticated && !currentUser.IsInRole("Admin") && !currentUser.IsInRole("PlatformAdmin"))
         {
-            var assignedProperties = await db.PropertyOwnerships
-                .Where(po => po.OwnerId == currentUser.OwnerId.Value && po.EffectiveTo == null)
-                .Select(po => po.PropertyId)
-                .ToListAsync(ct);
-
+            var assignedProperties = await SetupAccessHelper.GetAccessiblePropertyIdsAsync(db, currentUser, ct);
             query = query.Where(a => assignedProperties.Contains(a.Building.PropertyId));
         }
 
@@ -639,11 +639,10 @@ public class GetUnitManagementByIdHandler(IApplicationDbContext db, ICurrentUser
             .FirstOrDefaultAsync(ct)
             ?? throw new NotFoundException(nameof(Apartment), request.Id);
 
-        if (currentUser.OwnerId.HasValue && !currentUser.IsInRole("Admin") && !currentUser.IsInRole("PlatformAdmin"))
+        if (currentUser.IsAuthenticated && !currentUser.IsInRole("Admin") && !currentUser.IsInRole("PlatformAdmin"))
         {
-            var hasAccess = await db.PropertyOwnerships
-                .AnyAsync(po => po.PropertyId == unit.PropertyId && po.OwnerId == currentUser.OwnerId.Value && po.EffectiveTo == null, ct);
-            if (!hasAccess)
+            var allowed = await SetupAccessHelper.GetAccessiblePropertyIdsAsync(db, currentUser, ct);
+            if (!allowed.Contains(unit.PropertyId))
                 throw new ForbiddenException("You are not authorized to access this unit.");
         }
 

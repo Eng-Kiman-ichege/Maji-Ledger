@@ -34,6 +34,15 @@ public class MaintenanceController(ISender sender) : ControllerBase
         return Ok(result);
     }
 
+    /// <summary>Lists caretakers and field team assignable to repair tickets.</summary>
+    [HttpGet("caretakers")]
+    [ProducesResponseType(typeof(List<CaretakerOptionDto>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetCaretakers([FromQuery] Guid? propertyId = null, CancellationToken ct = default)
+    {
+        var result = await sender.Send(new GetPropertyCaretakersQuery(propertyId), ct);
+        return Ok(result);
+    }
+
     /// <summary>Gets a single maintenance request by ID.</summary>
     [HttpGet("{id:guid}")]
     [ProducesResponseType(typeof(MaintenanceRequestDto), StatusCodes.Status200OK)]

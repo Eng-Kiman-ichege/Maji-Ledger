@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api/client";
 import type { PropertyDto, BuildingDto, PropertyType } from "@/types/domain";
+import Link from "next/link";
 import {
   Building2,
   Plus,
@@ -15,6 +16,8 @@ import {
   CheckCircle2,
   X,
   ExternalLink,
+  UserCheck,
+  DoorOpen,
 } from "lucide-react";
 
 const TYPE_BADGE: Record<PropertyType, { color: string; bg: string; border: string }> = {
@@ -327,6 +330,9 @@ function PropertyCard({
 
 export default function PropertiesClient() {
   const [properties, setProperties] = useState<PropertyDto[]>([]);
+  const [ownerGroups, setOwnerGroups] = useState<{ ownerName: string; contractByProp: Record<string, { contractType: string; totalUnits: number; occupied: number }> }[]>([]);
+  const [contractByProp, setContractByProp] = useState<Record<string, { contractType: string; ownerName?: string; unitCount: number; occupiedUnits: number }>>({});
+  const [groupByOwner, setGroupByOwner] = useState(true);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [expandedId, setExpandedId] = useState<string | null>(null);
@@ -345,9 +351,38 @@ export default function PropertiesClient() {
 
   const loadProperties = () => {
     setLoading(true);
-    api
-      .get<PropertyDto[]>("/api/v1/properties")
-      .then((data) => setProperties(data))
+    Promise.all([
+      api.get<PropertyDto[]>("/api/v1/properties"),
+      api.get<{
+        owners: { fullName: string; properties: { propertyId: string; contractType: string; unitCount: number; occupiedUnits: number }[] }[];
+        unassignedProperties: { propertyId: string; contractType: string; unitCount: number }[];
+      }>("/api/v1/owners/portfolio").catch(() => null),
+    ])
+      .then(([data, portfolio]) => {
+        setProperties(data);
+        if (portfolio) {
+          const map: Record<string, { contractType: string; ownerName?: string; unitCount: number; occupiedUnits: number }> = {};
+          const groups: { ownerName: string; contractByProp: Record<string, { contractType: string; totalUnits: number; occupied: number }> }[] = [];
+          for (const o of portfolio.owners || []) {
+            const subMap: Record<string, { contractType: string; totalUnits: number; occupied: number }> = {};
+            for (const p of o.properties || []) {
+              map[p.propertyId] = { contractType: p.contractType, ownerName: o.fullName, unitCount: p.unitCount, occupiedUnits: p.occupiedUnits };
+              subMap[p.propertyId] = { contractType: p.contractType, totalUnits: p.unitCount, occupied: p.occupiedUnits };
+            }
+            if (o.properties?.length) groups.push({ ownerName: o.fullName, contractByProp: subMap });
+          }
+          if (portfolio.unassignedProperties?.length) {
+            const subMap: Record<string, { contractType: string; totalUnits: number; occupied: number }> = {};
+            for (const u of portfolio.unassignedProperties) {
+              map[u.propertyId] = { contractType: u.contractType, ownerName: "Unassigned Owner", unitCount: u.unitCount, occupiedUnits: 0 };
+              subMap[u.propertyId] = { contractType: u.contractType, totalUnits: u.unitCount, occupied: 0 };
+            }
+            groups.push({ ownerName: "Unassigned Owner", contractByProp: subMap });
+          }
+          setContractByProp(map);
+          setOwnerGroups(groups);
+        }
+      })
       .catch((e) => setError(e instanceof Error ? e.message : "Failed to load properties."))
       .finally(() => setLoading(false));
   };
@@ -424,10 +459,15 @@ export default function PropertiesClient() {
           </p>
         </div>
 
-        <button onClick={() => setIsAddOpen(true)} className="btn-primary" style={{ padding: "9px 18px" }}>
-          <Plus size={16} />
-          <span>Add New Property</span>
-        </button>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+          <Link href="/dashboard/mooveinn" className="btn-outline" style={{ padding: "8px 14px", textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 6 }}>
+            <DoorOpen size={15} /> Mooveinn Vacancies
+          </Link>
+          <button onClick={() => setIsAddOpen(true)} className="btn-primary" style={{ padding: "9px 18px" }}>
+            <Plus size={16} />
+            <span>Add New Property</span>
+          </button>
+        </div>
       </div>
 
       {error && (
@@ -483,6 +523,15 @@ export default function PropertiesClient() {
           <option value="Commercial">Commercial Only</option>
           <option value="Mixed">Mixed Use</option>
         </select>
+
+        <button
+          type="button"
+          onClick={() => setGroupByOwner((g) => !g)}
+          className="btn-outline"
+          style={{ padding: "8px 12px", fontSize: 12, display: "inline-flex", alignItems: "center", gap: 6 }}
+        >
+          <UserCheck size={14} /> {groupByOwner ? "Grouped by Owner ✓" : "Group by Owner"}
+        </button>
       </div>
 
       {/* Summary */}
@@ -513,6 +562,49 @@ export default function PropertiesClient() {
           <p style={{ color: "var(--ml-text-dim)", fontSize: 13, marginTop: 4 }}>
             Click &quot;Add New Property&quot; to register your first estate or apartment complex.
           </p>
+        </div>
+      ) : groupByOwner && ownerGroups.length > 0 ? (
+        <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
+          {ownerGroups.map((grp) => {
+            const grpProps = filtered.filter((p) => grp.contractByProp[p.id]);
+            if (grpProps.length === 0) return null;
+            return (
+              <div key={grp.ownerName} style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", paddingBottom: 4, borderBottom: "1px solid var(--ml-border)" }}>
+                  <div style={{ fontSize: 14, fontWeight: 800, color: "var(--ml-text-primary)", display: "flex", alignItems: "center", gap: 7 }}>
+                    <UserCheck size={15} color="#F2A93B" /> {grp.ownerName}
+                    <span style={{ fontSize: 12, fontWeight: 600, color: "var(--ml-text-secondary)" }}>
+                      ({grpProps.length} building{grpProps.length === 1 ? "" : "s"})
+                    </span>
+                  </div>
+                </div>
+                {grpProps.map((prop) => {
+                  const meta = contractByProp[prop.id];
+                  const vacancies = meta ? Math.max(0, meta.unitCount - meta.occupiedUnits) : 0;
+                  return (
+                    <div key={prop.id} style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                      <div style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 11, paddingLeft: 4 }}>
+                        <span style={{ padding: "2px 8px", borderRadius: 999, fontWeight: 700, background: meta?.contractType === "FullControl" ? "#0B2545" : "#FDF0DA", color: meta?.contractType === "FullControl" ? "#F2A93B" : "#9A5A0B" }}>
+                          {meta?.contractType === "FullControl" ? "Full Control" : "Collection Only"}
+                        </span>
+                        {meta && (
+                          <span style={{ color: "var(--ml-text-secondary)" }}>
+                            {meta.occupiedUnits}/{meta.unitCount} occupied · <strong>{vacancies} vacant</strong>
+                          </span>
+                        )}
+                      </div>
+                      <PropertyCard
+                        property={prop}
+                        expanded={expandedId === prop.id}
+                        onToggle={() => setExpandedId(expandedId === prop.id ? null : prop.id)}
+                        onBuildingAdded={loadProperties}
+                      />
+                    </div>
+                  );
+                })}
+              </div>
+            );
+          })}
         </div>
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>

@@ -36,7 +36,7 @@ public class PropertyManagementController(ISender sender) : ControllerBase
     }
 
     [HttpPost("properties")]
-    [Authorize(Roles = "Admin,PlatformAdmin")]
+    [Authorize(Roles = "Admin,PlatformAdmin,Manager,Owner")]
     [ProducesResponseType(typeof(Guid), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
@@ -58,7 +58,7 @@ public class PropertyManagementController(ISender sender) : ControllerBase
     }
 
     [HttpPut("properties/{id:guid}")]
-    [Authorize(Roles = "Admin,PlatformAdmin")]
+    [Authorize(Roles = "Admin,PlatformAdmin,Manager,Owner")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
@@ -121,7 +121,7 @@ public class PropertyManagementController(ISender sender) : ControllerBase
     }
 
     [HttpPost("properties/{propertyId:guid}/buildings")]
-    [Authorize(Roles = "Admin,PlatformAdmin")]
+    [Authorize(Roles = "Admin,PlatformAdmin,Manager,Owner")]
     [ProducesResponseType(typeof(Guid), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
@@ -139,7 +139,7 @@ public class PropertyManagementController(ISender sender) : ControllerBase
     }
 
     [HttpPut("buildings/{id:guid}")]
-    [Authorize(Roles = "Admin,PlatformAdmin")]
+    [Authorize(Roles = "Admin,PlatformAdmin,Manager,Owner")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
@@ -200,7 +200,7 @@ public class PropertyManagementController(ISender sender) : ControllerBase
     }
 
     [HttpPost("units")]
-    [Authorize(Roles = "Admin,PlatformAdmin")]
+    [Authorize(Roles = "Admin,PlatformAdmin,Manager,Owner")]
     [ProducesResponseType(typeof(Guid), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
@@ -221,7 +221,7 @@ public class PropertyManagementController(ISender sender) : ControllerBase
     }
 
     [HttpPut("units/{id:guid}")]
-    [Authorize(Roles = "Admin,PlatformAdmin")]
+    [Authorize(Roles = "Admin,PlatformAdmin,Manager,Owner")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
@@ -240,7 +240,7 @@ public class PropertyManagementController(ISender sender) : ControllerBase
     }
 
     [HttpPatch("units/{id:guid}/rent")]
-    [Authorize(Roles = "Admin,PlatformAdmin")]
+    [Authorize(Roles = "Admin,PlatformAdmin,Manager,Owner")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> SetUnitRent(Guid id, [FromBody] SetRentRequest request, CancellationToken ct)

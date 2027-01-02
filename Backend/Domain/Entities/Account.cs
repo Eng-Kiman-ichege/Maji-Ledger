@@ -24,6 +24,17 @@ public class Account : AuditableEntity
     public string? SuspensionReason { get; private set; }
     public DateTime? SuspendedAtUtc { get; private set; }
 
+    // Property Manager "How You Get Paid" (for Full Control / Option 2 payouts)
+    public string ManagerPayoutMethod { get; private set; } = "Bank"; // Bank | PayBill | Mpesa
+    public string? ManagerPayoutBankName { get; private set; }
+    public string? ManagerPayoutAccountNumber { get; private set; }
+    public string? ManagerPayoutAccountReference { get; private set; }
+    public string? ManagerPayoutAccountName { get; private set; }
+    public PayoutFrequency ManagerPayoutSchedule { get; private set; } = PayoutFrequency.Monthly;
+    public int ManagerPayoutDayOfMonth { get; private set; } = 5;
+    public DateTime? ManagerPayoutUpdatedAtUtc { get; private set; }
+    public DateTime? ManagerPayoutHoldUntilUtc { get; private set; }
+
     // Navigation
     public Person PrimaryPerson { get; private set; } = default!;
     public Owner? PrimaryOwner { get; private set; }
@@ -93,6 +104,43 @@ public class Account : AuditableEntity
     {
         IsSuspendedForReview = false;
         SuspensionReason = null;
+        UpdatedBy = updatedBy;
+        MarkUpdated();
+    }
+
+    public bool IsManagerPayoutHeld(DateTime utcNow) =>
+        ManagerPayoutHoldUntilUtc.HasValue && utcNow < ManagerPayoutHoldUntilUtc.Value;
+
+    public void UpdateManagerPayoutProfile(
+        string method,
+        string? bankName,
+        string? accountNumber,
+        string? accountReference,
+        string? accountName,
+        PayoutFrequency schedule,
+        int dayOfMonth,
+        bool enforce48HourHoldOnChange,
+        string updatedBy)
+    {
+        var prevNumber = (ManagerPayoutAccountNumber ?? string.Empty).Trim();
+        var nextNumber = (accountNumber ?? string.Empty).Trim();
+        var changedExisting = !string.IsNullOrWhiteSpace(prevNumber) &&
+                              !string.Equals(prevNumber, nextNumber, StringComparison.OrdinalIgnoreCase);
+
+        ManagerPayoutMethod = string.IsNullOrWhiteSpace(method) ? "Bank" : method.Trim();
+        ManagerPayoutBankName = string.IsNullOrWhiteSpace(bankName) ? null : bankName.Trim();
+        ManagerPayoutAccountNumber = string.IsNullOrWhiteSpace(nextNumber) ? null : nextNumber;
+        ManagerPayoutAccountReference = string.IsNullOrWhiteSpace(accountReference) ? null : accountReference.Trim();
+        ManagerPayoutAccountName = string.IsNullOrWhiteSpace(accountName) ? null : accountName.Trim();
+        ManagerPayoutSchedule = schedule;
+        ManagerPayoutDayOfMonth = Math.Clamp(dayOfMonth, 1, 28);
+        ManagerPayoutUpdatedAtUtc = DateTime.UtcNow;
+
+        if (changedExisting && enforce48HourHoldOnChange)
+        {
+            ManagerPayoutHoldUntilUtc = ManagerPayoutUpdatedAtUtc.Value.AddHours(48);
+        }
+
         UpdatedBy = updatedBy;
         MarkUpdated();
     }

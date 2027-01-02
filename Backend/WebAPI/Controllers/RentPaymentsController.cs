@@ -39,7 +39,7 @@ public class RentPaymentsController(ISender sender) : ControllerBase
 
     /// <summary>Reverses a confirmed rent payment and un-applies all allocations.</summary>
     [HttpPost("{id:guid}/reverse")]
-    [Authorize(Roles = "Admin,PlatformAdmin")]
+    [Authorize(Roles = "Admin,PlatformAdmin,Manager,Owner")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Reverse(Guid id, [FromBody] ReversePaymentRequest request, CancellationToken ct)

@@ -1,5 +1,6 @@
 using MajiLedger.Application.Common.Exceptions;
 using MajiLedger.Application.Common.Interfaces;
+using MajiLedger.Application.Features.SetupChecklist;
 using MajiLedger.Domain.Entities;
 using MajiLedger.Domain.Enums;
 using MediatR;
@@ -97,32 +98,7 @@ public class GetPropertiesHandler(
 
         if (currentUser != null && currentUser.IsAuthenticated && !currentUser.IsInRole("Admin") && !currentUser.IsInRole("PlatformAdmin"))
         {
-            var allowed = new HashSet<Guid>(currentUser.AuthorizedPropertyIds);
-
-            if (currentUser.OwnerId.HasValue)
-            {
-                var owned = await db.PropertyOwnerships
-                    .AsNoTracking()
-                    .Where(po => po.OwnerId == currentUser.OwnerId.Value && po.EffectiveTo == null)
-                    .Select(po => po.PropertyId)
-                    .ToListAsync(ct);
-
-                foreach (var id in owned)
-                    allowed.Add(id);
-            }
-
-            if (Guid.TryParse(currentUser.UserId, out var userGuid))
-            {
-                var accesses = await db.PropertyAccesses
-                    .AsNoTracking()
-                    .Where(pa => pa.ApplicationUserId == userGuid && pa.RevokedAt == null)
-                    .Select(pa => pa.PropertyId)
-                    .ToListAsync(ct);
-
-                foreach (var id in accesses)
-                    allowed.Add(id);
-            }
-
+            var allowed = await SetupAccessHelper.GetAccessiblePropertyIdsAsync(db, currentUser, ct);
             query = query.Where(p => allowed.Contains(p.Id));
         }
 
@@ -202,7 +178,7 @@ public class GetApartmentsHandler(IApplicationDbContext db)
             .ToListAsync(ct);
 }
 
-public class CreatePropertyHandler(IApplicationDbContext db)
+public class CreatePropertyHandler(IApplicationDbContext db, ICurrentUserService? currentUser = null)
     : IRequestHandler<CreatePropertyCommand, Guid>
 {
     public async Task<Guid> Handle(CreatePropertyCommand cmd, CancellationToken ct)
@@ -219,6 +195,17 @@ public class CreatePropertyHandler(IApplicationDbContext db)
 
         db.Properties.Add(property);
         await db.SaveChangesAsync(ct);
+
+        if (currentUser != null && currentUser.IsAuthenticated && Guid.TryParse(currentUser.UserId, out var creatorUid))
+        {
+            db.PropertyAccesses.Add(PropertyAccess.Grant(
+                creatorUid,
+                property.Id,
+                PropertyAccessRole.FullAccess,
+                currentUser.Email ?? cmd.CreatedBy ?? "Manager"));
+            await db.SaveChangesAsync(ct);
+        }
+
         return property.Id;
     }
 }

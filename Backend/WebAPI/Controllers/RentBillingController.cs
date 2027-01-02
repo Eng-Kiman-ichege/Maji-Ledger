@@ -46,7 +46,7 @@ public class RentBillingController(ISender sender) : ControllerBase
 
     /// <summary>Cancels a rent charge (only if no payments are applied).</summary>
     [HttpDelete("{id:guid}")]
-    [Authorize(Roles = "Admin,PlatformAdmin")]
+    [Authorize(Roles = "Admin,PlatformAdmin,Manager,Owner")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]

@@ -26,7 +26,9 @@ public record ManagementContractDto(
     decimal ExpenseApprovalLimitKes,
     string? ContractFileName,
     string? Notes,
-    DateTime UpdatedAt);
+    DateTime UpdatedAt,
+    ManagementCommissionType CommissionModel = ManagementCommissionType.Percentage,
+    decimal FixedCommissionAmountKes = 0m);
 
 public record PropertyExpenseDto(
     Guid Id,
@@ -143,7 +145,63 @@ public record SaveManagementContractCommand(
     decimal ExpenseApprovalLimitKes,
     string? ContractFileName = null,
     string? ContractFileDataUrl = null,
-    string? Notes = null) : IRequest<ManagementContractDto>;
+    string? Notes = null,
+    ManagementCommissionType CommissionModel = ManagementCommissionType.Percentage,
+    decimal FixedCommissionAmountKes = 0m) : IRequest<ManagementContractDto>;
+
+public record CommissionEntryDto(
+    Guid PropertyId,
+    string PropertyName,
+    string? OwnerName,
+    ManagementContractType ContractType,
+    ManagementCommissionType CommissionModel,
+    decimal CommissionPercent,
+    decimal FixedCommissionAmountKes,
+    string BillingPeriod,
+    decimal GrossRentCollectedKes,
+    decimal CalculatedCommissionKes,
+    decimal ApprovedExpensesKes,
+    decimal NetRemittanceDueKes,
+    string RemittanceStatus);
+
+public record CommissionLedgerDto(
+    string BillingPeriod,
+    decimal TotalRentCollectedKes,
+    decimal TotalCommissionEarnedKes,
+    int FullControlPropertiesCount,
+    int CollectionOnlyPropertiesCount,
+    List<CommissionEntryDto> Entries);
+
+public record ManagerPayoutProfileDto(
+    Guid AccountId,
+    string AccountName,
+    bool HasFullControlContract,
+    int FullControlPropertyCount,
+    int CollectionOnlyPropertyCount,
+    string PayoutMethod,
+    string? BankName,
+    string? AccountNumber,
+    string? AccountReference,
+    string? BeneficiaryName,
+    PayoutFrequency PayoutSchedule,
+    int PayoutDayOfMonth,
+    bool IsPayoutHeld,
+    DateTime? PayoutHoldUntilUtc,
+    DateTime? UpdatedAtUtc,
+    List<PayoutItemDto> PayoutHistory);
+
+public record GetCommissionLedgerQuery(string? BillingPeriod = null, Guid? PropertyId = null) : IRequest<CommissionLedgerDto>;
+
+public record GetManagerPayoutProfileQuery : IRequest<ManagerPayoutProfileDto>;
+
+public record SaveManagerPayoutProfileCommand(
+    string PayoutMethod,
+    string? BankName,
+    string? AccountNumber,
+    string? AccountReference,
+    string? BeneficiaryName,
+    PayoutFrequency PayoutSchedule,
+    int PayoutDayOfMonth) : IRequest<ManagerPayoutProfileDto>;
 
 public record SubmitPropertyExpenseCommand(
     Guid PropertyId,
@@ -243,13 +301,15 @@ public class GetManagementContractHandler(
         {
             return new ManagementContractDto(
                 Guid.Empty, prop.Id, prop.Name, ManagementContractType.CollectionOnly,
-                10m, 5, 5000m, null, "Default management terms (unsaved)", prop.CreatedAt);
+                10m, 5, 5000m, null, "Default management terms (unsaved)", prop.CreatedAt,
+                ManagementCommissionType.Percentage, 0m);
         }
 
         return new ManagementContractDto(
             contract.Id, prop.Id, prop.Name, contract.ContractType, contract.CommissionPercent,
             contract.RemittanceDayOfMonth, contract.ExpenseApprovalLimitKes, contract.ContractFileName,
-            contract.Notes, contract.UpdatedAt ?? contract.CreatedAt);
+            contract.Notes, contract.UpdatedAt ?? contract.CreatedAt,
+            contract.CommissionModel, contract.FixedCommissionAmountKes);
     }
 }
 
@@ -269,11 +329,13 @@ public class SaveManagementContractHandler(
         {
             contract = ManagementContract.CreateOrDefault(
                 prop.Id, prop.AccountId, request.ContractType, request.CommissionPercent,
-                request.RemittanceDayOfMonth, request.ExpenseApprovalLimitKes, request.Notes, actor);
+                request.RemittanceDayOfMonth, request.ExpenseApprovalLimitKes, request.Notes, actor,
+                request.CommissionModel, request.FixedCommissionAmountKes);
             if (!string.IsNullOrWhiteSpace(request.ContractFileDataUrl))
             {
                 contract.UpdateTerms(request.ContractType, request.CommissionPercent, request.RemittanceDayOfMonth,
-                    request.ExpenseApprovalLimitKes, request.ContractFileName, request.ContractFileDataUrl, request.Notes, actor);
+                    request.ExpenseApprovalLimitKes, request.ContractFileName, request.ContractFileDataUrl, request.Notes, actor,
+                    request.CommissionModel, request.FixedCommissionAmountKes);
             }
             db.ManagementContracts.Add(contract);
         }
@@ -282,19 +344,25 @@ public class SaveManagementContractHandler(
             contract.UpdateTerms(
                 request.ContractType, request.CommissionPercent, request.RemittanceDayOfMonth,
                 request.ExpenseApprovalLimitKes, request.ContractFileName, request.ContractFileDataUrl,
-                request.Notes, actor);
+                request.Notes, actor,
+                request.CommissionModel, request.FixedCommissionAmountKes);
         }
+
+        var feeDesc = request.CommissionModel == ManagementCommissionType.FixedFee
+            ? $"Fixed KES {request.FixedCommissionAmountKes:N0}"
+            : $"{request.CommissionPercent}%";
 
         db.PropertyActivities.Add(PropertyActivity.Log(
             prop.Id, prop.AccountId, "ManagementContractUpdated",
-            $"Contract set to {request.ContractType}, Commission {request.CommissionPercent}%, Remittance day {request.RemittanceDayOfMonth}",
+            $"Contract set to {request.ContractType}, Commission {feeDesc}, Remittance day {request.RemittanceDayOfMonth}",
             actor));
         await db.SaveChangesAsync(ct);
 
         return new ManagementContractDto(
             contract.Id, prop.Id, prop.Name, contract.ContractType, contract.CommissionPercent,
             contract.RemittanceDayOfMonth, contract.ExpenseApprovalLimitKes, contract.ContractFileName,
-            contract.Notes, contract.UpdatedAt ?? contract.CreatedAt);
+            contract.Notes, contract.UpdatedAt ?? contract.CreatedAt,
+            contract.CommissionModel, contract.FixedCommissionAmountKes);
     }
 }
 
@@ -427,7 +495,9 @@ public class GenerateOwnerRemittanceStatementHandler(
         var actor = currentUser.Email ?? currentUser.UserId ?? "Manager";
 
         var contract = await db.ManagementContracts.AsNoTracking().FirstOrDefaultAsync(c => c.PropertyId == prop.Id, ct);
-        var commPct = contract?.CommissionPercent ?? 10m;
+        var commPct = contract?.CommissionModel == ManagementCommissionType.FixedFee
+            ? 0m
+            : (contract?.CommissionPercent ?? 10m);
 
         var grossRent = await db.RentPayments.AsNoTracking()
             .Where(p => p.PropertyId == prop.Id
@@ -444,7 +514,9 @@ public class GenerateOwnerRemittanceStatementHandler(
         var spaceKcCut = waterRows.Sum(w => w.SpaceKcCommissionKes);
         var landlordWaterNet = waterRows.Sum(w => w.LandlordNetShareKes);
 
-        var mgmtFee = Math.Round(grossRent * commPct / 100m, 2);
+        var mgmtFee = contract != null
+            ? contract.CalculateManagementFee(grossRent)
+            : Math.Round(grossRent * commPct / 100m, 2);
 
         var approvedExpenses = await db.PropertyExpenses
             .Where(e => e.PropertyId == prop.Id
@@ -543,8 +615,11 @@ public class RunScheduledPayoutsHandler(
     {
         await FinanceRoleHelper.EnsureCanWriteFinanceAsync(db, currentUser, ct);
         await StepUpSecurityHelper.RequireStepUpIfConfiguredAsync(db, currentUser, "execute scheduled payouts", ct);
-        if (!currentUser.IsInRole("Admin") && !currentUser.IsInRole("FinanceOfficer") && !currentUser.IsInRole("Owner"))
-            throw new ForbiddenException("Only Finance, Admin, or Owner roles can execute scheduled payouts.");
+        if (!currentUser.IsInRole("Admin") && !currentUser.IsInRole("FinanceOfficer") &&
+            !currentUser.IsInRole("Owner") && !currentUser.IsInRole("Manager"))
+            throw new ForbiddenException("Only Finance, Admin, Manager, or Owner roles can execute scheduled payouts.");
+
+        var accessibleIds = await SetupAccessHelper.GetAccessiblePropertyIdsAsync(db, currentUser, ct);
 
         var actor = currentUser.Email ?? currentUser.UserId ?? "Finance";
         var batch = PayoutBatch.Create(
@@ -559,8 +634,10 @@ public class RunScheduledPayoutsHandler(
         if (request.IncludeOption2Collections)
         {
             var settingsQuery = db.PropertyPaymentSettings
-                .Include(s => s.Property)
+                .Include(s => s.Property).ThenInclude(p => p.Account)
                 .Where(s => s.RentCollectionOption == PaymentCollectionOption.Option2SpaceKcPaybill);
+            if (!currentUser.IsInRole("Admin") && !currentUser.IsInRole("FinanceOfficer"))
+                settingsQuery = settingsQuery.Where(s => accessibleIds.Contains(s.PropertyId));
             if (request.PropertyId.HasValue)
                 settingsQuery = settingsQuery.Where(s => s.PropertyId == request.PropertyId.Value);
 
@@ -586,17 +663,30 @@ public class RunScheduledPayoutsHandler(
 
                 if (totalNet <= 0m) continue;
 
-                var destAcct = setting.PayoutDestinationAccount ?? setting.Property.Name;
-                var recipientName = setting.PayoutDestinationName ?? setting.Property.Name;
+                var mgrAccount = setting.Property.Account;
+                var contract = await db.ManagementContracts.AsNoTracking()
+                    .FirstOrDefaultAsync(c => c.PropertyId == setting.PropertyId, ct);
+                var useMgrDest = string.IsNullOrWhiteSpace(setting.PayoutDestinationAccount)
+                                 && contract?.ContractType == ManagementContractType.FullControl
+                                 && !string.IsNullOrWhiteSpace(mgrAccount?.ManagerPayoutAccountNumber);
 
-                if (setting.IsPayoutHeld(DateTime.UtcNow))
+                var destType = useMgrDest ? mgrAccount!.ManagerPayoutMethod : setting.PayoutDestinationType;
+                var destAcct = useMgrDest ? mgrAccount!.ManagerPayoutAccountNumber! : (setting.PayoutDestinationAccount ?? setting.Property.Name);
+                var recipientName = useMgrDest
+                    ? (mgrAccount!.ManagerPayoutAccountName ?? mgrAccount.Name)
+                    : (setting.PayoutDestinationName ?? setting.Property.Name);
+
+                var isHeld = setting.IsPayoutHeld(DateTime.UtcNow) || (useMgrDest && mgrAccount!.IsManagerPayoutHeld(DateTime.UtcNow));
+                var holdUntil = setting.IsPayoutHeld(DateTime.UtcNow) ? setting.PayoutHoldUntilUtc : mgrAccount?.ManagerPayoutHoldUntilUtc;
+
+                if (isHeld)
                 {
                     var heldItem = PayoutItem.Create(
                         batch.Id, setting.PropertyId, setting.Property.AccountId, null,
-                        "Option2RentAndWater", recipientName, setting.PayoutDestinationType, destAcct,
+                        "Option2RentAndWater", recipientName, destType, destAcct,
                         totalGross, totalFees, totalNet,
                         $"Option 2 collection payout for {setting.Property.Name} (held by 48h security lock)",
-                        PayoutStatus.Held48h, null, $"Payout hold active until {setting.PayoutHoldUntilUtc:u}", actor);
+                        PayoutStatus.Held48h, null, $"Payout hold active until {holdUntil:u}", actor);
                     items.Add(heldItem);
                     db.PayoutItems.Add(heldItem);
                 }
@@ -605,7 +695,7 @@ public class RunScheduledPayoutsHandler(
                     var payRef = $"B2C-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}"[..16].ToUpperInvariant();
                     var paidItem = PayoutItem.Create(
                         batch.Id, setting.PropertyId, setting.Property.AccountId, null,
-                        "Option2RentAndWater", recipientName, setting.PayoutDestinationType, destAcct,
+                        "Option2RentAndWater", recipientName, destType, destAcct,
                         totalGross, totalFees, totalNet,
                         $"Option 2 scheduled payout ({waterPending.Count} water tx + {pendingRentStmts.Count} rent statements)",
                         PayoutStatus.Paid, payRef, null, actor);
@@ -700,7 +790,8 @@ public class GetPayoutFinanceOverviewHandler(
             .Select(c => new ManagementContractDto(
                 c.Id, c.PropertyId, props.GetValueOrDefault(c.PropertyId, "Property"),
                 c.ContractType, c.CommissionPercent, c.RemittanceDayOfMonth,
-                c.ExpenseApprovalLimitKes, c.ContractFileName, c.Notes, c.UpdatedAt ?? c.CreatedAt))
+                c.ExpenseApprovalLimitKes, c.ContractFileName, c.Notes, c.UpdatedAt ?? c.CreatedAt,
+                c.CommissionModel, c.FixedCommissionAmountKes))
             .ToList();
 
         var statements = (await db.OwnerRemittanceStatements.AsNoTracking()
@@ -893,5 +984,289 @@ public class GetAccountantExportDatasetHandler(
             commReport.Entries,
             overview.Expenses,
             payoutItems);
+    }
+}
+
+public class GetCommissionLedgerHandler(
+    IApplicationDbContext db,
+    ICurrentUserService currentUser)
+    : IRequestHandler<GetCommissionLedgerQuery, CommissionLedgerDto>
+{
+    public async Task<CommissionLedgerDto> Handle(GetCommissionLedgerQuery request, CancellationToken ct)
+    {
+        var accessible = await SetupAccessHelper.GetAccessiblePropertyIdsAsync(db, currentUser, ct);
+        if (request.PropertyId.HasValue)
+        {
+            accessible = accessible.Contains(request.PropertyId.Value) ? [request.PropertyId.Value] : [];
+        }
+
+        var billingPeriod = string.IsNullOrWhiteSpace(request.BillingPeriod)
+            ? DateTime.UtcNow.ToString("yyyy-MM", CultureInfo.InvariantCulture)
+            : request.BillingPeriod.Trim();
+
+        var parts = billingPeriod.Split('-');
+        if (parts.Length != 2 || !int.TryParse(parts[0], out var year) || !int.TryParse(parts[1], out var month) || month is < 1 or > 12)
+            throw new ValidationException("BillingPeriod", "Billing period must follow 'YYYY-MM' format.");
+
+        var periodStart = new DateTime(year, month, 1, 0, 0, 0, DateTimeKind.Utc);
+        var periodEnd = new DateTime(year, month, DateTime.DaysInMonth(year, month), 23, 59, 59, DateTimeKind.Utc);
+
+        var properties = await db.Properties.AsNoTracking()
+            .Where(p => accessible.Contains(p.Id) && p.IsActive)
+            .OrderBy(p => p.Name)
+            .ToListAsync(ct);
+
+        var contracts = await db.ManagementContracts.AsNoTracking()
+            .Where(c => accessible.Contains(c.PropertyId) && c.IsActive)
+            .ToDictionaryAsync(c => c.PropertyId, ct);
+
+        var ownerships = await db.PropertyOwnerships.AsNoTracking()
+            .Include(po => po.Owner)
+            .Where(po => accessible.Contains(po.PropertyId) && po.EffectiveTo == null)
+            .ToListAsync(ct);
+        var ownerByProp = ownerships
+            .GroupBy(po => po.PropertyId)
+            .ToDictionary(g => g.Key, g => g.OrderBy(x => x.Role).First().Owner?.FullName);
+
+        var existingStmts = await db.OwnerRemittanceStatements.AsNoTracking()
+            .Where(s => accessible.Contains(s.PropertyId) && s.BillingPeriod == billingPeriod)
+            .ToDictionaryAsync(s => s.PropertyId, ct);
+
+        var rentByProp = await db.RentPayments.AsNoTracking()
+            .Where(p => accessible.Contains(p.PropertyId) &&
+                        p.PaymentStatus == RentPaymentStatus.Confirmed &&
+                        p.PaymentDate >= periodStart && p.PaymentDate <= periodEnd)
+            .GroupBy(p => p.PropertyId)
+            .Select(g => new { PropertyId = g.Key, Total = g.Sum(x => x.Amount) })
+            .ToDictionaryAsync(x => x.PropertyId, x => x.Total, ct);
+
+        var expensesByProp = await db.PropertyExpenses.AsNoTracking()
+            .Where(e => accessible.Contains(e.PropertyId) &&
+                        (e.Status == PropertyExpenseStatus.Approved || e.Status == PropertyExpenseStatus.DeductedInStatement) &&
+                        e.ExpenseDateUtc >= periodStart && e.ExpenseDateUtc <= periodEnd)
+            .GroupBy(e => e.PropertyId)
+            .Select(g => new { PropertyId = g.Key, Total = g.Sum(x => x.AmountKes) })
+            .ToDictionaryAsync(x => x.PropertyId, x => x.Total, ct);
+
+        var entries = new List<CommissionEntryDto>();
+        var fullControlCount = 0;
+        var collectionOnlyCount = 0;
+
+        foreach (var prop in properties)
+        {
+            contracts.TryGetValue(prop.Id, out var contract);
+            var contractType = contract?.ContractType ?? ManagementContractType.CollectionOnly;
+            var commModel = contract?.CommissionModel ?? ManagementCommissionType.Percentage;
+            var commPct = contract?.CommissionPercent ?? 10m;
+            var fixedFee = contract?.FixedCommissionAmountKes ?? 0m;
+
+            if (contractType == ManagementContractType.FullControl) fullControlCount++;
+            else collectionOnlyCount++;
+
+            existingStmts.TryGetValue(prop.Id, out var stmt);
+            var grossRent = stmt?.GrossRentCollectedKes ?? rentByProp.GetValueOrDefault(prop.Id, 0m);
+            var expenses = stmt?.ApprovedExpensesKes ?? expensesByProp.GetValueOrDefault(prop.Id, 0m);
+
+            var fee = contractType == ManagementContractType.FullControl
+                ? (stmt != null ? stmt.ManagementCommissionKes : (contract != null ? contract.CalculateManagementFee(grossRent) : Math.Round(grossRent * 0.10m, 2)))
+                : 0m;
+
+            var netDue = contractType == ManagementContractType.FullControl
+                ? (stmt?.NetRemittanceDueKes ?? Math.Round(grossRent - fee - expenses, 2))
+                : 0m;
+
+            var statusLabel = contractType == ManagementContractType.CollectionOnly
+                ? "Paid straight to owner"
+                : (stmt?.Status ?? "Calculated (Not yet generated)");
+
+            entries.Add(new CommissionEntryDto(
+                prop.Id,
+                prop.Name,
+                ownerByProp.GetValueOrDefault(prop.Id),
+                contractType,
+                commModel,
+                commPct,
+                fixedFee,
+                billingPeriod,
+                grossRent,
+                fee,
+                expenses,
+                netDue,
+                statusLabel));
+        }
+
+        return new CommissionLedgerDto(
+            billingPeriod,
+            entries.Sum(e => e.GrossRentCollectedKes),
+            entries.Sum(e => e.CalculatedCommissionKes),
+            fullControlCount,
+            collectionOnlyCount,
+            entries);
+    }
+}
+
+public static class ManagerAccountHelper
+{
+    public static async Task<Account> ResolveCallerAccountAsync(
+        IApplicationDbContext db,
+        ICurrentUserService currentUser,
+        CancellationToken ct)
+    {
+        Account? account = null;
+
+        if (Guid.TryParse(currentUser.UserId, out var uid))
+        {
+            var user = await db.ApplicationUsers.AsNoTracking().FirstOrDefaultAsync(u => u.Id == uid, ct);
+            if (user?.PersonId.HasValue == true)
+            {
+                account = await db.Accounts
+                    .FirstOrDefaultAsync(a => a.PrimaryPersonId == user.PersonId.Value && a.IsActive, ct);
+            }
+
+            if (account == null)
+            {
+                var roleAccountId = await db.PropertyRoles.AsNoTracking()
+                    .Where(pr => pr.ApplicationUserId == uid && pr.Status == PropertyRoleStatus.Active)
+                    .Select(pr => (Guid?)pr.AccountId)
+                    .FirstOrDefaultAsync(ct);
+                if (roleAccountId.HasValue)
+                    account = await db.Accounts.FirstOrDefaultAsync(a => a.Id == roleAccountId.Value && a.IsActive, ct);
+            }
+        }
+
+        if (account == null)
+        {
+            var accessibleIds = await SetupAccessHelper.GetAccessiblePropertyIdsAsync(db, currentUser, ct);
+            if (accessibleIds.Count > 0)
+            {
+                var prop = await db.Properties
+                    .FirstOrDefaultAsync(p => accessibleIds.Contains(p.Id) && p.AccountId != null, ct);
+                if (prop?.AccountId != null)
+                {
+                    account = await db.Accounts.FirstOrDefaultAsync(a => a.Id == prop.AccountId.Value && a.IsActive, ct);
+                }
+                else if (accessibleIds.Count > 0)
+                {
+                    var firstProp = await db.Properties.FirstOrDefaultAsync(p => accessibleIds.Contains(p.Id), ct);
+                    if (firstProp != null)
+                        account = await SetupAccessHelper.EnsureAccountForPropertyAsync(db, firstProp, currentUser, ct);
+                }
+            }
+        }
+
+        return account ?? throw new NotFoundException("Account", currentUser.UserId ?? "unknown");
+    }
+}
+
+public class GetManagerPayoutProfileHandler(
+    IApplicationDbContext db,
+    ICurrentUserService currentUser)
+    : IRequestHandler<GetManagerPayoutProfileQuery, ManagerPayoutProfileDto>
+{
+    public async Task<ManagerPayoutProfileDto> Handle(GetManagerPayoutProfileQuery request, CancellationToken ct)
+    {
+        var accessible = await SetupAccessHelper.GetAccessiblePropertyIdsAsync(db, currentUser, ct);
+        var account = await ManagerAccountHelper.ResolveCallerAccountAsync(db, currentUser, ct);
+
+        var contracts = await db.ManagementContracts.AsNoTracking()
+            .Where(c => accessible.Contains(c.PropertyId) && c.IsActive)
+            .ToListAsync(ct);
+
+        var fullControlCount = contracts.Count(c => c.ContractType == ManagementContractType.FullControl);
+        var collectionOnlyCount = Math.Max(0, accessible.Count - fullControlCount);
+
+        var history = await db.PayoutItems.AsNoTracking()
+            .Where(i => (i.AccountId == account.Id || (i.PropertyId.HasValue && accessible.Contains(i.PropertyId.Value))) &&
+                        !i.IsDeleted)
+            .OrderByDescending(i => i.CreatedAt)
+            .Take(100)
+            .Select(i => new PayoutItemDto(
+                i.Id, i.PropertyId, i.ItemType, i.RecipientName, i.DestinationType,
+                i.DestinationAccount, i.GrossAmountKes, i.FeesAndDeductionsKes,
+                i.NetPayoutKes, i.Description, i.Status, i.ProviderRef,
+                i.HoldOrFailureReason, i.ProcessedAtUtc))
+            .ToListAsync(ct);
+
+        return new ManagerPayoutProfileDto(
+            account.Id,
+            account.Name,
+            fullControlCount > 0,
+            fullControlCount,
+            collectionOnlyCount,
+            account.ManagerPayoutMethod,
+            account.ManagerPayoutBankName,
+            account.ManagerPayoutAccountNumber,
+            account.ManagerPayoutAccountReference,
+            account.ManagerPayoutAccountName,
+            account.ManagerPayoutSchedule,
+            account.ManagerPayoutDayOfMonth,
+            account.IsManagerPayoutHeld(DateTime.UtcNow),
+            account.ManagerPayoutHoldUntilUtc,
+            account.ManagerPayoutUpdatedAtUtc,
+            history);
+    }
+}
+
+public class SaveManagerPayoutProfileHandler(
+    IApplicationDbContext db,
+    ICurrentUserService currentUser,
+    ISmsGatewayService? smsGateway = null)
+    : IRequestHandler<SaveManagerPayoutProfileCommand, ManagerPayoutProfileDto>
+{
+    public async Task<ManagerPayoutProfileDto> Handle(SaveManagerPayoutProfileCommand request, CancellationToken ct)
+    {
+        await FinanceRoleHelper.EnsureCanWriteFinanceAsync(db, currentUser, ct);
+        await StepUpSecurityHelper.RequireStepUpIfConfiguredAsync(db, currentUser, "update manager payout details", ct);
+
+        if (string.IsNullOrWhiteSpace(request.AccountNumber))
+            throw new ValidationException("AccountNumber", "Enter your bank account number, PayBill shortcode, or M-Pesa number.");
+
+        var account = await ManagerAccountHelper.ResolveCallerAccountAsync(db, currentUser, ct);
+        var prevDest = account.ManagerPayoutAccountNumber;
+        var actor = currentUser.Email ?? currentUser.UserId ?? "Manager";
+
+        account.UpdateManagerPayoutProfile(
+            request.PayoutMethod,
+            request.BankName,
+            request.AccountNumber,
+            request.AccountReference,
+            request.BeneficiaryName,
+            request.PayoutSchedule,
+            request.PayoutDayOfMonth,
+            enforce48HourHoldOnChange: true,
+            updatedBy: actor);
+
+        if (!string.IsNullOrWhiteSpace(prevDest) &&
+            !string.Equals(prevDest.Trim(), request.AccountNumber.Trim(), StringComparison.OrdinalIgnoreCase) &&
+            Guid.TryParse(currentUser.UserId, out var uid))
+        {
+            var alertMsg = $"Manager payout destination changed from {prevDest} to {request.AccountNumber.Trim()}. Automatic payouts held for 48 hours.";
+            bool smsSent = false;
+            var notifyPhone = await db.ApplicationUsers.AsNoTracking()
+                .Where(u => u.Id == uid)
+                .Select(u => u.PhoneNumber)
+                .FirstOrDefaultAsync(ct);
+
+            if (smsGateway != null && !string.IsNullOrWhiteSpace(notifyPhone))
+            {
+                try
+                {
+                    await smsGateway.SendSmsWithSenderAsync(
+                        PhoneNormalizer.NormalizeDigits(notifyPhone), alertMsg, account.ActiveSenderId, ct);
+                    smsSent = true;
+                }
+                catch { }
+            }
+
+            db.SecurityAlertEvents.Add(SecurityAlertEvent.Create(
+                uid, null, "PayoutAccountChanged", "High",
+                "Manager payout destination changed — 48h security hold applied",
+                alertMsg, smsSent, null, actor));
+        }
+
+        await db.SaveChangesAsync(ct);
+
+        return await new GetManagerPayoutProfileHandler(db, currentUser)
+            .Handle(new GetManagerPayoutProfileQuery(), ct);
     }
 }

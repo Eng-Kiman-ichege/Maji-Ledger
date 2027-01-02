@@ -1,5 +1,6 @@
 using MajiLedger.Application.Common.Exceptions;
 using MajiLedger.Application.Common.Interfaces;
+using MajiLedger.Application.Features.SetupChecklist;
 using MajiLedger.Domain.Entities;
 using MajiLedger.Domain.Enums;
 using MediatR;
@@ -111,22 +112,23 @@ public class GetTenantsHandler(IApplicationDbContext db, ICurrentUserService cur
         if (!request.IncludeInactive)
             query = query.Where(t => t.IsActive);
 
-        // Landlord authorization scoping
-        if (currentUser.OwnerId.HasValue && !currentUser.IsInRole("Admin") && !currentUser.IsInRole("PlatformAdmin"))
+        // Property-level authorization scoping for Owners, Managers, Staff, etc.
+        if (currentUser.IsAuthenticated && !currentUser.IsInRole("Admin") && !currentUser.IsInRole("PlatformAdmin"))
         {
-            var assignedPropertyIds = await db.PropertyOwnerships
-                .Where(po => po.OwnerId == currentUser.OwnerId.Value && po.EffectiveTo == null)
-                .Select(po => po.PropertyId)
-                .ToListAsync(ct);
+            var assignedPropertyIds = await SetupAccessHelper.GetAccessiblePropertyIdsAsync(db, currentUser, ct);
 
-            // Restrict to tenants who have tenancies in landlord's properties
             var tenantIds = await db.Tenancies
                 .Where(t => assignedPropertyIds.Contains(t.Apartment.Building.PropertyId))
                 .SelectMany(t => t.Tenants.Select(tt => tt.TenantId))
                 .Distinct()
                 .ToListAsync(ct);
 
-            query = query.Where(t => tenantIds.Contains(t.Id));
+            var ownedOrCreated = await db.Tenants
+                .Where(t => tenantIds.Contains(t.Id) || (currentUser.Email != null && t.CreatedBy == currentUser.Email))
+                .Select(t => t.Id)
+                .ToListAsync(ct);
+
+            query = query.Where(t => ownedOrCreated.Contains(t.Id));
         }
 
         if (!string.IsNullOrWhiteSpace(request.SearchTerm))
@@ -176,16 +178,13 @@ public class GetTenantHandler(IApplicationDbContext db, ICurrentUserService curr
             .FirstOrDefaultAsync(t => t.Id == request.Id, ct)
             ?? throw new NotFoundException(nameof(Tenant), request.Id);
 
-        // Landlord authorization scoping
-        if (currentUser.OwnerId.HasValue && !currentUser.IsInRole("Admin") && !currentUser.IsInRole("PlatformAdmin"))
+        if (currentUser.IsAuthenticated && !currentUser.IsInRole("Admin") && !currentUser.IsInRole("PlatformAdmin"))
         {
-            var assignedPropertyIds = await db.PropertyOwnerships
-                .Where(po => po.OwnerId == currentUser.OwnerId.Value && po.EffectiveTo == null)
-                .Select(po => po.PropertyId)
-                .ToListAsync(ct);
+            var assignedPropertyIds = await SetupAccessHelper.GetAccessiblePropertyIdsAsync(db, currentUser, ct);
 
             var hasAccess = tenant.TenancyAssignments
-                .Any(ta => assignedPropertyIds.Contains(ta.Tenancy.Apartment.Building.PropertyId));
+                .Any(ta => assignedPropertyIds.Contains(ta.Tenancy.Apartment.Building.PropertyId))
+                || (currentUser.Email != null && tenant.CreatedBy == currentUser.Email);
 
             if (!hasAccess)
                 throw new ForbiddenException("You are not authorized to view this tenant.");
@@ -245,14 +244,9 @@ public class GetTenantHistoryHandler(IApplicationDbContext db, ICurrentUserServi
                         .ThenInclude(bld => bld.Property)
             .AsQueryable();
 
-        // Landlord authorization scoping
-        if (currentUser.OwnerId.HasValue && !currentUser.IsInRole("Admin") && !currentUser.IsInRole("PlatformAdmin"))
+        if (currentUser.IsAuthenticated && !currentUser.IsInRole("Admin") && !currentUser.IsInRole("PlatformAdmin"))
         {
-            var assignedPropertyIds = await db.PropertyOwnerships
-                .Where(po => po.OwnerId == currentUser.OwnerId.Value && po.EffectiveTo == null)
-                .Select(po => po.PropertyId)
-                .ToListAsync(ct);
-
+            var assignedPropertyIds = await SetupAccessHelper.GetAccessiblePropertyIdsAsync(db, currentUser, ct);
             query = query.Where(tt => assignedPropertyIds.Contains(tt.Tenancy.Apartment.Building.PropertyId));
         }
 

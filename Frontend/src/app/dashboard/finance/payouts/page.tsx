@@ -24,7 +24,9 @@ interface ContractDto {
   propertyId: string;
   propertyName: string;
   contractType: "CollectionOnly" | "FullControl";
+  commissionModel?: "Percentage" | "FixedFee";
   commissionPercent: number;
+  fixedCommissionAmountKes?: number;
   remittanceDayOfMonth: number;
   expenseApprovalLimitKes: number;
   contractFileName?: string;
@@ -138,7 +140,9 @@ export default function FinancePayoutsContractsPage() {
 
   // Contract state
   const [contractType, setContractType] = useState<"CollectionOnly" | "FullControl">("CollectionOnly");
+  const [commissionModel, setCommissionModel] = useState<"Percentage" | "FixedFee">("Percentage");
   const [commissionPct, setCommissionPct] = useState("10");
+  const [fixedCommissionKes, setFixedCommissionKes] = useState("0");
   const [remitDay, setRemitDay] = useState("5");
   const [expenseLimit, setExpenseLimit] = useState("5000");
   const [contractNotes, setContractNotes] = useState("");
@@ -170,7 +174,9 @@ export default function FinancePayoutsContractsPage() {
       const matchContract = ov.contracts.find((c) => c.propertyId === targetPropId);
       if (matchContract) {
         setContractType(matchContract.contractType);
+        setCommissionModel(matchContract.commissionModel || "Percentage");
         setCommissionPct(String(matchContract.commissionPercent));
+        setFixedCommissionKes(String(matchContract.fixedCommissionAmountKes ?? 0));
         setRemitDay(String(matchContract.remittanceDayOfMonth));
         setExpenseLimit(String(matchContract.expenseApprovalLimitKes));
         setContractNotes(matchContract.notes || "");
@@ -197,11 +203,16 @@ export default function FinancePayoutsContractsPage() {
       await api.post("/api/v1/finance/payouts/contracts", {
         propertyId: activePropId,
         contractType,
-        commissionPercent: Number(commissionPct) || 0,
+        commissionModel,
+        commissionPercent: commissionModel === "Percentage" ? Number(commissionPct) || 0 : 0,
+        fixedCommissionAmountKes: commissionModel === "FixedFee" ? Number(fixedCommissionKes) || 0 : 0,
         remittanceDayOfMonth: Number(remitDay) || 5,
         expenseApprovalLimitKes: Number(expenseLimit) || 0,
         notes: contractNotes || null,
       });
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new Event("maji:contracts-updated"));
+      }
       setToast("Management contract saved.");
       await loadData(activePropId);
     } catch (e: unknown) {
@@ -551,13 +562,27 @@ export default function FinancePayoutsContractsPage() {
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
             <div>
-              <label style={{ fontSize: 12, fontWeight: 600 }}>Commission (%)</label>
-              <input disabled={isRo} type="number" step="0.5" min={0} max={50} value={commissionPct} onChange={(e) => setCommissionPct(e.target.value)} style={inputStyle} />
+              <label style={{ fontSize: 12, fontWeight: 600 }}>Commission Model</label>
+              <select disabled={isRo} value={commissionModel} onChange={(e) => setCommissionModel(e.target.value as "Percentage" | "FixedFee")} style={inputStyle}>
+                <option value="Percentage">% of Rent Collected</option>
+                <option value="FixedFee">Fixed Fee (KES)</option>
+              </select>
             </div>
-            <div>
-              <label style={{ fontSize: 12, fontWeight: 600 }}>Remittance Day (1-28)</label>
-              <input disabled={isRo} type="number" min={1} max={28} value={remitDay} onChange={(e) => setRemitDay(e.target.value)} style={inputStyle} />
-            </div>
+            {commissionModel === "Percentage" ? (
+              <div>
+                <label style={{ fontSize: 12, fontWeight: 600 }}>Commission (%)</label>
+                <input disabled={isRo} type="number" step="0.5" min={0} max={50} value={commissionPct} onChange={(e) => setCommissionPct(e.target.value)} style={inputStyle} />
+              </div>
+            ) : (
+              <div>
+                <label style={{ fontSize: 12, fontWeight: 600 }}>Fixed Fee (KES)</label>
+                <input disabled={isRo} type="number" step="100" min={0} value={fixedCommissionKes} onChange={(e) => setFixedCommissionKes(e.target.value)} style={inputStyle} />
+              </div>
+            )}
+          </div>
+          <div>
+            <label style={{ fontSize: 12, fontWeight: 600 }}>Remittance Day (1-28)</label>
+            <input disabled={isRo} type="number" min={1} max={28} value={remitDay} onChange={(e) => setRemitDay(e.target.value)} style={inputStyle} />
           </div>
           <div>
             <label style={{ fontSize: 12, fontWeight: 600 }}>Auto-Approve Expense Cap (KES)</label>

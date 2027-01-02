@@ -15,6 +15,8 @@ interface AuthContextValue {
   logout: () => void;
   isAdmin: boolean;
   isOwner: boolean;
+  isManager: boolean;
+  isCaretaker: boolean;
   isTenant: boolean;
   isSalesTeam: boolean;
   isSupport: boolean;
@@ -83,6 +85,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         logout,
         isAdmin: user?.role === "Admin",
         isOwner: user?.role === "Owner",
+        isManager:
+          user?.role === "Manager" ||
+          (user?.propertyRoles ?? []).some(
+            (pr) => pr.roleType === "PropertyManager" || pr.roleType === "Agency"
+          ),
+        isCaretaker: user?.role === "Staff",
         isTenant: user?.role === "Tenant",
         isSalesTeam:
           user?.role === "Admin" ||

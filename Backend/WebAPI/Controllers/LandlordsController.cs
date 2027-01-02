@@ -34,7 +34,7 @@ public class LandlordsController(ISender sender) : ControllerBase
     }
 
     [HttpPost]
-    [Authorize(Roles = "Admin,PlatformAdmin")]
+    [Authorize(Roles = "Admin,PlatformAdmin,Manager")]
     [ProducesResponseType(typeof(Guid), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]

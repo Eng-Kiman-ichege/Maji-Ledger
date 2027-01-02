@@ -145,6 +145,15 @@ internal static class LandlordScopeHelper
 
             foreach (var id in accesses)
                 allowed.Add(id);
+
+            var roleProps = await db.PropertyRoles
+                .AsNoTracking()
+                .Where(pr => pr.ApplicationUserId == userGuid && pr.Status == PropertyRoleStatus.Active)
+                .Select(pr => pr.PropertyId)
+                .ToListAsync(ct);
+
+            foreach (var id in roleProps)
+                allowed.Add(id);
         }
 
         return allowed;

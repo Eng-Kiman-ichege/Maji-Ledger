@@ -47,7 +47,7 @@ public class TenanciesController(ISender sender) : ControllerBase
     }
 
     [HttpPost]
-    [Authorize(Roles = "Admin,PlatformAdmin")]
+    [Authorize(Roles = "Admin,PlatformAdmin,Manager,Owner")]
     [ProducesResponseType(typeof(Guid), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
@@ -71,7 +71,7 @@ public class TenanciesController(ISender sender) : ControllerBase
     }
 
     [HttpPut("{id:guid}")]
-    [Authorize(Roles = "Admin,PlatformAdmin")]
+    [Authorize(Roles = "Admin,PlatformAdmin,Manager,Owner")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
@@ -92,7 +92,7 @@ public class TenanciesController(ISender sender) : ControllerBase
     }
 
     [HttpPost("{id:guid}/tenants")]
-    [Authorize(Roles = "Admin,PlatformAdmin")]
+    [Authorize(Roles = "Admin,PlatformAdmin,Manager,Owner")]
     [ProducesResponseType(typeof(Guid), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
@@ -109,7 +109,7 @@ public class TenanciesController(ISender sender) : ControllerBase
     }
 
     [HttpPost("{id:guid}/tenants/{tenantId:guid}/remove")]
-    [Authorize(Roles = "Admin,PlatformAdmin")]
+    [Authorize(Roles = "Admin,PlatformAdmin,Manager,Owner")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
@@ -120,7 +120,7 @@ public class TenanciesController(ISender sender) : ControllerBase
     }
 
     [HttpPut("{id:guid}/primary-tenant/{tenantId:guid}")]
-    [Authorize(Roles = "Admin,PlatformAdmin")]
+    [Authorize(Roles = "Admin,PlatformAdmin,Manager,Owner")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> ChangePrimaryTenant(Guid id, Guid tenantId, CancellationToken ct)
@@ -130,7 +130,7 @@ public class TenanciesController(ISender sender) : ControllerBase
     }
 
     [HttpPost("{id:guid}/renew")]
-    [Authorize(Roles = "Admin,PlatformAdmin")]
+    [Authorize(Roles = "Admin,PlatformAdmin,Manager,Owner")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
@@ -141,7 +141,7 @@ public class TenanciesController(ISender sender) : ControllerBase
     }
 
     [HttpPost("{id:guid}/terminate")]
-    [Authorize(Roles = "Admin,PlatformAdmin")]
+    [Authorize(Roles = "Admin,PlatformAdmin,Manager,Owner")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]

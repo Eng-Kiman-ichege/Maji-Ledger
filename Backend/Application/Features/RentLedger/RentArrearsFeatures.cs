@@ -1,5 +1,6 @@
 using MajiLedger.Application.Common.Exceptions;
 using MajiLedger.Application.Common.Interfaces;
+using MajiLedger.Application.Features.SetupChecklist;
 using MajiLedger.Domain.Enums;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -127,13 +128,14 @@ public class GetArrearsReportQueryHandler(
 
         if (request.PropertyId.HasValue)
         {
-            if (!currentUser.HasPropertyAccess(request.PropertyId.Value))
+            var allowed = await SetupAccessHelper.GetAccessiblePropertyIdsAsync(db, currentUser, ct);
+            if (!currentUser.IsInRole("Admin") && !allowed.Contains(request.PropertyId.Value))
                 throw new ForbiddenException("You do not have access to this property.");
             chargesQuery = chargesQuery.Where(c => c.PropertyId == request.PropertyId.Value);
         }
-        else if (currentUser.Role == "Owner")
+        else if (currentUser.IsAuthenticated && !currentUser.IsInRole("Admin") && !currentUser.IsInRole("PlatformAdmin"))
         {
-            var allowed = currentUser.AuthorizedPropertyIds;
+            var allowed = await SetupAccessHelper.GetAccessiblePropertyIdsAsync(db, currentUser, ct);
             chargesQuery = chargesQuery.Where(c => allowed.Contains(c.PropertyId));
         }
 
@@ -319,13 +321,14 @@ public class GetRentDashboardQueryHandler(
 
         if (request.PropertyId.HasValue)
         {
-            if (!currentUser.HasPropertyAccess(request.PropertyId.Value))
+            var allowed = await SetupAccessHelper.GetAccessiblePropertyIdsAsync(db, currentUser, ct);
+            if (!currentUser.IsInRole("Admin") && !allowed.Contains(request.PropertyId.Value))
                 throw new ForbiddenException("You do not have access to this property.");
             tenanciesQuery = tenanciesQuery.Where(t => t.Apartment.Building.PropertyId == request.PropertyId.Value);
         }
-        else if (currentUser.Role == "Owner")
+        else if (currentUser.IsAuthenticated && !currentUser.IsInRole("Admin") && !currentUser.IsInRole("PlatformAdmin"))
         {
-            var allowed = currentUser.AuthorizedPropertyIds;
+            var allowed = await SetupAccessHelper.GetAccessiblePropertyIdsAsync(db, currentUser, ct);
             tenanciesQuery = tenanciesQuery.Where(t => allowed.Contains(t.Apartment.Building.PropertyId));
         }
 

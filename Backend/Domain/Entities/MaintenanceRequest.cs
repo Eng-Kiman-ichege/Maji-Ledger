@@ -33,6 +33,8 @@ public class MaintenanceRequest
     // ── Financials ────────────────────────────────────────────────────────────
     public decimal? EstimatedCost { get; private set; }
     public decimal? ActualCost { get; private set; }
+    public string? CostTreatment { get; private set; } // "PassedToOwner" | "Expense"
+    public Guid? LinkedExpenseId { get; private set; }
 
     // ── Timeline ──────────────────────────────────────────────────────────────
     public DateTime SubmittedAt { get; private set; }
@@ -133,6 +135,20 @@ public class MaintenanceRequest
         Status = MaintenanceStatus.Cancelled;
         CancelledReason = reason.Trim();
         CancelledAt = DateTime.UtcNow;
+        UpdatedAt = DateTime.UtcNow;
+    }
+
+    public void MarkCostPassedToOwner()
+    {
+        CostTreatment = "PassedToOwner";
+        LinkedExpenseId = null;
+        UpdatedAt = DateTime.UtcNow;
+    }
+
+    public void LinkExpense(Guid expenseId)
+    {
+        CostTreatment = "Expense";
+        LinkedExpenseId = expenseId;
         UpdatedAt = DateTime.UtcNow;
     }
 }

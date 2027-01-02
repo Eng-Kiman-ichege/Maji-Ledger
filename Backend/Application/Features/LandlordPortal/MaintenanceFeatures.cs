@@ -1,5 +1,6 @@
 using MajiLedger.Application.Common.Exceptions;
 using MajiLedger.Application.Common.Interfaces;
+using MajiLedger.Application.Features.SetupChecklist;
 using MajiLedger.Domain.Entities;
 using MajiLedger.Domain.Enums;
 using MediatR;
@@ -35,7 +36,20 @@ public record MaintenanceRequestDto(
     string? CancelledReason,
     string CreatedBy,
     DateTime CreatedAt,
-    DateTime UpdatedAt);
+    DateTime UpdatedAt,
+    string? CostTreatment = null,
+    Guid? LinkedExpenseId = null,
+    ManagementContractType ContractType = ManagementContractType.CollectionOnly);
+
+public record CaretakerOptionDto(
+    Guid RoleId,
+    Guid PropertyId,
+    string FullName,
+    string PhoneNumberE164,
+    string RoleName,
+    PropertyRoleType RoleType);
+
+public record GetPropertyCaretakersQuery(Guid? PropertyId = null) : IRequest<List<CaretakerOptionDto>>;
 
 // ── Queries ───────────────────────────────────────────────────────────────────
 
@@ -68,10 +82,10 @@ public class GetMaintenanceRequestsHandler : IRequestHandler<GetMaintenanceReque
             .Include(m => m.Tenant)
             .AsQueryable();
 
-        // Scope to authorized properties
-        if (!_currentUser.IsInRole("Admin"))
+        // Scope to authorized properties (Admin sees all; Owners/Managers/Staff use live PropertyRole/Access/Ownership graph)
+        if (!_currentUser.IsInRole("Admin") && !_currentUser.IsInRole("PlatformAdmin"))
         {
-            var authorizedIds = _currentUser.AuthorizedPropertyIds;
+            var authorizedIds = await SetupAccessHelper.GetAccessiblePropertyIdsAsync(_db, _currentUser, ct);
             query = query.Where(m => authorizedIds.Contains(m.PropertyId));
         }
 
@@ -90,11 +104,22 @@ public class GetMaintenanceRequestsHandler : IRequestHandler<GetMaintenanceReque
         if (req.Category.HasValue)
             query = query.Where(m => m.Category == req.Category.Value);
 
-        return await query
+        var items = await query
             .OrderByDescending(m => m.CreatedAt)
             .Skip((req.Page - 1) * req.PageSize)
             .Take(req.PageSize)
-            .Select(m => new MaintenanceRequestDto(
+            .ToListAsync(ct);
+
+        var propIds = items.Select(m => m.PropertyId).Distinct().ToList();
+        var contracts = await _db.ManagementContracts.AsNoTracking()
+            .Where(c => propIds.Contains(c.PropertyId) && c.IsActive)
+            .ToDictionaryAsync(c => c.PropertyId, c => c.ContractType, ct);
+
+        return items.Select(m =>
+        {
+            var contractType = contracts.GetValueOrDefault(m.PropertyId, ManagementContractType.CollectionOnly);
+            var treatment = m.CostTreatment ?? (contractType == ManagementContractType.FullControl ? "Expense" : "PassedToOwner");
+            return new MaintenanceRequestDto(
                 m.Id,
                 m.PropertyId,
                 m.Property.Name,
@@ -120,8 +145,11 @@ public class GetMaintenanceRequestsHandler : IRequestHandler<GetMaintenanceReque
                 m.CancelledReason,
                 m.CreatedBy,
                 m.CreatedAt,
-                m.UpdatedAt))
-            .ToListAsync(ct);
+                m.UpdatedAt,
+                treatment,
+                m.LinkedExpenseId,
+                contractType);
+        }).ToList();
     }
 }
 
@@ -149,7 +177,16 @@ public class GetMaintenanceRequestByIdHandler : IRequestHandler<GetMaintenanceRe
             ?? throw new NotFoundException(nameof(MaintenanceRequest), req.Id);
 
         if (!_currentUser.IsInRole("Admin") && !_currentUser.HasPropertyAccess(m.PropertyId))
-            throw new ForbiddenException();
+        {
+            var accessible = await SetupAccessHelper.GetAccessiblePropertyIdsAsync(_db, _currentUser, ct);
+            if (!accessible.Contains(m.PropertyId))
+                throw new ForbiddenException();
+        }
+
+        var contract = await _db.ManagementContracts.AsNoTracking()
+            .FirstOrDefaultAsync(c => c.PropertyId == m.PropertyId && c.IsActive, ct);
+        var contractType = contract?.ContractType ?? ManagementContractType.CollectionOnly;
+        var treatment = m.CostTreatment ?? (contractType == ManagementContractType.FullControl ? "Expense" : "PassedToOwner");
 
         return new MaintenanceRequestDto(
             m.Id, m.PropertyId, m.Property.Name,
@@ -162,7 +199,8 @@ public class GetMaintenanceRequestByIdHandler : IRequestHandler<GetMaintenanceRe
             m.EstimatedCost, m.ActualCost,
             m.SubmittedAt, m.AcknowledgedAt, m.CompletedAt,
             m.CompletionNotes, m.CancelledReason,
-            m.CreatedBy, m.CreatedAt, m.UpdatedAt);
+            m.CreatedBy, m.CreatedAt, m.UpdatedAt,
+            treatment, m.LinkedExpenseId, contractType);
     }
 }
 
@@ -194,7 +232,11 @@ public class CreateMaintenanceRequestHandler : IRequestHandler<CreateMaintenance
     public async Task<Guid> Handle(CreateMaintenanceRequestCommand cmd, CancellationToken ct)
     {
         if (!_currentUser.IsInRole("Admin") && !_currentUser.HasPropertyAccess(cmd.PropertyId))
-            throw new ForbiddenException();
+        {
+            var accessible = await SetupAccessHelper.GetAccessiblePropertyIdsAsync(_db, _currentUser, ct);
+            if (!accessible.Contains(cmd.PropertyId))
+                throw new ForbiddenException();
+        }
 
         var propertyExists = await _db.Properties.AnyAsync(p => p.Id == cmd.PropertyId, ct);
         if (!propertyExists) throw new NotFoundException(nameof(Property), cmd.PropertyId);
@@ -237,7 +279,11 @@ public class AcknowledgeMaintenanceHandler : IRequestHandler<AcknowledgeMaintena
             ?? throw new NotFoundException(nameof(MaintenanceRequest), cmd.Id);
 
         if (!_currentUser.IsInRole("Admin") && !_currentUser.HasPropertyAccess(req.PropertyId))
-            throw new ForbiddenException();
+        {
+            var accessible = await SetupAccessHelper.GetAccessiblePropertyIdsAsync(_db, _currentUser, ct);
+            if (!accessible.Contains(req.PropertyId))
+                throw new ForbiddenException();
+        }
 
         req.Acknowledge(cmd.AssignedTo);
         await _db.SaveChangesAsync(ct);
@@ -264,13 +310,90 @@ public class UpdateMaintenanceStatusHandler : IRequestHandler<UpdateMaintenanceS
 
     public async Task Handle(UpdateMaintenanceStatusCommand cmd, CancellationToken ct)
     {
-        var req = await _db.MaintenanceRequests.FirstOrDefaultAsync(x => x.Id == cmd.Id, ct)
+        var req = await _db.MaintenanceRequests
+            .Include(x => x.Property)
+            .FirstOrDefaultAsync(x => x.Id == cmd.Id, ct)
             ?? throw new NotFoundException(nameof(MaintenanceRequest), cmd.Id);
 
         if (!_currentUser.IsInRole("Admin") && !_currentUser.HasPropertyAccess(req.PropertyId))
-            throw new ForbiddenException();
+        {
+            var accessible = await SetupAccessHelper.GetAccessiblePropertyIdsAsync(_db, _currentUser, ct);
+            if (!accessible.Contains(req.PropertyId))
+                throw new ForbiddenException();
+        }
 
         req.UpdateStatus(cmd.Status, cmd.Notes, cmd.ActualCost, cmd.AssignedTo);
+
+        // Route repair costs according to management contract:
+        // - FullControl: costs automatically become a PropertyExpense (above contract limit waits for owner approval)
+        // - CollectionOnly: costs are marked PassedToOwner and never held/deducted by manager
+        if (cmd.ActualCost.HasValue && cmd.ActualCost.Value > 0m)
+        {
+            var contract = await _db.ManagementContracts.AsNoTracking()
+                .FirstOrDefaultAsync(c => c.PropertyId == req.PropertyId && c.IsActive, ct);
+            var contractType = contract?.ContractType ?? ManagementContractType.CollectionOnly;
+            var actorId = _currentUser.UserId ?? "system";
+            var actorName = _currentUser.Email ?? actorId;
+
+            if (contractType == ManagementContractType.FullControl && contract != null)
+            {
+                if (!req.LinkedExpenseId.HasValue)
+                {
+                    var isCaretaker = _currentUser.IsInRole("Staff");
+                    var isOwnerOrAdmin = _currentUser.IsInRole("Admin") || _currentUser.IsInRole("Owner");
+                    var requiresApproval = isCaretaker || (!isOwnerOrAdmin && cmd.ActualCost.Value > contract.ExpenseApprovalLimitKes);
+                    var roleLabel = _currentUser.Role ?? "Manager";
+
+                    var expense = PropertyExpense.Create(
+                        req.PropertyId,
+                        req.ApartmentId,
+                        req.Id,
+                        req.Category.ToString(),
+                        $"Repair: {req.Title}",
+                        cmd.ActualCost.Value,
+                        DateTime.UtcNow,
+                        null,
+                        null,
+                        actorId,
+                        actorName,
+                        roleLabel,
+                        requiresApproval);
+
+                    _db.PropertyExpenses.Add(expense);
+
+                    if (requiresApproval)
+                    {
+                        var uid = Guid.TryParse(_currentUser.UserId, out var g) ? g : Guid.Empty;
+                        _db.ApprovalRequests.Add(ApprovalRequest.Create(
+                            req.Property.AccountId ?? Guid.Empty,
+                            req.PropertyId,
+                            rightsArea: "Expenses",
+                            actionType: "ApprovePropertyExpense",
+                            title: $"Approve repair expense KES {cmd.ActualCost.Value:N0}: {req.Title}",
+                            requestedByName: actorName,
+                            requestedByUserId: uid,
+                            summaryText: $"Repair in {req.Property.Name} ({req.Category}) exceeded contract cap or submitted by caretaker.",
+                            payloadJson: $"{{\"expenseId\":\"{expense.Id}\",\"maintenanceRequestId\":\"{req.Id}\"}}",
+                            createdBy: actorName));
+                    }
+
+                    req.LinkExpense(expense.Id);
+                    _db.PropertyActivities.Add(PropertyActivity.Log(
+                        req.PropertyId, req.Property.AccountId, "RepairCostToExpense",
+                        $"Repair '{req.Title}' cost KES {cmd.ActualCost.Value:N0} converted to Property Expense ({expense.Status})",
+                        actorName));
+                }
+            }
+            else
+            {
+                req.MarkCostPassedToOwner();
+                _db.PropertyActivities.Add(PropertyActivity.Log(
+                    req.PropertyId, req.Property.AccountId, "RepairCostPassedToOwner",
+                    $"Repair '{req.Title}' cost KES {cmd.ActualCost.Value:N0} passed directly to owner (Collection Only contract)",
+                    actorName));
+            }
+        }
+
         await _db.SaveChangesAsync(ct);
     }
 }
@@ -294,9 +417,43 @@ public class CancelMaintenanceRequestHandler : IRequestHandler<CancelMaintenance
             ?? throw new NotFoundException(nameof(MaintenanceRequest), cmd.Id);
 
         if (!_currentUser.IsInRole("Admin") && !_currentUser.HasPropertyAccess(req.PropertyId))
-            throw new ForbiddenException();
+        {
+            var accessible = await SetupAccessHelper.GetAccessiblePropertyIdsAsync(_db, _currentUser, ct);
+            if (!accessible.Contains(req.PropertyId))
+                throw new ForbiddenException();
+        }
 
         req.Cancel(cmd.Reason);
         await _db.SaveChangesAsync(ct);
+    }
+}
+
+public class GetPropertyCaretakersHandler(
+    IApplicationDbContext db,
+    ICurrentUserService currentUser)
+    : IRequestHandler<GetPropertyCaretakersQuery, List<CaretakerOptionDto>>
+{
+    public async Task<List<CaretakerOptionDto>> Handle(GetPropertyCaretakersQuery request, CancellationToken ct)
+    {
+        var accessible = await SetupAccessHelper.GetAccessiblePropertyIdsAsync(db, currentUser, ct);
+        if (request.PropertyId.HasValue)
+        {
+            if (!currentUser.IsInRole("Admin") && !currentUser.IsInRole("PlatformAdmin") && !accessible.Contains(request.PropertyId.Value))
+                throw new ForbiddenException("You do not have access to this property.");
+            accessible = [request.PropertyId.Value];
+        }
+
+        return await db.PropertyRoles.AsNoTracking()
+            .Include(r => r.Person)
+            .Where(r => accessible.Contains(r.PropertyId) &&
+                        r.Status != PropertyRoleStatus.Revoked &&
+                        (r.RoleType == PropertyRoleType.Caretaker ||
+                         r.RoleType == PropertyRoleType.PropertyManager ||
+                         r.RoleType == PropertyRoleType.Agency))
+            .OrderBy(r => r.RoleType)
+            .ThenBy(r => r.Person.FullName)
+            .Select(r => new CaretakerOptionDto(
+                r.Id, r.PropertyId, r.Person.FullName, r.Person.PhoneNumber, r.RoleName, r.RoleType))
+            .ToListAsync(ct);
     }
 }
